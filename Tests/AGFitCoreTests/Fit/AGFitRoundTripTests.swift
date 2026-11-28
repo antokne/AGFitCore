@@ -52,13 +52,14 @@ final class AGFitRoundTripTests: XCTestCase {
 	/// Values for the ELEMNT ROAM file (original → rebuilt):
 	/// - 17/18 avg cadence: 79 → 72. ELEMNT does not use a plain average. Cadence ≥ 40 rpm gives 79.3, but this rule is not confirmed.
 	/// - 19/20 avg power: 182 → 185. ELEMNT avg power = its total work / timer time.
-	/// - 21/22 total ascent: 160 → 228, and 22/23 total descent: 167 → 236. ELEMNT smooths the altitude. The method is not known.
+	/// - 21/22 total ascent: 160 → 158. The ELEMNT app has its own ascent calculation, which is not available.
+	///   A 1.5 m threshold (hysteresis) gets close. Total descent (167 → 166) matches.
 	/// - 33/34 normalized power: 209 → 206. ELEMNT treats pauses or dropouts in a different way. The method is not known.
 	/// - 35 TSS: 53.6 → 52.6, and 36 IF: 0.761 → 0.750. These follow from NP.
 	/// - 41/48 total work: 613,746 → 622,660 J. The sum of the 1 Hz record power is 1.4 % higher than the ELEMNT value.
 	static let knownGaps: [UInt16: Set<UInt8>] = [
-		19: [17, 19, 21, 22, 33, 41],
-		18: [18, 20, 22, 23, 34, 35, 36, 48],
+		19: [17, 19, 21, 33, 41],
+		18: [18, 20, 22, 34, 35, 36, 48],
 	]
 
 	/// Load, rebuild the Lap, Session and Activity messages through AGAccumulator, save, and load again.

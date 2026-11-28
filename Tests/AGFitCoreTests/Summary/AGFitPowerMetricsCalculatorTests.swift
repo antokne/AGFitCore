@@ -102,4 +102,29 @@ final class AGFitPowerMetricsCalculatorTests: XCTestCase {
 		XCTAssertEqual(result.descent, 4, accuracy: 0.001)
 		XCTAssertNil(calculator.ascentAndDescent(records: [records[0]]))
 	}
+
+	func testAscentThresholdIgnoresSmallChanges() throws {
+		let altitudes = [100.0, 100.6, 100.2, 100.8, 101.6]
+		let records = altitudes.map { RecordMessage(altitude: Measurement(value: $0, unit: UnitLength.meters)) }
+
+		// 1.4 m: only the change from 100 to 101.6 counts.
+		let filtered = try XCTUnwrap(calculator.ascentAndDescent(records: records, threshold: 1.4))
+		XCTAssertEqual(filtered.ascent, 1.6, accuracy: 0.001)
+		XCTAssertEqual(filtered.descent, 0, accuracy: 0.001)
+
+		// 0 m: every change counts.
+		let raw = try XCTUnwrap(calculator.ascentAndDescent(records: records, threshold: 0))
+		XCTAssertEqual(raw.ascent, 2.0, accuracy: 0.001)
+		XCTAssertEqual(raw.descent, 0.4, accuracy: 0.001)
+
+		XCTAssertEqual(AGFitPowerMetricsCalculator.defaultAltitudeThreshold, 1.5)
+	}
+
+	func testAscentThresholdCountsAChangeEqualToTheThreshold() throws {
+		// 0.2 m steps, like a barometric altimeter. 555.8 -> 557.2 is a change of 1.4 m (it can be 1.3999999 as a Double).
+		let altitudes = [555.8, 556.0, 556.4, 556.8, 557.2]
+		let records = altitudes.map { RecordMessage(altitude: Measurement(value: $0, unit: UnitLength.meters)) }
+		let result = try XCTUnwrap(calculator.ascentAndDescent(records: records, threshold: 1.4))
+		XCTAssertEqual(result.ascent, 1.4, accuracy: 0.001)
+	}
 }

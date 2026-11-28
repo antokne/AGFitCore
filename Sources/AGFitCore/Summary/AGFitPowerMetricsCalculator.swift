@@ -130,23 +130,48 @@ public struct AGFitPowerMetricsCalculator {
 
 	// MARK: - Ascent and descent
 
-	/// Total ascent and descent from the record altitudes.
+	/// The default altitude threshold for ascent and descent, in meters.
 	///
-	/// The function adds each change of altitude between two records with altitude. It does not smooth the data.
+	/// Wahoo ELEMNT uses its own ascent calculation (in the ELEMNT app), which is not available.
+	/// ELEMNT uses the barometric altimeter, which records altitude in 0.2 m steps.
+	/// A 1.5 m threshold gives 158 m / 166 m for the ELEMNT ROAM test file, where ELEMNT reports 160 m / 167 m.
+	/// 1.5 m is halfway between two 0.2 m steps, so it acts as a 1.6 m threshold and rounding cannot change the result.
+	/// The value comes from one ride. It is an approximation, not the ELEMNT method.
+	public static let defaultAltitudeThreshold = 1.5
+
+	/// Altitude changes within this tolerance of the threshold count. This stops floating-point rounding
+	/// (for example 1.3999999 for a 1.4 m change) from changing the result.
+	static let altitudeThresholdTolerance = 1e-6
+
+	/// Total ascent and descent from the record altitudes, with a threshold (hysteresis).
 	///
-	/// - Parameter records: The records, in time order.
+	/// The function keeps an anchor altitude, which starts at the first record:
+	/// - When the altitude is at least `threshold` above the anchor, it adds the rise to the ascent and moves the anchor.
+	/// - When the altitude is at least `threshold` below the anchor, it adds the drop to the descent and moves the anchor.
+	/// - Smaller changes are ignored as noise.
+	///
+	/// A threshold of 0 adds every change. GPS altitude is noisier than barometric altitude and needs a larger threshold (about 5 m).
+	///
+	/// - Parameters:
+	///   - records: The records, in time order.
+	///   - threshold: The smallest change in meters that counts. Defaults to `defaultAltitudeThreshold`.
 	/// - Returns: Ascent and descent in meters (both positive). Nil if fewer than two records have altitude.
-	public func ascentAndDescent(records: [RecordMessage]) -> (ascent: Double, descent: Double)? {
+	public func ascentAndDescent(records: [RecordMessage],
+								 threshold: Double = AGFitPowerMetricsCalculator.defaultAltitudeThreshold) -> (ascent: Double, descent: Double)? {
 		let altitudes = records.compactMap { $0.altitude?.converted(to: .meters).value }
-		guard altitudes.count >= 2 else { return nil }
+		guard let first = altitudes.first, altitudes.count >= 2 else { return nil }
 		var ascent = 0.0
 		var descent = 0.0
-		for (previous, next) in zip(altitudes, altitudes.dropFirst()) {
-			let change = next - previous
-			if change > 0 {
+		var anchor = first
+		for altitude in altitudes.dropFirst() {
+			let change = altitude - anchor
+			let limit = threshold - Self.altitudeThresholdTolerance
+			if change > 0, change >= limit {
 				ascent += change
-			} else {
+				anchor = altitude
+			} else if change < 0, -change >= limit {
 				descent -= change
+				anchor = altitude
 			}
 		}
 		return (ascent, descent)

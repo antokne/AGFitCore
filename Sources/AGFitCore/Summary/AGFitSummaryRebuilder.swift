@@ -67,11 +67,18 @@ public struct AGFitSummaryRebuilder {
 	/// FTP in watts for IF and TSS. If nil, the rebuilder uses the Session threshold power (field 45).
 	public var ftp: Double?
 
+	/// The smallest altitude change in meters that counts for ascent and descent.
+	/// See `AGFitPowerMetricsCalculator.ascentAndDescent(records:threshold:)`.
+	public var altitudeThreshold: Double
+
 	private let metrics = AGFitPowerMetricsCalculator()
 
-	public init(profile: AGFitProfile? = nil, ftp: Double? = nil) {
+	public init(profile: AGFitProfile? = nil,
+				ftp: Double? = nil,
+				altitudeThreshold: Double = AGFitPowerMetricsCalculator.defaultAltitudeThreshold) {
 		self.profile = profile
 		self.ftp = ftp
+		self.altitudeThreshold = altitudeThreshold
 	}
 
 	/// Rebuilds the summary messages.
@@ -212,7 +219,7 @@ public struct AGFitSummaryRebuilder {
 		values.normalizedPower = metrics.normalizedPower(records: records)
 		values.totalWork = metrics.totalWork(records: records)
 		values.totalCalories = metrics.calories(records: records, profile: profile)
-		if let ascentAndDescent = metrics.ascentAndDescent(records: records) {
+		if let ascentAndDescent = metrics.ascentAndDescent(records: records, threshold: altitudeThreshold) {
 			values.totalAscent = ascentAndDescent.ascent
 			values.totalDescent = ascentAndDescent.descent
 		}
