@@ -29,6 +29,12 @@ public struct AGFitRebuiltMessageReport {
 
 	/// Fields that the factory made, but the original message did not have. The rebuilder removed them.
 	public let removedFields: [UInt8]
+
+	/// Maximum fields where the original value was higher than the recalculated value. The rebuilder kept the original value.
+	///
+	/// The device can calculate a maximum from data that is not in the records (for example max power).
+	/// A conversion only adds records, so a maximum cannot go down.
+	public let keptOriginalMaximumFields: [UInt8]
 }
 
 /// The result of `AGFitSummaryRebuilder.rebuild(messages:)`.
@@ -50,6 +56,8 @@ public struct AGFitSummaryRebuildResult {
 /// Each new message has the same fields as the original:
 /// - The rebuilder removes fields that the original does not have.
 /// - It copies each original field that it did not calculate. The report lists these fields as copied.
+/// - For max speed, heart rate, cadence and power, it keeps the original value when that value is higher.
+///   The rebuilder assumes that the change only adds records (a Paused Record conversion does this).
 public struct AGFitSummaryRebuilder {
 
 	/// Age, weight and sex for the calorie calculation.
@@ -211,11 +219,33 @@ public struct AGFitSummaryRebuilder {
 		return values
 	}
 
+	/// The maximum fields of each summary message: max speed (standard and enhanced), max heart rate, max cadence and max power.
+	static let maximumFields: [UInt16: Set<UInt8>] = [
+		19: [14, 111, 16, 18, 20],
+		18: [15, 125, 17, 19, 21],
+	]
+
 	/// Gives the rebuilt message the same fields as the original, and makes the report.
+	///
+	/// For a maximum field, the rebuilder keeps the original value when it is higher than the recalculated value.
+	/// This assumes that the change only adds records, which is true for a Paused Record conversion.
 	private static func finalize(_ rebuilt: FitMessage, original: FitMessage, index: Int) -> AGFitRebuiltMessageReport {
 		let extraFields = Set(rebuilt.fieldNumbers).subtracting(original.fieldNumbers)
 		rebuilt.removeFields(extraFields)
 		let recalculated = rebuilt.fieldNumbers
+
+		// Keep a higher original maximum.
+		var keptMaximums: [UInt8] = []
+		for field in (maximumFields[original.globalNumber] ?? []).sorted() {
+			guard let originalValue = original.rawNumericValue(for: field),
+				  let rebuiltValue = rebuilt.rawNumericValue(for: field),
+				  originalValue > rebuiltValue else {
+				continue
+			}
+			let others = Set(original.fieldNumbers).subtracting([field])
+			rebuilt.copyFields(from: original, excluding: others)
+			keptMaximums.append(field)
+		}
 
 		// These fields are copied from the original message and are not recalculated. Their values can be out of date.
 		let copied = rebuilt.copyFields(from: original, excluding: Set(recalculated))
@@ -224,7 +254,8 @@ public struct AGFitSummaryRebuilder {
 										 messageNumber: original.globalNumber,
 										 recalculatedFields: recalculated,
 										 copiedFields: copied,
-										 removedFields: extraFields.sorted())
+										 removedFields: extraFields.sorted(),
+										 keptOriginalMaximumFields: keptMaximums)
 	}
 }
 

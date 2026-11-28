@@ -175,6 +175,15 @@ final class AGFitPausedRecordConverterTests: XCTestCase {
 		XCTAssertEqual(try XCTUnwrap(session.totalDistance?.value), originalDistance + conversion.addedDistance, accuracy: 1)
 
 		XCTAssertEqual(reader.messages.filter { $0 is PausedMessage }.count, messages.filter { $0 is PausedMessage }.count - 1_522)
+
+		// No record has more than 444 W, but ELEMNT recorded 456 W. A conversion only adds records, so the maximum stays.
+		XCTAssertEqual(originalLap.maximumPower?.value, 456)
+		XCTAssertEqual(lap.maximumPower?.value, 456)
+		XCTAssertEqual(session.maximumPower?.value, 456)
+		XCTAssertEqual(rebuild.reports.first { $0.messageNumber == 19 }?.keptOriginalMaximumFields, [20])
+		XCTAssertEqual(rebuild.reports.first { $0.messageNumber == 18 }?.keptOriginalMaximumFields, [21])
+		// The converted run has a higher max speed and max heart rate, so those are recalculated values.
+		XCTAssertGreaterThan(try XCTUnwrap(lap.maximumSpeed?.value), try XCTUnwrap(originalLap.maximumSpeed?.value))
 		XCTAssertEqual(reader.fieldDescriptions.count, fieldDescriptions.count)
 	}
 
