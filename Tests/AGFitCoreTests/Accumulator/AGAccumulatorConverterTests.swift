@@ -189,7 +189,7 @@ final class AGAccumulatorConverterTests: XCTestCase {
 		accumulator.event(event: .stop, at: dateGmt)
 		
 		let converter = AGFitAccumulatorConverter(config: config,
-											   acummulator: accumulator,
+											   accumulator: accumulator,
 											   fitWriter: fitWriter)
 		
 		
