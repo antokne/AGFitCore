@@ -132,7 +132,7 @@ extension FitMessage: FitMessageGeneralAdditions {
 
 	
 	public var messageType: UInt16 {
-		Self.globalMessageNumber()
+		globalNumber
 	}
 	
 	public var devDataFields: String? {
