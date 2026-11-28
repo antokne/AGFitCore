@@ -12,9 +12,9 @@ import FitDataProtocol
 
 
 public struct NameValueUnitType {
-	var name: String
-	var value: String
-	var unit: String?
+	public var name: String
+	public var value: String
+	public var unit: String?
 }
 
 /// General extension for all FitMessage types only implemented by FitMessage
