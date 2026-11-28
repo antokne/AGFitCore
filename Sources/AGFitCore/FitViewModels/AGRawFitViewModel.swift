@@ -11,9 +11,6 @@ import FitDataProtocol
 
 public class AGRawFitViewModel: NSObject {
 
-	/// The messages that the table shows. A search filter can make this a subset of `allFitMessages`.
-	public var rawFitMessages:[FitMessage] = []
-
 	/// All messages of the file, in file order, without a filter.
 	private(set) public var allFitMessages: [FitMessage] = []
 
@@ -24,7 +21,6 @@ public class AGRawFitViewModel: NSObject {
 	private(set) public var hasConvertedChanges = false
 
 	public func handleFitMessage(message: FitMessage) {
-		rawFitMessages.append(message)
 		allFitMessages.append(message)
 	}
 
@@ -50,7 +46,7 @@ public class AGRawFitViewModel: NSObject {
 
 	/// Converts the selected Paused Records to Records, then rebuilds the Lap, Session and Activity messages.
 	///
-	/// After a successful conversion, `allFitMessages` and `rawFitMessages` hold the new messages,
+	/// After a successful conversion, `allFitMessages` holds the new messages,
 	/// and `hasConvertedChanges` is true. The original file does not change.
 	///
 	/// - Parameters:
@@ -63,7 +59,6 @@ public class AGRawFitViewModel: NSObject {
 		if case .success(let conversion) = result {
 			let rebuild = AGFitSummaryRebuilder(profile: profile, ftp: ftp).rebuild(messages: conversion.messages)
 			allFitMessages = rebuild.messages
-			rawFitMessages = rebuild.messages
 			hasConvertedChanges = true
 		}
 		return result
@@ -77,25 +72,12 @@ public class AGRawFitViewModel: NSObject {
 		AGFitWriter(fileURL: url).write(messages: allFitMessages, fieldDescriptions: fieldDescriptions)
 	}
 	
-	public func handleFitMessagesLoaded() {
-		DispatchQueue.global(qos: .userInitiated).async {
-			for message in self.rawFitMessages {
-				
-		
-				DispatchQueue.main.async {
-					_ = message.summary
-				}
-			}
-		}
-	}
-	
-	
 	public func filterInvalidMessages() -> [FitMessage] {
-		rawFitMessages.filter( { $0.isValid() })
+		allFitMessages.filter( { $0.isValid() })
 	}
 	
 	lazy var recordMessages: [RecordMessage] = {
-		rawFitMessages.compactMap {
+		allFitMessages.compactMap {
 			guard let recordMessage = $0 as? RecordMessage else {
 				return nil
 			}
