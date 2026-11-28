@@ -51,7 +51,7 @@ public class AGFitWriter {
 			assert(false, "Use add appendDeveloperDataId method")
 			return
 		}
-		guard message as? DeveloperDataIdMessage == nil else {
+		guard message as? FieldDescriptionMessage == nil else {
 			assert(false, "Use add appendFieldDescription method")
 			return
 		}
@@ -65,6 +65,39 @@ public class AGFitWriter {
 		self.messages.append(contentsOf: messages)
 	}
 	
+	/// Writes a complete list of decoded messages to the file.
+	///
+	/// Use this function to save a file that `AGFitReader` read, after you change some messages.
+	/// The function keeps the order of `messages`, with these exceptions:
+	/// - The FIT encoder writes the file ID message first.
+	/// - The FIT encoder writes all developer data ID messages and all `fieldDescriptions` after the file ID message.
+	///
+	/// - Parameters:
+	///   - messages: All messages, in file order. This list can include the file ID and developer data ID messages.
+	///   - fieldDescriptions: The developer field descriptions, for example `AGFitReader.fieldDescriptions`.
+	/// - Returns: nil, or the error.
+	public func write(messages: [FitMessage], fieldDescriptions: [FieldDescriptionMessage]) -> AGFitWriterError? {
+		self.messages = []
+		self.developerDataIDs = []
+		self.fieldDescriptions = fieldDescriptions
+
+		for message in messages {
+			switch message {
+			case let developerDataID as DeveloperDataIdMessage:
+				appendDeveloperDataId(developerDataID: developerDataID)
+			case let fieldDescription as FieldDescriptionMessage:
+				// Field descriptions come from the fieldDescriptions parameter. Do not write them twice.
+				if self.fieldDescriptions.contains(where: { $0 === fieldDescription }) == false {
+					appendFieldDescription(fieldDescription: fieldDescription)
+				}
+			default:
+				self.messages.append(message)
+			}
+		}
+
+		return write()
+	}
+
 	public func write() -> AGFitWriterError? {
 		
 		logger.info("Start write")
@@ -107,6 +140,7 @@ public class AGFitWriter {
 			}
 			catch {
 				logger.fault("failed to save to file \(error)")
+				return AGFitWriterError.FailedToWriteFile(error: error)
 			}
 		case .failure(let error):
 			logger.fault("dam encoding failed \(error)")
