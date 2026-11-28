@@ -266,206 +266,22 @@ public class AGFitAccumulatorConverter {
 	}
 	
 	internal func createLapMessage(date: Date, lapData: AGAccumulatorData) -> LapMessage {
-		let fitTime = FitTime(date: date)
-		
-		// start time. of lap
-		let startTime = FitTime(date: lapData.startDate)
-		
-		// start Position lat/lng
-		var startPosition: Position? = nil
-		if let lat = lapData.value(for: .latitude, avgType: .first),
-		   let lng = lapData.value(for: .longitude, avgType: .first) {
-			let latMeasurement = Measurement(value: lat, unit: UnitAngle.degrees)
-			let lngMeasurement = Measurement(value: lng, unit: UnitAngle.degrees)
-			startPosition = Position(latitude: latMeasurement, longitude: lngMeasurement)
-		}
-		
-		// event type = stop
-		let eventType = EventType.stop
-		
-		// event = lap
-		let event = Event.lap
-		
-		// total lap time
-		let totalTimerTime: Measurement<UnitDuration> = Measurement(value: lapData.durationS, unit: .seconds)
-		
-		// total elaspsed time (paused + elapsed)
-		let totalElapsedTime: Measurement<UnitDuration> = Measurement(value: lapData.totalTimeS, unit: .seconds)
-		
-		// total distance
-		var totalDistanceMeasurement: Measurement<UnitLength>? = nil
-		if let totalDistance = lapData.value(for: .distance, avgType: .last) {
-			totalDistanceMeasurement = Measurement(value: totalDistance, unit: .meters)
-		}
-
-		// avg speed
-		var averageSpeedMeasurement: Measurement<UnitSpeed>? = nil
-		if let avgSpeed = lapData.value(for: .distance, avgType: .accumulationOverTime) {
-			averageSpeedMeasurement = Measurement(value: avgSpeed, unit: .metersPerSecond)
-		}
-		
-		// max speed
-		var maxSpeedMeasurement: Measurement<UnitSpeed>? = nil
-		if let maxSpeed = lapData.value(for: .speed, avgType: .max) {
-			maxSpeedMeasurement = Measurement(value: maxSpeed, unit: .metersPerSecond)
-		}
-		
-		let lapMessage = LapMessage(timeStamp: fitTime,
-									event: event,
-									eventType: eventType,
-									startTime: startTime,
-									startPosition: startPosition,
-									totalElapsedTime: totalElapsedTime,
-									totalTimerTime: totalTimerTime,
-									totalDistance: totalDistanceMeasurement,
-									averageSpeed: averageSpeedMeasurement,
-									maximumSpeed: maxSpeedMeasurement)
-
-		let fields = fieldDescriptionMessages.fields(for: LapMessage.globalMessageNumber())
-		for field in fields {
-			
-			var value: Any? = nil
-			
-			switch field.definitionNumber {
-			case AGFitDeveloperData.RadarCountLapFieldId:
-				if let doubleValue = lapData.value(for: .radarTargetTotalCount, avgType: .last) {
-					value = UInt16(doubleValue)
-				}
-				
-			default:
-				break
-			}
-			
-			if let value {
-				lapMessage.addDeveloperData(value: value, fieldDescription: field)
-			}
-		}
-		
-		return lapMessage
+		summaryFactory.lapMessage(date: date, lapData: lapData)
 	}
-
+	
 	internal func createSessionMessage(date: Date, sessionData: AGAccumulatorData) -> SessionMessage {
-		let fitTime = FitTime(date: date)
-		
-		// start time
-		let startTime = FitTime(date: sessionData.startDate)
-		
-		// start Position lat/lng
-		var startPosition: Position? = nil
-		if let lat = sessionData.value(for: .latitude, avgType: .first),
-		   let lng = sessionData.value(for: .longitude, avgType: .first) {
-			let latMeasurement = Measurement(value: lat, unit: UnitAngle.degrees)
-			let lngMeasurement = Measurement(value: lng, unit: UnitAngle.degrees)
-			startPosition = Position(latitude: latMeasurement, longitude: lngMeasurement)
-		}
-		
-		//event type = stop
-		let eventType = EventType.stop
-
-		// sport
-		let sport = config.sport
-		
-		// subsport
-		let subSport = config.subSport
-		
-		// event = session
-		let event = Event.session
-
-		// total session time
-		let totalSessionTime: Measurement<UnitDuration> = Measurement(value: sessionData.durationS, unit: .seconds)
-		
-		// total elaspsed time (paused + elapsed)
-		let totalElapsedTime: Measurement<UnitDuration> = Measurement(value: sessionData.totalTimeS, unit: .seconds)
-		
-		// avg speed
-		var averageSpeedMeasurement: Measurement<UnitSpeed>? = nil
-		if let avgSpeed = sessionData.value(for: .distance, avgType: .accumulationOverTime) {
-			averageSpeedMeasurement = Measurement(value: avgSpeed, unit: .metersPerSecond)
-		}
-		
-		// max speed
-		var maximumSpeedMeasurement: Measurement<UnitSpeed>? = nil
-		if let maxSpeed = sessionData.value(for: .speed, avgType: .max) {
-			maximumSpeedMeasurement = Measurement(value: maxSpeed, unit: .metersPerSecond)
-		}
-		
-		// total distance
-		var totalDistanceMeasurement: Measurement<UnitLength>? = nil
-		if let totalDistance = sessionData.value(for: .distance, avgType: .last) {
-			totalDistanceMeasurement = Measurement(value: totalDistance, unit: .meters)
-		}
-		
-		// num laps
-		let numLaps: UInt16 = 1
-		
-		let sessionMessage = SessionMessage(timeStamp: fitTime,
-											event: event,
-											eventType: eventType,
-											startTime: startTime,
-											startPosition: startPosition,
-											sport: sport,
-											subSport: subSport,
-											totalElapsedTime: totalElapsedTime,
-											totalTimerTime: totalSessionTime,
-											totalDistance: totalDistanceMeasurement,
-											averageSpeed: averageSpeedMeasurement,
-											maximumSpeed: maximumSpeedMeasurement,
-											numberOfLaps: numLaps)
-		
-		let fields = fieldDescriptionMessages.fields(for: SessionMessage.globalMessageNumber())
-		for field in fields {
-			
-			var value: Any? = nil
-			
-			switch field.definitionNumber {
-			case AGFitDeveloperData.RadarCountSessionFieldId:
-				if let doubleValue = sessionData.value(for: .radarTargetTotalCount, avgType: .last) {
-					value = UInt16(doubleValue)
-				}
-			default:
-				break
-			}
-			
-			if let value {
-				sessionMessage.addDeveloperData(value: value, fieldDescription: field)
-			}
-		}
-		
-		return sessionMessage
+		summaryFactory.sessionMessage(date: date, sessionData: sessionData, numberOfLaps: 1)
 	}
 	
 	internal func createActivityMessage(date: Date, allSessions: AGAccumulatorMultiData) -> ActivityMessage {
-		let fitTime = FitTime(date: date)
-		
-		let startDateLocal = Calendar.gmt.dateBySettingTimeFrom(timeZone: TimeZone.current, of: date) ?? date
-		
-		// local time stamp
-		let fitLocalTime = FitTime(date: startDateLocal, isLocal: false)
-		
-		// event type = stop
-		let eventType = EventType.stop
-		
-		// activity type = manual
-		let activity = Activity.manual
-		
-		// event = activity
-		let event = Event.activity
-		
-		// total timer time (all sessions)
-		// num sessions
-		let numOfSessions: UInt16 = 1
-		
-		// this should be accumlative of all sessions.
-		let totalTimeS = allSessions.activityTotalTime
-		let totalSessionTime: Measurement<UnitDuration> = Measurement(value: totalTimeS, unit: .seconds)
-		
-		return ActivityMessage(timeStamp: fitTime,
-							   totalTimerTime: totalSessionTime,
-							   localTimeStamp: fitLocalTime,
-							   numberOfSessions: numOfSessions,
-							   activity: activity,
-							   event: event,
-							   eventType: eventType)
+		summaryFactory.activityMessage(date: date, totalTimerTime: allSessions.activityTotalTime, numberOfSessions: 1)
+	}
+	
+	/// The factory for Lap, Session and Activity messages. It uses the current developer field descriptions.
+	private var summaryFactory: AGFitSummaryMessageFactory {
+		AGFitSummaryMessageFactory(sport: config.sport,
+								   subSport: config.subSport,
+								   fieldDescriptionMessages: fieldDescriptionMessages)
 	}
 	
 	/// Writres all the fit messages to a fit file

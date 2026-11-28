@@ -62,6 +62,16 @@ public class AGFitAccumulator: AGAccumulator {
 			if let lrBalance = record.leftRightBalance?.percentContribution {
 				try accumulate(date: recordDate, value: Double(lrBalance), type: .lrBalance)
 			}
+
+			if let altitude = record.altitude?.converted(to: .meters).value {
+				try accumulate(date: recordDate, value: altitude, type: .altitude)
+			}
+
+			if let latitude = record.position?.latitude?.converted(to: .degrees).value,
+			   let longitude = record.position?.longitude?.converted(to: .degrees).value {
+				try accumulate(date: recordDate, value: latitude, type: .latitude)
+				try accumulate(date: recordDate, value: longitude, type: .longitude)
+			}
 		}
 		catch {
 			print("failed to accumulate \(error).")
