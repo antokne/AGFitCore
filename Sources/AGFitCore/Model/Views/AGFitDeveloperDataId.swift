@@ -1,0 +1,48 @@
+//
+//  AGFitDeveloperDataId.swift
+//  AGFitCore
+//
+//  Created by Antony Gardiner on 30/11/26.
+//
+
+import Foundation
+import FitDataProtocol
+import FitnessUnits
+
+/// A typed view of a Developer Data ID message (207).
+public struct AGFitDeveloperDataId {
+	public let message: AGFitMessage
+	let developerDataId: DeveloperDataIdMessage
+
+	/// The typed view of `message`, or nil when it is not a Developer Data ID message.
+	public init?(_ message: AGFitMessage) {
+		guard let developerDataId = message.fitMessage as? DeveloperDataIdMessage else { return nil }
+		self.message = message
+		self.developerDataId = developerDataId
+	}
+}
+
+// MARK: - Fields for the message text
+
+extension AGFitDeveloperDataId {
+
+	var developerId: Data? {
+		developerDataId.developerId
+	}
+
+	var applicationId: Data? {
+		developerDataId.applicationId
+	}
+
+	var applicationVersion: UInt32? {
+		developerDataId.applicationVersion
+	}
+
+	var manufacturer: AGFitManufacturer? {
+		developerDataId.manufacturer.map { AGFitManufacturer(id: $0.manufacturerID, name: $0.name) }
+	}
+
+	var dataIndex: UInt8? {
+		developerDataId.dataIndex
+	}
+}

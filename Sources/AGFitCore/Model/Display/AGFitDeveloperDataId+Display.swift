@@ -1,22 +1,21 @@
 //
-//  DeveloperDataIdMessage+SpecificAdditions.swift
-//  FitViewer
+//  AGFitDeveloperDataId+Display.swift
+//  AGFitCore
 //
-//  Created by Antony Gardiner on 3/02/23.
-//  Copyright © 2023 WahooFitness. All rights reserved.
+//  Moved from DeveloperDataIdMessage+SpecificAdditions.swift (created by Antony Gardiner, 27/01/23).
 //
 
 import Foundation
-import FitDataProtocol
+import FitnessUnits
 
-extension DeveloperDataIdMessage: FitMessageSpecificAdditions {
-	public var messageName: String {
+extension AGFitDeveloperDataId: AGFitMessageDisplay {
+	var messageName: String {
 		"DeveloperDataId"
 	}
-	
-	public var nameValues: [NameValueUnitType] {
+
+	var nameValues: [NameValueUnitType] {
 		var result: [NameValueUnitType] = []
-		
+
 		if let developerId {
 			result.append(NameValueUnitType(name: "devId", value: developerId.base64EncodedString()))
 		}
@@ -27,23 +26,22 @@ extension DeveloperDataIdMessage: FitMessageSpecificAdditions {
 			result.append(NameValueUnitType(name: "appVer", value: String(applicationVersion)))
 		}
 		if let manufacturer {
-			result.append(NameValueUnitType(name: "manufacturer", value: "\(manufacturer.manufacturerID):\(manufacturer.name)"))
+			result.append(NameValueUnitType(name: "manufacturer", value: "\(manufacturer.id):\(manufacturer.name)"))
 		}
 		if let dataIndex {
 			result.append(NameValueUnitType(name: "dataIndex", value: "\(dataIndex)"))
 		}
 
-		
 		return result
 	}
-	
-	public func specificMessageIsValid() -> Bool {
+
+	func specificMessageIsValid() -> Bool {
 		true
 	}
 
-	public var specificInvalidReason: String {
+	var specificInvalidReason: String {
 		let message: String = ""
-		
+
 		return message
 	}
 

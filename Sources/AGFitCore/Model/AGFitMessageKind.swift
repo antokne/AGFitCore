@@ -25,6 +25,9 @@ public enum AGFitMessageKind: Equatable, Sendable {
 	case powerZone
 	case userProfile
 	case developerDataId
+	case sport
+	case workout
+	case deviceSettings
 	/// A message that the decoder does not know. It has only field numbers and raw values.
 	case unknown
 	/// A known message that is not in this list.

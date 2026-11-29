@@ -1,5 +1,5 @@
 //
-//  SportMessage+SpecificAdditions.swift
+//  SubSport+DisplayName.swift
 //  FitViewer
 //
 //  Created by Antony Gardiner on 7/02/23.
@@ -10,39 +10,7 @@ import Foundation
 import FitDataProtocol
 import AntMessageProtocol
 
-extension SportMessage: FitMessageSpecificAdditions {
-	public var messageName: String {
-		"Sport"
-	}
-	
-	public var nameValues: [NameValueUnitType] {
-		var result: [NameValueUnitType] = []
-		
-		if let name {
-			result.append(NameValueUnitType(name: "name", value: name))
-		}
-		if let sport {
-			result.append(NameValueUnitType(name: "sport", value: "\(sport.rawValue) \(sport.stringValue)"))
-		}
-		if let subSport {
-			result.append(NameValueUnitType(name: "subSport", value: "\(subSport.rawValue) \(subSport.stringValue)"))
-		}
-
-		return result
-	}
-	
-	public func specificMessageIsValid() -> Bool {
-		true
-	}
-
-	public var specificInvalidReason: String {
-		let message: String = ""
-		
-		return message
-	}
-
-}
-
+/// Display names of the fork values. The typed views use them for the message text.
 extension SubSport {
 
 	public var stringValue: String {

@@ -1,25 +1,23 @@
 //
-//  WFFieldId+SpecificAdditions.swift
-//  FitViewer
+//  AGFitFileId+Display.swift
+//  AGFitCore
 //
-//  Created by Antony Gardiner on 3/02/23.
-//  Copyright © 2023 WahooFitness. All rights reserved.
+//  Moved from FileIdMessage+SpecificAdditions.swift (created by Antony Gardiner, 27/01/23).
 //
 
 import Foundation
-import FitDataProtocol
+import FitnessUnits
 
+extension AGFitFileId: AGFitMessageDisplay {
 
-extension FileIdMessage: FitMessageSpecificAdditions {
-	
-	public var messageName: String {
+	var messageName: String {
 		"FileId"
 	}
-	
-	public var nameValues: [NameValueUnitType] {
+
+	var nameValues: [NameValueUnitType] {
 		var result: [NameValueUnitType] = []
-		
-		if let timestamp = fileCreationDate?.recordDate?.timeIntervalSince1970 {
+
+		if let timestamp = fileCreationDate?.timeIntervalSince1970 {
 			result.append(NameValueUnitType(name: "CreateTime", value: String(timestamp)))
 		}
 		if let serialNo = deviceSerialNumber {
@@ -32,7 +30,7 @@ extension FileIdMessage: FitMessageSpecificAdditions {
 			result.append(NameValueUnitType(name: "productName", value: String(product)))
 		}
 		if let manufacturer = manufacturer {
-			result.append(NameValueUnitType(name: "manufacturer", value: "\(Int(manufacturer.manufacturerID)) \(manufacturer.name)"))
+			result.append(NameValueUnitType(name: "manufacturer", value: "\(Int(manufacturer.id)) \(manufacturer.name)"))
 		}
 		if let fileNumber {
 			result.append(NameValueUnitType(name: "fileNumber", value: String(fileNumber)))
@@ -42,14 +40,14 @@ extension FileIdMessage: FitMessageSpecificAdditions {
 		}
 		return result
 	}
-	
-	public func specificMessageIsValid() -> Bool {
+
+	func specificMessageIsValid() -> Bool {
 		true
 	}
 
-	public var specificInvalidReason: String {
+	var specificInvalidReason: String {
 		let message: String = ""
-		
+
 		return message
 	}
 

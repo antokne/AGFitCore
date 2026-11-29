@@ -1,42 +1,42 @@
 //
-//  DeviceSettingsMessage+SpecificAdditions.swift
+//  AGFitDeviceSettings+Display.swift
+//  AGFitCore
 //
-//
-//  Created by Ant Gardiner on 27/09/23.
+//  Moved from DeviceSettingsMessage+SpecificAdditions.swift (created by Antony Gardiner, 27/01/23).
 //
 
 import Foundation
-import FitDataProtocol
+import FitnessUnits
 
-extension DeviceSettingsMessage: FitMessageSpecificAdditions {
-	
-	public var messageName: String {
+extension AGFitDeviceSettings: AGFitMessageDisplay {
+
+	var messageName: String {
 		"DeviceSetting"
 	}
-	
-	public var nameValues: [NameValueUnitType] {
+
+	var nameValues: [NameValueUnitType] {
 		var result: [NameValueUnitType] = []
-		
+
 //		if let activeTimeZone {
 //			result.append(NameValueUnitType(name: "activeTimeZone", value: "\(Int(activeTimeZone))"))
 //		}
 //		if let utcOffset {
 //			result.append(NameValueUnitType(name: "utcOffset", value: "\(utcOffset)"))
 //		}
-		if let date = clockTime?.recordDate {
+		if let date = clockTime {
 			result.append(NameValueUnitType(name: "clockTime", value: "\(date)"))
 		}
 		return result
 	}
-	
-	public func specificMessageIsValid() -> Bool {
+
+	func specificMessageIsValid() -> Bool {
 		return true
 	}
-	
-	public var specificInvalidReason: String {
-		
+
+	var specificInvalidReason: String {
+
 		let message: String = ""
 		return message
 	}
-	
+
 }

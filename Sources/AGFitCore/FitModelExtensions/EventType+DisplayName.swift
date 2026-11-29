@@ -1,5 +1,5 @@
 //
-//  EventMessage+SpecificAdditions.swift
+//  EventType+DisplayName.swift
 //  FitViewer
 //
 //  Created by Antony Gardiner on 3/02/23.
@@ -9,54 +9,7 @@
 import Foundation
 import FitDataProtocol
 
-extension EventMessage: FitMessageSpecificAdditions {
-	public var messageName: String {
-		"Event"
-	}
-	
-	public var nameValues: [NameValueUnitType] {
-		var result: [NameValueUnitType] = []
-		
-		if let timestamp = timeStamp?.recordDate?.timeIntervalSince1970 {
-			result.append(NameValueUnitType(name: "timestamp", value: "\(Int(timestamp))", unit: "s"))
-		}
-		if let event {
-			result.append(NameValueUnitType(name: "event", value: event.name))
-		}
-		if let eventType {
-			result.append(NameValueUnitType(name: "type", value: eventType.name))
-		}
-		if let eventGroup {
-			result.append(NameValueUnitType(name: "group", value: String(eventGroup)))
-		}
-		if let frontGearNum {
-			result.append(NameValueUnitType(name: "FGearNo", value: String(frontGearNum)))
-		}
-		if let frontGear {
-			result.append(NameValueUnitType(name: "FGear", value: String(frontGear)))
-		}
-		if let rearGearNum {
-			result.append(NameValueUnitType(name: "RGearNo", value: String(rearGearNum)))
-		}
-		if let rearGear {
-			result.append(NameValueUnitType(name: "RGear", value: String(rearGear)))
-		}
-		
-		return result
-	}
-	
-	public func specificMessageIsValid() -> Bool {
-		true
-	}
-	
-	public var specificInvalidReason: String {
-		let message: String = ""
-		
-		return message
-	}
-
-}
-
+/// Display names of the fork values. The typed views use them for the message text.
 extension EventType {
 	public var name: String {
 		switch self {

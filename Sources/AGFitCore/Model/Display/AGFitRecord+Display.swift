@@ -1,35 +1,33 @@
 //
-//  WFRecordMessage+SpecificAdditions.swift
-//  FitViewer
+//  AGFitRecord+Display.swift
+//  AGFitCore
 //
-//  Created by Antony Gardiner on 27/01/23.
-//  Copyright © 2023 WahooFitness. All rights reserved.
+//  Moved from RecordMessage+SpecificAdditions.swift (created by Antony Gardiner, 27/01/23).
 //
 
 import Foundation
-import FitDataProtocol
 import FitnessUnits
 
-extension RecordMessage: FitMessageSpecificAdditions {
-	
-	public var messageName: String {
-		if self as? PausedMessage != nil {
+extension AGFitRecord: AGFitMessageDisplay {
+
+	var messageName: String {
+		if isPaused {
 			return "Paused Record"
 		}
 		return "Record"
 	}
-	
-	public var nameValues: [NameValueUnitType] {
+
+	var nameValues: [NameValueUnitType] {
 
 		var result: [NameValueUnitType] = []
-		
-		if let timestamp = timeStamp?.recordDate?.timeIntervalSince1970 {
+
+		if let timestamp = timestamp?.timeIntervalSince1970 {
 			result.append(NameValueUnitType(name: "timestamp", value: "\(Int(timestamp))", unit: "s"))
 		}
-		if let lat = position?.latitude?.converted(to: .degrees).value{
+		if let lat = latitude?.converted(to: .degrees).value {
 			result.append(NameValueUnitType(name: "lat", value: String(format: "%.4f", lat), unit: "º"))
 		}
-		if let lon = position?.longitude?.converted(to: .degrees).value {
+		if let lon = longitude?.converted(to: .degrees).value {
 			result.append(NameValueUnitType(name: "lon", value: String(format: "%.4f", lon), unit: "º"))
 		}
 		if let distMeasurement = distance {
@@ -60,37 +58,37 @@ extension RecordMessage: FitMessageSpecificAdditions {
 			result.append(NameValueUnitType(name: "Cad", value: formatter.formatUnitValue(measurement: measurement)))
 		}
 		if let measurement = temperature {
-			result.append(NameValueUnitType(name: "Tmp", value: String(format:"%.0f", measurement.value), unit: measurement.unit.symbol))
+			result.append(NameValueUnitType(name: "Tmp", value: String(format: "%.0f", measurement.value), unit: measurement.unit.symbol))
 		}
-		if let percentContribution = leftRightBalance?.percentContribution {
+		if let percentContribution = leftRightBalancePercent {
 			result.append(NameValueUnitType(name: "L/R Bal", value: String(percentContribution), unit: UnitPercent.percent.symbol))
 		}
 		if let activityType = activity?.rawValue {
 			result.append(NameValueUnitType(name: "actType", value: String(activityType)))
 		}
-		if let measurement = torqueEffectiveness?.left {
+		if let measurement = torqueEffectivenessLeft {
 			result.append(NameValueUnitType(name: "L/TE", value: formatter.formatUnitValue(measurement: measurement), unit: measurement.unit.symbol))
 		}
-		if let measurement = torqueEffectiveness?.right {
+		if let measurement = torqueEffectivenessRight {
 			result.append(NameValueUnitType(name: "R/TE", value: formatter.formatUnitValue(measurement: measurement), unit: measurement.unit.symbol))
 		}
-		if let measurement = pedalSmoothness?.combined {
+		if let measurement = pedalSmoothnessCombined {
 			result.append(NameValueUnitType(name: "PdlSmth", value: String(format: "%.0f", measurement.value), unit: measurement.unit.symbol))
 		}
 		if let zone = zone {
 			result.append(NameValueUnitType(name: "Zone", value: String(zone)))
 		}
-		
+
 		return result
 	}
-	
-	public func specificMessageIsValid() -> Bool {
+
+	func specificMessageIsValid() -> Bool {
 		true
 	}
 
-	public var specificInvalidReason: String {
+	var specificInvalidReason: String {
 		let message: String = ""
-		
+
 		return message
 	}
 

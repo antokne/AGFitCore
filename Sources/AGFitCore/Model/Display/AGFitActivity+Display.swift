@@ -1,30 +1,29 @@
 //
-//  ActivityMessage+SpecificAdditions.swift
-//  FitViewer
+//  AGFitActivity+Display.swift
+//  AGFitCore
 //
-//  Created by Antony Gardiner on 7/02/23.
-//  Copyright © 2023 WahooFitness. All rights reserved.
+//  Moved from ActivityMessage+SpecificAdditions.swift (created by Antony Gardiner, 27/01/23).
 //
 
 import Foundation
-import FitDataProtocol
+import FitnessUnits
 
-extension ActivityMessage: FitMessageSpecificAdditions {
-	
-	public var messageName: String {
+extension AGFitActivity: AGFitMessageDisplay {
+
+	var messageName: String {
 		"Activity"
 	}
-	
-	public var nameValues: [NameValueUnitType] {
+
+	var nameValues: [NameValueUnitType] {
 		var result: [NameValueUnitType] = []
-		
-		if let timestamp = timeStamp?.recordDate?.timeIntervalSince1970 {
+
+		if let timestamp = timestamp?.timeIntervalSince1970 {
 			result.append(NameValueUnitType(name: "timestamp", value: "\(Int(timestamp))", unit: "s"))
 		}
 		if let totalTimerTime {
 			result.append(NameValueUnitType(name: "total", value: formatter.formatDuration(duration: totalTimerTime.value)))
 		}
-		if let recordDate = localTimeStamp?.recordDate {
+		if let recordDate = localTimestamp {
 			result.append(NameValueUnitType(name: "local time", value: "\(formatter.formatDate(date: recordDate, timeZone: .gmt)) \(formatter.formatTime(date: recordDate, timeZone: .gmt))"))
 		}
 		if let numberOfSessions {
@@ -42,32 +41,32 @@ extension ActivityMessage: FitMessageSpecificAdditions {
 		if let eventGroup {
 			result.append(NameValueUnitType(name: "group", value: String(eventGroup)))
 		}
-		
+
 		return result
 	}
-	
-	public func specificMessageIsValid() -> Bool {
-		
-		if self.timeStamp?.recordDate == nil {
+
+	func specificMessageIsValid() -> Bool {
+
+		if self.timestamp == nil {
 			return false
 		}
-		
+
 		return true
 	}
 
-	public var specificInvalidReason: String {
-		
+	var specificInvalidReason: String {
+
 		var message: String = ""
-		
-		if self.timeStamp?.recordDate == nil {
+
+		if self.timestamp == nil {
 			message += "Timestamp is not set. "
 		}
-		
+
 		if self.totalTimerTime == nil {
 			message += "Total time is not set. "
 		}
-			
+
 		return message
 	}
-	
+
 }

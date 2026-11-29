@@ -46,6 +46,9 @@ public final class AGFitMessage {
 		case is PowerZoneMessage: .powerZone
 		case is UserProfileMessage: .userProfile
 		case is DeveloperDataIdMessage: .developerDataId
+		case is SportMessage: .sport
+		case is WorkoutMessage: .workout
+		case is DeviceSettingsMessage: .deviceSettings
 		case is UnknownMessage: .unknown
 		default: .other
 		}
@@ -63,50 +66,113 @@ public final class AGFitMessage {
 
 	// MARK: - Text
 
+	/// The typed view that gives the text of this message type, if any.
+	var display: AGFitMessageDisplay? {
+		switch kind {
+		case .record, .pausedRecord: AGFitRecord(self)
+		case .fileId: AGFitFileId(self)
+		case .event: AGFitEvent(self)
+		case .lap: AGFitLap(self)
+		case .session: AGFitSession(self)
+		case .activity: AGFitActivity(self)
+		case .deviceInfo: AGFitDeviceInfo(self)
+		case .course: AGFitCourse(self)
+		case .coursePoint: AGFitCoursePoint(self)
+		case .segmentLap: AGFitSegmentLap(self)
+		case .heartRateZone: AGFitHeartRateZone(self)
+		case .powerZone: AGFitPowerZone(self)
+		case .developerDataId: AGFitDeveloperDataId(self)
+		case .sport: AGFitSportMessage(self)
+		case .workout: AGFitWorkout(self)
+		case .deviceSettings: AGFitDeviceSettings(self)
+		case .userProfile, .unknown, .other: nil
+		}
+	}
+
 	/// The display name of the message type, for example "Record" or "Unknown 288".
 	public var name: String {
-		fitMessage.name
+		if let display {
+			return display.messageName
+		}
+		if kind == .unknown {
+			return "Unknown \(globalNumber)"
+		}
+		// A message type without text: the class name, for example "FileCreatorMessage".
+		return String(describing: fitMessage).replacing("FitDataProtocol.", with: "")
 	}
 
 	/// All field values of the message as one line of text.
-	public var summary: String {
-		fitMessage.summary ?? ""
-	}
+	///
+	/// The text is made one time, when the timeline needs it.
+	public private(set) lazy var summary: String = {
+		guard hasNameValues else {
+			return "Sorry, not implemented yet."
+		}
+		return nameValues
+			.map { "\($0.name):\($0.value)" + ($0.unit ?? "") }
+			.joined(separator: " ")
+	}()
 
 	/// True when the message type has a field list (`nameValues`).
 	/// For other message types, `summary` is "Sorry, not implemented yet."
 	public var hasNameValues: Bool {
-		fitMessage is FitMessageSpecificAdditions
+		display != nil || kind == .unknown
 	}
 
 	/// The name, value and unit of each field, in display order.
 	public var nameValues: [NameValueUnitType] {
-		(fitMessage as? FitMessageSpecificAdditions)?.nameValues ?? []
+		if let display {
+			return display.nameValues
+		}
+		return kind == .unknown ? unknownNameValues : []
+	}
+
+	/// The raw fields of an unknown message: the number when the field holds one number, or the bytes as hex.
+	private var unknownNameValues: [NameValueUnitType] {
+		fieldNumbers.map { fieldNumber in
+			let value: String
+			if let number = rawNumericValue(for: fieldNumber) {
+				value = number == number.rounded() ? String(Int64(number)) : String(number)
+			} else {
+				let bytes = rawData(for: fieldNumber) ?? Data()
+				value = "0x" + bytes.map { byte in
+					let hex = String(byte, radix: 16, uppercase: true)
+					return hex.count == 1 ? "0" + hex : hex
+				}.joined()
+			}
+			return NameValueUnitType(name: "f\(fieldNumber)", value: value)
+		}
 	}
 
 	/// The `nameValues` names, each with a comma after it. For CSV export.
 	public var namesCommaSeparated: String {
-		fitMessage.namesCommaSeparated
+		nameValues.map { $0.name + "," }.joined()
 	}
 
 	/// The `nameValues` values, each with a comma after it. For CSV export.
 	public var valuesCommaSeparated: String {
-		fitMessage.valuesCommaSeparated
+		nameValues.map { $0.value + "," }.joined()
 	}
 
 	/// The developer field values as one line of text.
 	public var devDataFields: String {
-		fitMessage.devDataFields ?? ""
+		var text = ""
+		for developerValue in developerValues {
+			if let name = developerValue.fieldName, let value = developerValue.value {
+				text += "\(name):\(value)" + (developerValue.units ?? "") + " "
+			}
+		}
+		return text
 	}
 
 	/// True when the message has valid data.
 	public var isValid: Bool {
-		fitMessage.isValid()
+		display?.specificMessageIsValid() ?? true
 	}
 
 	/// Why the message is not valid. Empty for a valid message.
 	public var invalidReason: String {
-		fitMessage.invalidReason
+		display?.specificInvalidReason ?? ""
 	}
 
 	// MARK: - Raw fields

@@ -1,0 +1,40 @@
+//
+//  AGFitSportMessage.swift
+//  AGFitCore
+//
+//  Created by Antony Gardiner on 30/11/26.
+//
+
+import Foundation
+import FitDataProtocol
+import FitnessUnits
+
+/// A typed view of a Sport message (12).
+public struct AGFitSportMessage {
+	public let message: AGFitMessage
+	let sportMessage: SportMessage
+
+	/// The typed view of `message`, or nil when it is not a Sport message.
+	public init?(_ message: AGFitMessage) {
+		guard let sportMessage = message.fitMessage as? SportMessage else { return nil }
+		self.message = message
+		self.sportMessage = sportMessage
+	}
+}
+
+// MARK: - Fields for the message text
+
+extension AGFitSportMessage {
+
+	var name: String? {
+		sportMessage.name
+	}
+
+	var sport: AGFitEnumValue? {
+		sportMessage.sport.map { AGFitEnumValue(rawValue: Int($0.rawValue), name: $0.stringValue) }
+	}
+
+	var subSport: AGFitEnumValue? {
+		sportMessage.subSport.map { AGFitEnumValue(rawValue: Int($0.rawValue), name: $0.stringValue) }
+	}
+}

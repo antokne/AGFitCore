@@ -1,26 +1,25 @@
 //
-//  SessionMessage+SpecificAdditions.swift
-//  FitViewer
+//  AGFitSession+Display.swift
+//  AGFitCore
 //
-//  Created by Antony Gardiner on 7/02/23.
-//  Copyright © 2023 WahooFitness. All rights reserved.
+//  Moved from SessionMessage+SpecificAdditions.swift (created by Antony Gardiner, 27/01/23).
 //
 
 import Foundation
-import FitDataProtocol
+import FitnessUnits
 
-extension SessionMessage: FitMessageSpecificAdditions {
-	public var messageName: String {
+extension AGFitSession: AGFitMessageDisplay {
+	var messageName: String {
 		"Session"
 	}
-	
-	public var nameValues: [NameValueUnitType] {
+
+	var nameValues: [NameValueUnitType] {
 		var result: [NameValueUnitType] = []
-		
-		if let timestamp = timeStamp?.recordDate?.timeIntervalSince1970 {
+
+		if let timestamp = timestamp?.timeIntervalSince1970 {
 			result.append(NameValueUnitType(name: "timestamp", value: "\(Int(timestamp))", unit: "s"))
 		}
-		if let startTime = startTime?.recordDate {
+		if let startTime = startTime {
 			result.append(NameValueUnitType(name: "startTime", value: "\(formatter.formatDate(date: startTime)) \(formatter.formatTime(date: startTime))"))
 		}
 		if let totalTimerTime {
@@ -33,22 +32,22 @@ extension SessionMessage: FitMessageSpecificAdditions {
 			result.append(NameValueUnitType(name: "moving", value: formatter.formatDuration(duration: totalMovingTime.value)))
 		}
 		if let sport {
-			result.append(NameValueUnitType(name: "sport", value: "\(sport.rawValue) \(sport.stringValue)"))
+			result.append(NameValueUnitType(name: "sport", value: "\(sport.rawValue) \(sport.name)"))
 		}
 		if let subSport {
-			result.append(NameValueUnitType(name: "subSport", value: "\(subSport.rawValue) \(subSport.stringValue)"))
+			result.append(NameValueUnitType(name: "subSport", value: "\(subSport.rawValue) \(subSport.name)"))
 		}
 		if let totalWork {
 			result.append(NameValueUnitType(name: "wrk", value: formatter.formatUnitValue(measurement: totalWork)))
 
 		}
-		
+
 		let timeInPowerZones = timeInPowerZone
 		result.append(NameValueUnitType(name: "TimeInPwrZone", value: ""))
 		for (i, powerZone)  in timeInPowerZones.enumerated() {
 			result.append(NameValueUnitType(name: "\(i + 1) ", value: formatter.formatDuration(duration: powerZone.value)))
 		}
-		
+
 		let timeInHeartrateZones = timeInHrZone
 		result.append(NameValueUnitType(name: "TimeInHRZone", value: ""))
 		for (i, hrZone)  in timeInHeartrateZones.enumerated() {
@@ -73,15 +72,15 @@ extension SessionMessage: FitMessageSpecificAdditions {
 		if let maximumHeartRate {
 			result.append(NameValueUnitType(name: "maxHR", value: formatter.formatUnitValue(measurement: maximumHeartRate)))
 		}
-		
+
 		if let averagePower {
 			result.append(NameValueUnitType(name: "avgPwr", value: formatter.formatUnitValue(measurement: averagePower)))
 		}
-		
+
 		if let maximumPower {
 			result.append(NameValueUnitType(name: "maxPwr", value: formatter.formatUnitValue(measurement: maximumPower)))
 		}
-		
+
 		if let normalizedPower {
 			result.append(NameValueUnitType(name: "NP", value: formatter.formatUnitValue(measurement: normalizedPower)))
 		}
@@ -89,66 +88,65 @@ extension SessionMessage: FitMessageSpecificAdditions {
 		if let trainingStressScore {
 			result.append(NameValueUnitType(name: "TSS", value: formatter.formatUnitValue(measurement: trainingStressScore)))
 		}
-		
+
 		if let intensityFactor {
 			result.append(NameValueUnitType(name: "IF", value: formatter.formatUnitValue(measurement: intensityFactor, withDecimalPoints: 2)))
 		}
-		
+
 		if let thresholdPower {
 			result.append(NameValueUnitType(name: "FTP", value: formatter.formatUnitValue(measurement: thresholdPower)))
 		}
-		
-		if let leftRightBalance {
-			result.append(NameValueUnitType(name: "L/R Bal", value: "\(leftRightBalance.percentContribution)"))
+
+		if let leftRightBalancePercent {
+			result.append(NameValueUnitType(name: "L/R Bal", value: "\(leftRightBalancePercent)"))
 		}
-		
+
 		if let totalAscent {
 			result.append(NameValueUnitType(name: "Asc", value: formatter.formatUnitValue(measurement: totalAscent)))
 		}
-		
+
 		if let totalDescent {
 			result.append(NameValueUnitType(name: "Desc", value: formatter.formatUnitValue(measurement: totalDescent)))
 		}
-		
+
 		if let minimumAltitude {
 			result.append(NameValueUnitType(name: "minAlt", value: formatter.formatUnitValue(measurement: minimumAltitude)))
 		}
-		
+
 		if let maximumAltitude {
 			result.append(NameValueUnitType(name: "maxAlt", value: formatter.formatUnitValue(measurement: maximumAltitude)))
 		}
-		
+
 		if let maximumPositiveGrade {
 			result.append(NameValueUnitType(name: "maxGrd", value: formatter.formatUnitValue(measurement: maximumPositiveGrade)))
 		}
-		
+
 		if let maximumNegitiveGrade {
 			result.append(NameValueUnitType(name: "maxNegGrd", value: formatter.formatUnitValue(measurement: maximumNegitiveGrade)))
 		}
-		
+
 		if let averageTemperature {
 			result.append(NameValueUnitType(name: "avgTemp", value: formatter.formatUnitValue(measurement: averageTemperature)))
 		}
-		
+
 		if let maximumTemperature {
 			result.append(NameValueUnitType(name: "maxTemp", value: formatter.formatUnitValue(measurement: maximumTemperature)))
 		}
-		
+
 		if let eventType {
 			result.append(NameValueUnitType(name: "type", value: eventType.name))
 		}
 
-
 		return result
 	}
-	
-	public func specificMessageIsValid() -> Bool {
+
+	func specificMessageIsValid() -> Bool {
 		true
 	}
 
-	public var specificInvalidReason: String {
+	var specificInvalidReason: String {
 		let message: String = ""
-		
+
 		return message
 	}
 
