@@ -62,7 +62,7 @@ final class AGFitWriterTests: XCTestCase {
 		let fitFileReader = AGFitReader(fileUrl: fitFile)
 		fitFileReader.read()
 		
-		let messageCount = fitFileReader.messages.count
+		let messageCount = fitFileReader.fitMessages.count
 		
 		// write new fit.
 		
@@ -73,7 +73,7 @@ final class AGFitWriterTests: XCTestCase {
 		}
 		let fitWriter = AGFitWriter(fileURL: url)
 		
-		fitWriter.appendMessages(messages: fitFileReader.messages)
+		fitWriter.appendMessages(messages: fitFileReader.fitMessages)
 		XCTAssertEqual(messageCount, fitWriter.messages.count)
 		
 		
@@ -83,7 +83,7 @@ final class AGFitWriterTests: XCTestCase {
 		// Read it back
 		let fitFileReader2 = AGFitReader(fileUrl: url)
 		fitFileReader2.read()
-		let messageCount2 = fitFileReader2.messages.count
+		let messageCount2 = fitFileReader2.fitMessages.count
 		
 		XCTAssertEqual(messageCount, messageCount2)
 		
@@ -134,11 +134,11 @@ final class AGFitWriterTests: XCTestCase {
 		// Read it back
 		let fitFileReader2 = AGFitReader(fileUrl: tempFiturl)
 		fitFileReader2.read()
-		let messageCount2 = fitFileReader2.messages.count
+		let messageCount2 = fitFileReader2.fitMessages.count
 		
 		XCTAssertEqual(3, messageCount2)
 		
-		let recordMessages = fitFileReader2.messages.filter { $0 as? RecordMessage != nil }
+		let recordMessages = fitFileReader2.fitMessages.filter { $0 as? RecordMessage != nil }
 		XCTAssert(recordMessages.count == 1)
 		
 		let loadedRecordMessage = recordMessages[0]
@@ -245,11 +245,11 @@ final class AGFitWriterTests: XCTestCase {
 		// Read it back
 		let fitFileReader2 = AGFitReader(fileUrl: tempFiturl)
 		fitFileReader2.read()
-		let messageCount2 = fitFileReader2.messages.count
+		let messageCount2 = fitFileReader2.fitMessages.count
 		
 		XCTAssertEqual(5, messageCount2)
 		
-		let recordMessages = fitFileReader2.messages.filter { $0 as? RecordMessage != nil }
+		let recordMessages = fitFileReader2.fitMessages.filter { $0 as? RecordMessage != nil }
 		XCTAssert(recordMessages.count == 1)
 		
 		let loadedRecordMessage = recordMessages[0]
@@ -281,7 +281,7 @@ final class AGFitWriterTests: XCTestCase {
 		XCTAssertEqual(UInt8(loadedValue5), passingSpeedAbs)
 		
 		// lap message
-		let lapMessages = fitFileReader2.messages.filter { $0 as? LapMessage != nil }
+		let lapMessages = fitFileReader2.fitMessages.filter { $0 as? LapMessage != nil }
 		XCTAssert(lapMessages.count == 1)
 
 		let loadedLapMessage = lapMessages[0]
@@ -293,7 +293,7 @@ final class AGFitWriterTests: XCTestCase {
 		XCTAssertEqual(UInt16(lapLoadedValue), radarLapTotalValue)
 
 		// lap message
-		let sessionMessages = fitFileReader2.messages.filter { $0 as? SessionMessage != nil }
+		let sessionMessages = fitFileReader2.fitMessages.filter { $0 as? SessionMessage != nil }
 		XCTAssert(sessionMessages.count == 1)
 		
 		let loadedSessionMessage = sessionMessages[0]

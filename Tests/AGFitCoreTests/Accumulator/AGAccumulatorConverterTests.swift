@@ -404,12 +404,12 @@ final class AGAccumulatorConverterTests: XCTestCase {
 		
 		let fitFileReader2 = AGFitReader(fileUrl: url)
 		fitFileReader2.read()
-		let messageCount2 = fitFileReader2.messages.count
+		let messageCount2 = fitFileReader2.fitMessages.count
 		
 		XCTAssertEqual(messageCount2, 13)
 
 		
-		let recordMessages = fitFileReader2.messages.filter { $0 as? RecordMessage != nil }
+		let recordMessages = fitFileReader2.fitMessages.filter { $0 as? RecordMessage != nil }
 		XCTAssertEqual(recordMessages.count, 5)
 		
 		let firstRecordMessage = try XCTUnwrap(recordMessages.first)

@@ -6,7 +6,6 @@
 //
 
 import XCTest
-import FitDataProtocol
 @testable import AGFitCore
 
 /// Golden tests for the Paused Record conversion of the ELEMNT ROAM file (migration plan, Phase 1, step 6).
@@ -23,8 +22,8 @@ final class AGFitGoldenConversionTests: XCTestCase {
 	override func setUpWithError() throws {
 		savedEnvironment = AGFitGoldenEnvironment.pin()
 		reader = try AGFitFixture.elemntRoam.read()
-		let runs = AGFitPausedRecordConverterTests.pauseRuns(in: reader.messages)
-		let paused = runs.map { run in (run.start...run.end).filter { reader.messages[$0] is PausedMessage } }
+		let runs = AGFitPausedRecordConverterTests.pauseRuns(in: reader.fitMessages)
+		let paused = runs.map { run in (run.start...run.end).filter { reader.messages[$0].kind == .pausedRecord } }
 		pausedInRun = try XCTUnwrap(paused.max { $0.count < $1.count })
 		XCTAssertEqual(pausedInRun.count, 1_522)
 	}
@@ -53,7 +52,7 @@ final class AGFitGoldenConversionTests: XCTestCase {
 	private func assertGolden(_ selection: IndexSet, name: String, line: UInt = #line) throws {
 		let model = AGRawFitViewModel()
 		reader.messages.forEach(model.handleFitMessage)
-		model.fieldDescriptions = reader.fieldDescriptions
+		model.keepFieldDescriptions(of: reader)
 
 		let conversion = try model.convertPausedRecords(rows: selection, profile: nil, ftp: nil).get()
 		let snapshot = AGFitGoldenConversionSnapshot(conversion: conversion,

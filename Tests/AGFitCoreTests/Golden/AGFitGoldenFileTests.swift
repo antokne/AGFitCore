@@ -6,7 +6,6 @@
 //
 
 import XCTest
-import FitDataProtocol
 @testable import AGFitCore
 
 /// Golden tests for each fixture file (migration plan, Phase 1, steps 1 to 4).
@@ -33,16 +32,16 @@ final class AGFitGoldenFileTests: XCTestCase {
 
 	/// The snapshot does not change when you make it two times from the same file.
 	func testSnapshotIsRepeatable() throws {
-		let first = AGFitGoldenFileSnapshot(messages: try AGFitFixture.elemntRoam.read().messages)
+		let first = AGFitGoldenFileSnapshot(url: try AGFitFixture.elemntRoam.url)
 		// The Activity view model changed the formatter time zone. Set it again, as for a new test.
 		// tearDown restores the time zones from setUp.
 		_ = AGFitGoldenEnvironment.pin()
-		let second = AGFitGoldenFileSnapshot(messages: try AGFitFixture.elemntRoam.read().messages)
+		let second = AGFitGoldenFileSnapshot(url: try AGFitFixture.elemntRoam.url)
 		XCTAssertEqual(second.differences(from: first), [])
 	}
 
 	private func assertGolden(_ fixture: AGFitFixture, line: UInt = #line) throws {
-		let snapshot = AGFitGoldenFileSnapshot(messages: try fixture.read().messages)
+		let snapshot = AGFitGoldenFileSnapshot(url: try fixture.url)
 		try AGFitGoldenStore.assertMatches(snapshot, name: fixture.rawValue, line: line)
 	}
 }

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import FitDataProtocol
 @testable import AGFitCore
 
 /// The golden snapshot of one FIT file: what the app shows for it.
@@ -30,17 +29,20 @@ struct AGFitGoldenFileSnapshot: AGFitGoldenSnapshotProtocol {
 	var chartHasValues: [String: Bool]
 	var samples: [AGFitGoldenSample]
 
-	/// Makes the snapshot from the messages of one file.
+	/// Reads the file with `AGFitFileContents`, as FitViewer does, and makes the snapshot.
 	///
 	/// The snapshot reads the message text after it makes the view models, as the app shows the timeline after the read.
 	/// This order is important: `AGFitActivityViewModel` sets the formatter time zone.
-	init(messages: [FitMessage]) {
+	init(url: URL) {
+		let rawModel = AGRawFitViewModel()
+		let models = AGFitFileContents(rawFitViewModel: rawModel)
+		models.read(from: url)
+		let messages = rawModel.allFitMessages
 		environment = .current
-		let models = AGFitGoldenViewModels(messages: messages)
 
 		var counts: [String: Int] = [:]
 		for message in messages {
-			counts[String(message.messageType), default: 0] += 1
+			counts[String(message.globalNumber), default: 0] += 1
 		}
 		messageCounts = counts
 		messageRuns = AGFitGoldenMessageRun.runs(messages)
@@ -65,7 +67,7 @@ struct AGFitGoldenFileSnapshot: AGFitGoldenSnapshotProtocol {
 		chartHasValues = hasValues
 		samples = models.samples.samples.map(AGFitGoldenSample.init)
 
-		self.messages = messages.enumerated().map { AGFitGoldenMessage(index: $0.offset, message: $0.element) }
+		self.messages = AGFitGoldenMessage.list(messages)
 	}
 
 	func jsonText() throws -> String {

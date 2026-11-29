@@ -23,7 +23,7 @@ final class AGFitPausedRecordConverterTests: XCTestCase {
 		let url = try XCTUnwrap(URL.fitURL(name: AGFitRoundTripTests.elemntFileName, ext: "fit"))
 		let reader = AGFitReader(fileUrl: url, keepsUnknownMessages: true)
 		reader.read()
-		messages = reader.messages
+		messages = reader.fitMessages
 		fieldDescriptions = reader.fieldDescriptions
 		runs = Self.pauseRuns(in: messages)
 	}
@@ -165,16 +165,16 @@ final class AGFitPausedRecordConverterTests: XCTestCase {
 		let reader = AGFitReader(fileUrl: url, keepsUnknownMessages: true)
 		reader.read()
 
-		let lap = try XCTUnwrap(reader.messages.first { $0 is LapMessage } as? LapMessage)
+		let lap = try XCTUnwrap(reader.fitMessages.first { $0 is LapMessage } as? LapMessage)
 		XCTAssertEqual(try XCTUnwrap(lap.totalTimerTime?.value), originalTimer + 1_522, accuracy: 1)
 		XCTAssertEqual(try XCTUnwrap(lap.totalElapsedTime?.value), originalElapsed, accuracy: 1)
 		XCTAssertEqual(try XCTUnwrap(lap.totalDistance?.value), originalDistance + conversion.addedDistance, accuracy: 1)
 
-		let session = try XCTUnwrap(reader.messages.first { $0 is SessionMessage } as? SessionMessage)
+		let session = try XCTUnwrap(reader.fitMessages.first { $0 is SessionMessage } as? SessionMessage)
 		XCTAssertEqual(try XCTUnwrap(session.totalTimerTime?.value), originalTimer + 1_522, accuracy: 1)
 		XCTAssertEqual(try XCTUnwrap(session.totalDistance?.value), originalDistance + conversion.addedDistance, accuracy: 1)
 
-		XCTAssertEqual(reader.messages.filter { $0 is PausedMessage }.count, messages.filter { $0 is PausedMessage }.count - 1_522)
+		XCTAssertEqual(reader.fitMessages.filter { $0 is PausedMessage }.count, messages.filter { $0 is PausedMessage }.count - 1_522)
 
 		// No record has more than 444 W, but ELEMNT recorded 456 W. A conversion only adds records, so the maximum stays.
 		XCTAssertEqual(originalLap.maximumPower?.value, 456)

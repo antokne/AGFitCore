@@ -64,8 +64,13 @@ import FitDataProtocol
 	public var altitude: NSNumber?
 	
 	static var startTimeInterval = 0
-	
-	public init(withIndex index:Int, record:RecordMessage) {
+
+	/// Makes a sample from a Record or a Paused Record. For other messages, the sample has no values.
+	public convenience init(withIndex index: Int, message: AGFitMessage) {
+		self.init(withIndex: index, record: (message.fitMessage as? RecordMessage) ?? RecordMessage())
+	}
+
+	init(withIndex index:Int, record:RecordMessage) {
 		self.index = index
 		
 		if record is PausedMessage {

@@ -50,7 +50,7 @@ public enum AGFitPausedRecordSelectionError: Error, Equatable {
 public struct AGFitPausedRecordConversion {
 
 	/// The new message list.
-	public let messages: [FitMessage]
+	let messages: [FitMessage]
 
 	/// The number of Paused Records that became Records.
 	public let convertedCount: Int
@@ -94,7 +94,7 @@ public struct AGFitPausedRecordConverter {
 	///   - messages: All messages of the file.
 	///   - selection: The indices of the selected messages.
 	/// - Returns: The indices of the selected Paused Records, or the reason why the selection is not valid.
-	public func validate(messages: [FitMessage], selection: IndexSet) -> Result<[Int], AGFitPausedRecordSelectionError> {
+	func validate(messages: [FitMessage], selection: IndexSet) -> Result<[Int], AGFitPausedRecordSelectionError> {
 		guard selection.isEmpty == false else {
 			return .failure(.empty)
 		}
@@ -145,7 +145,7 @@ public struct AGFitPausedRecordConverter {
 	///   - messages: All messages of the file.
 	///   - selection: The indices of the selected messages. See `validate(messages:selection:)`.
 	/// - Returns: The conversion, or the reason why the selection is not valid.
-	public func convert(messages: [FitMessage], selection: IndexSet) -> Result<AGFitPausedRecordConversion, AGFitPausedRecordSelectionError> {
+	func convert(messages: [FitMessage], selection: IndexSet) -> Result<AGFitPausedRecordConversion, AGFitPausedRecordSelectionError> {
 		let pausedIndices: [Int]
 		switch validate(messages: messages, selection: selection) {
 		case .success(let indices):
