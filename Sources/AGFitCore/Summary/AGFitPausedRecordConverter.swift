@@ -195,8 +195,12 @@ public struct AGFitPausedRecordConverter {
 		var removals: [Int] = []
 		var insertions: [(index: Int, message: FitMessage)] = []
 
+		// Devices pause the timer with `stop` (for example Wahoo) or `stop_all` (for example Garmin).
+		// A new stop event uses the type of the stop event before the pause.
+		let stopType = stopBefore.flatMap { (messages[$0] as? EventMessage)?.eventType }.flatMap { Self.isStop($0) ? $0 : nil } ?? .stop
+
 		if firstConverted == runStart {
-			if let stopBefore, (messages[stopBefore] as? EventMessage)?.eventType == .stop {
+			if let stopBefore, let type = (messages[stopBefore] as? EventMessage)?.eventType, Self.isStop(type) {
 				removals.append(stopBefore)
 			}
 		} else if let date = (messages[firstConverted] as? RecordMessage)?.timeStamp?.recordDate {
@@ -211,7 +215,7 @@ public struct AGFitPausedRecordConverter {
 		} else if let nextPaused = nextPausedRecord(in: messages, after: lastConverted),
 				  let date = (messages[nextPaused] as? RecordMessage)?.timeStamp?.recordDate {
 			let template = stopBefore.flatMap { messages[$0] as? EventMessage }
-			insertions.append((nextPaused, timerEvent(type: .stop, date: date, template: template)))
+			insertions.append((nextPaused, timerEvent(type: stopType, date: date, template: template)))
 		}
 
 		// Apply the insertions and removals from the end, so the indices stay correct.
@@ -344,6 +348,11 @@ public struct AGFitPausedRecordConverter {
 			current += 1
 		}
 		return nil
+	}
+
+	/// True for an event type that stops the timer: `stop` or `stop_all`.
+	static func isStop(_ type: EventType) -> Bool {
+		type == .stop || type == .stopAll
 	}
 
 	/// Makes a timer event. It copies the other fields (for example the event group) from `template`.
