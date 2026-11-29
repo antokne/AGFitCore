@@ -1,0 +1,96 @@
+{
+  "originHash" : "a5a5a8af4d4773c574f46a85e55e5d5cee6babb5b1713c14c50787a788662a84",
+  "pins" : [
+    {
+      "identity" : "agcore",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/antokne/AGCore",
+      "state" : {
+        "branch" : "develop",
+        "revision" : "7614ae2c50d6880755d4665bd6cfc5b39ee0cc5b"
+      }
+    },
+    {
+      "identity" : "alerttoast",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/elai950/AlertToast.git",
+      "state" : {
+        "branch" : "master",
+        "revision" : "76a1c1793cd3443001c20c6033beb84453b25d9f"
+      }
+    },
+    {
+      "identity" : "antmessageprotocol",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/FitnessKit/AntMessageProtocol",
+      "state" : {
+        "revision" : "f0350ce0eea3057af8a34b85c0fda25c2052b094",
+        "version" : "1.1.1"
+      }
+    },
+    {
+      "identity" : "datadecoder",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/FitnessKit/DataDecoder",
+      "state" : {
+        "revision" : "8ca8aefc505833d3ca67e6070169472a7103594e",
+        "version" : "5.0.0"
+      }
+    },
+    {
+      "identity" : "datebuilder",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/dreymonde/DateBuilder",
+      "state" : {
+        "revision" : "374ca554ed132f84bc97158901e6208c9608a6bc",
+        "version" : "0.1.4"
+      }
+    },
+    {
+      "identity" : "fit-swift-sdk",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/garmin/fit-swift-sdk.git",
+      "state" : {
+        "branch" : "main",
+        "revision" : "0cf6330bdc3bbda1fcb478529a85156361c880cc"
+      }
+    },
+    {
+      "identity" : "fitdataprotocol",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/antokne/FitDataProtocol",
+      "state" : {
+        "branch" : "master",
+        "revision" : "51caa40786b79ed6bd626351777abdb1ef2d0cc6"
+      }
+    },
+    {
+      "identity" : "fitnessunits",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/FitnessKit/FitnessUnits",
+      "state" : {
+        "revision" : "12af59a7025decf46b7e0a4bb7b1eb480b1c9e5c",
+        "version" : "3.1.0"
+      }
+    },
+    {
+      "identity" : "nicenotifications",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/dreymonde/NiceNotifications.git",
+      "state" : {
+        "branch" : "main",
+        "revision" : "dc24879ac7979efdea18a2c1f7a8bb6c364d16e6"
+      }
+    },
+    {
+      "identity" : "swift-collections",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-collections.git",
+      "state" : {
+        "revision" : "88754449ab766a739610b660e117762115fabc9c",
+        "version" : "1.7.6"
+      }
+    }
+  ],
+  "version" : 3
+}
