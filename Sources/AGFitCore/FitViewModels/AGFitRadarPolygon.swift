@@ -14,7 +14,7 @@ public class AGFitRadarPolygon: NSObject {
 	
 	private var recordMessages: [RecordMessage] = []
 
-	public func addMessage(message: RecordMessage) {
+	func addMessage(message: RecordMessage) {
 		recordMessages.append(message)
 	}
 	

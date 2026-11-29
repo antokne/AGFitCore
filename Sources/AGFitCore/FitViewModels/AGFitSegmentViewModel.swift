@@ -50,7 +50,12 @@ public class AGFitSegmentViewModel: NSObject, Identifiable {
 	
 	private let segment: SegmentLapMessage
 	
-	public init(formatter: AGFormatter = AGFormatter.sharedFormatter, segment: SegmentLapMessage) {
+	/// Makes the view model of a segment.
+	public convenience init(formatter: AGFormatter = AGFormatter.sharedFormatter, segment: AGFitSegmentLap) {
+		self.init(formatter: formatter, segment: segment.segmentLap)
+	}
+
+	init(formatter: AGFormatter = AGFormatter.sharedFormatter, segment: SegmentLapMessage) {
 		self.formatter = formatter
 		self.segment = segment
 	}

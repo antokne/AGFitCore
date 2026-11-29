@@ -87,7 +87,7 @@ public final class AGFitFileContents {
 			sessions.append(model)
 		case let lap as LapMessage:
 			currentLaps.append(AGFitLapViewModel(lapMessage: lap))
-			course?.lap = lap
+			course?.lap = AGFitLap(lap)
 		case let newCourse as CourseMessage:
 			course = AGFitCourseViewModel(course: newCourse)
 		case let coursePoint as CoursePointMessage:

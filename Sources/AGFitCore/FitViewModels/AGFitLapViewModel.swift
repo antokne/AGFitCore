@@ -98,7 +98,12 @@ public class AGFitLapViewModel: NSObject {
 		return formatter.formatUnitValue(measurement: value)
 	}
 	
-	public init(formatter: AGFormatter = AGFormatter.sharedFormatter, lapMessage: LapMessage? = nil) {
+	/// Makes the view model of a lap.
+	public convenience init(formatter: AGFormatter = AGFormatter.sharedFormatter, lap: AGFitLap?) {
+		self.init(formatter: formatter, lapMessage: lap?.lap)
+	}
+
+	init(formatter: AGFormatter = AGFormatter.sharedFormatter, lapMessage: LapMessage? = nil) {
 		self.formatter = formatter
 		self.lapMessage = lapMessage
 	}

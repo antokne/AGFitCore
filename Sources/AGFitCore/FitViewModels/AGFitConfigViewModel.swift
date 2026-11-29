@@ -17,7 +17,12 @@ public class AGFitConfigViewModel: NSObject {
 	/// Dictionary of devices keyed on Device Index
 	public var devices: [UInt8: AGFitDeviceViewModel] = [: ]
 	
-	public func addDeviceInfoMessage(deviceInfoMessage: DeviceInfoMessage) {
+	/// Adds a Device Info message to the device with its device index.
+	public func addDeviceInfo(_ deviceInfo: AGFitDeviceInfo) {
+		addDeviceInfoMessage(deviceInfoMessage: deviceInfo.deviceInfo)
+	}
+
+	func addDeviceInfoMessage(deviceInfoMessage: DeviceInfoMessage) {
 		
 		if let deviceIndex = deviceInfoMessage.deviceIndex?.index {
 			var device = devices[deviceIndex]

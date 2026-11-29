@@ -201,7 +201,12 @@ public class AGFitSessionViewModel: NSObject {
 	}
 	
 	// MARK: - init
-	public init(with session: SessionMessage) {
+	/// Makes the view model of a session. Set `laps` after this.
+	public convenience init(with session: AGFitSession) {
+		self.init(with: session.session)
+	}
+
+	init(with session: SessionMessage) {
 		super.init()
 		self.startDate = session.startTime?.recordDate ?? Date()
 		

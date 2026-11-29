@@ -15,28 +15,37 @@ public class AGFitCourseViewModel: NSObject {
 	
 	private var formatter = AGFormatter.sharedFormatter
 	
-	public var course: CourseMessage?
-	public var lap: LapMessage?
-	public var coursePoints: [CoursePointMessage] = []
+	public var course: AGFitCourse?
+	/// The lap of the course. It has the distance, the time and the ascent of the route.
+	public var lap: AGFitLap?
+	public var coursePoints: [AGFitCoursePoint] = []
 	
-	public init(course: CourseMessage? = nil, lap: LapMessage? = nil) {
+	public init(course: AGFitCourse? = nil, lap: AGFitLap? = nil) {
 		self.course = course
 		self.lap = lap
 	}
 	
-	public func addCoursePoint(coursePoint: CoursePointMessage) {
+	public func addCoursePoint(_ coursePoint: AGFitCoursePoint) {
 		coursePoints.append(coursePoint)
+	}
+
+	convenience init(course: CourseMessage) {
+		self.init(course: AGFitCourse(course))
+	}
+
+	func addCoursePoint(coursePoint: CoursePointMessage) {
+		addCoursePoint(AGFitCoursePoint(coursePoint))
 	}
 	
 	public  var estimatedDuration: String {
-		if let duration = lap?.totalElapsedTime?.value {
+		if let duration = lap?.lap.totalElapsedTime?.value {
 			return formatter.formatDuration(duration: duration)
 		}
 		return "?"
 	}
 	
 	public var ascentFormatted: String {
-		if let ascent = lap?.totalAscent?.value {
+		if let ascent = lap?.lap.totalAscent?.value {
 			return formatter.formatValue(value: ascent, using: UnitLength.meters, usingProvidedUnit: true, withDecimalPoints: 0)
 		}
 		return "?"
@@ -48,14 +57,14 @@ public class AGFitCourseViewModel: NSObject {
 public class WFFitCoursePoint: NSObject {
 	private var coursePoint: CoursePointMessage
 	
-	public init(coursePoint: CoursePointMessage) {
-		self.coursePoint = coursePoint
+	public init(coursePoint: AGFitCoursePoint) {
+		self.coursePoint = coursePoint.coursePoint
 	}
 
 //	AGImage(systemSymbolName: "arrow.triangle.turn.up.right.diamond", accessibilityDescription: "right arrow")
 	public var image: AGImage? {
 		if #available(macOS 11.0, *) {
-			return coursePoint.pointType?.image
+			return coursePoint.pointType.map(AGFitCoursePointType.init)?.image
 		} else {
 			return nil
 		}
@@ -79,7 +88,8 @@ extension WFFitCoursePoint: MKAnnotation {
 	
 }
 
-extension CoursePoint {
+extension AGFitCoursePointType {
+	/// The map symbol for the course point type.
 	@available(macOS 11.0, iOS 13.0, *)
 	public var image: AGImage? {
 		switch self {

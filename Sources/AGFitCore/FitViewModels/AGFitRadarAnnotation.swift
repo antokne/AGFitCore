@@ -13,7 +13,7 @@ import AGCore
 public class AGFitRadarAnnotation: NSObject {
 	private var recordMessage: RecordMessage
 
-	public init(recordMessage: RecordMessage) {
+	init(recordMessage: RecordMessage) {
 		self.recordMessage = recordMessage
 	}
 	

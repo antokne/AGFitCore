@@ -37,7 +37,7 @@ public class AGFitActivityViewModel: NSObject {
 	
 	/// Init view model with model entity.
 	/// - Parameter activity: activity model object
-	public init(with activity: ActivityMessage) {
+	init(with activity: ActivityMessage) {
 		
 		timestamp = activity.timeStamp?.recordDate
 		localTime = activity.localTimeStamp?.recordDate
