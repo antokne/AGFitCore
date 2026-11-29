@@ -35,6 +35,40 @@ final class AGFitRoundTripTests: XCTestCase {
 		XCTAssertTrue(differences.isEmpty, "\(differences.count) differences:\n" + differences.prefix(20).map(\.description).joined(separator: "\n"))
 	}
 
+	/// Load, save and load again for each fixture file (migration plan, Phase 1, step 5).
+	///
+	/// The messages must be the same, and the timeline text of each message must be the same.
+	func testLoadSaveKeepsAllMessagesInAllFixtures() throws {
+		let saved = AGFitGoldenEnvironment.pin()
+		defer { saved.restore() }
+
+		for fixture in AGFitFixture.allCases {
+			let original = try read(try fixture.url)
+			let savedURL = try write(original.messages, fieldDescriptions: original.fieldDescriptions)
+			let reread = try read(savedURL)
+
+			XCTAssertEqual(reread.fieldDescriptions.count, original.fieldDescriptions.count, fixture.rawValue)
+			let differences = FitMessageComparison.differences(original: original.messages, other: reread.messages)
+			XCTAssertTrue(differences.isEmpty, "\(fixture.rawValue): \(differences.count) differences:\n"
+						  + differences.prefix(20).map(\.description).joined(separator: "\n"))
+
+			// The writer moves messages 206 and 207 to the start of the file. Compare those without their position.
+			let unordered = FitMessageComparison.unorderedMessageNumbers
+			func text(_ messages: [FitMessage], ordered: Bool) -> [AGFitGoldenMessage] {
+				let list = messages.filter { unordered.contains($0.globalNumber) != ordered }
+				let text = list.enumerated().map { AGFitGoldenMessage(index: $0.offset, message: $0.element) }
+				return ordered ? text : text.sorted { $0.summary < $1.summary }
+			}
+			let textDifferences = AGFitGoldenJSON.differences("messages", expected: text(original.messages, ordered: true),
+															  actual: text(reread.messages, ordered: true))
+				+ AGFitGoldenJSON.differences("unordered messages",
+											  expected: text(original.messages, ordered: false).map(\.summary),
+											  actual: text(reread.messages, ordered: false).map(\.summary))
+			XCTAssertTrue(textDifferences.isEmpty, "\(fixture.rawValue): \(textDifferences.count) text differences:\n"
+						  + textDifferences.prefix(20).joined(separator: "\n"))
+		}
+	}
+
 	/// The ELEMNT file has messages without a decoder. The reader must keep them.
 	func testReaderKeepsUnknownWahooMessages() throws {
 		let original = try read(try XCTUnwrap(URL.fitURL(name: Self.elemntFileName, ext: "fit")))

@@ -32,6 +32,8 @@ let package = Package(
         .testTarget(
             name: "AGFitCoreTests",
 			dependencies: ["AGFitCore"],
+			// The golden tests read and write the snapshot files in the source tree. See AGFitGoldenStore.
+			exclude: ["Golden/Snapshots"],
 			resources: [
 				.process("Resources"),
 			]),
