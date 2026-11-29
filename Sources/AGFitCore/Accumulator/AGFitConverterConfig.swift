@@ -7,8 +7,6 @@
 
 import Foundation
 import AGCore
-import FitDataProtocol
-import AntMessageProtocol
 
 /// Represents a dev developer data field
 public struct AGFitDeveloperDataField {
@@ -20,7 +18,7 @@ public struct AGFitDeveloperDataField {
 	var fieldDefinitionNumber: UInt8
     
     /// The units of the field.
-	var baseUnit: BaseType
+	var baseUnit: AGFitBaseType
 	
 	/// Optional native message num that this field is attached to
 	var nativeMessageNum: UInt16?
@@ -42,14 +40,14 @@ public struct AGFitDeveloperData {
 
 public struct AGFitConverterConfig {
 	public var name: String?
-	public var sport: Sport
-	public var subSport: SubSport
+	public var sport: AGFitSport
+	public var subSport: AGFitSubSport
 	public var developerData: AGFitDeveloperData?
 	var metric: Bool
 
 	public init(name: String? = nil,
-				sport: Sport = .cycling,
-				subSport: SubSport = .road,
+				sport: AGFitSport = .cycling,
+				subSport: AGFitSubSport = .road,
 				developerData: AGFitDeveloperData? = nil,
 				metric: Bool) {
 		self.name = name
@@ -98,7 +96,7 @@ extension AGFitDeveloperData {
 			fields.append(AGFitDeveloperDataField(name: "radar_ranges",
 											   fieldDefinitionNumber: RadarRangeFieldId,
 											   baseUnit: .sint16,
-											   nativeMessageNum: RecordMessage.globalMessageNumber()))
+											   nativeMessageNum: AGFitMessageNumber.record))
 		}
 		
 		if accumulatedData.rawData.arrayData.values.first(where: { $0.values(for: .radarSpeeds)?.isEmpty == false } ) != nil {
@@ -106,7 +104,7 @@ extension AGFitDeveloperData {
 			fields.append(AGFitDeveloperDataField(name: "radar_speeds",
 											   fieldDefinitionNumber: RadarSpeedFieldId,
 											   baseUnit: .uint8,
-											   nativeMessageNum: RecordMessage.globalMessageNumber()))
+											   nativeMessageNum: AGFitMessageNumber.record))
 		}
 
 		if accumulatedData.sessionData.currentData.value(for: .radarPassingSpeed, avgType: .last) != nil {
@@ -114,7 +112,7 @@ extension AGFitDeveloperData {
 			fields.append(AGFitDeveloperDataField(name: "passing_speed",
 											   fieldDefinitionNumber: RadarPassingSpeedFieldId,
 											   baseUnit: .uint8,
-											   nativeMessageNum: RecordMessage.globalMessageNumber()))
+											   nativeMessageNum: AGFitMessageNumber.record))
 		}
 		
 		if accumulatedData.sessionData.currentData.value(for: .radarPassingSpeedAbs, avgType: .last) != nil {
@@ -122,7 +120,7 @@ extension AGFitDeveloperData {
 			fields.append(AGFitDeveloperDataField(name: "passing_speedabs",
 											   fieldDefinitionNumber: RadarPassingSpeedAbsFieldId,
 											   baseUnit: .uint8,
-											   nativeMessageNum: RecordMessage.globalMessageNumber()))
+											   nativeMessageNum: AGFitMessageNumber.record))
 		}
 		
 		if accumulatedData.sessionData.currentData.value(for: .radarTargetTotalCount, avgType: .last) != nil {
@@ -131,17 +129,17 @@ extension AGFitDeveloperData {
 											   fieldDefinitionNumber: RadarCountFieldId,
 											   baseUnit: .uint16,
 											   nativeMessageNum:
-												RecordMessage.globalMessageNumber()))
+												AGFitMessageNumber.record))
 			
 			// add lap and session developer data
 			fields.append(AGFitDeveloperDataField(name: "radar_total",
 											   fieldDefinitionNumber: RadarCountSessionFieldId,
 											   baseUnit: .uint16,
-											   nativeMessageNum: SessionMessage.globalMessageNumber()))
+											   nativeMessageNum: AGFitMessageNumber.session))
 			fields.append(AGFitDeveloperDataField(name: "radar_lap",
 											   fieldDefinitionNumber: RadarCountLapFieldId,
 											   baseUnit: .uint16,
-											   nativeMessageNum: LapMessage.globalMessageNumber()))
+											   nativeMessageNum: AGFitMessageNumber.lap))
 		}
 		
 		if fields.count > 0 {

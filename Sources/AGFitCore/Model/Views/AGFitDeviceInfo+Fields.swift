@@ -85,3 +85,11 @@ extension AGFitDeviceInfo {
 		deviceInfo.source.map { AGFitEnumValue(rawValue: Int($0.rawValue), name: $0.stringValue) }
 	}
 }
+
+extension AGFitDeviceInfo {
+
+	/// The battery percent from the developer field "charge", if the device wrote it.
+	var batteryPercent: Int? {
+		deviceInfo.batteryPercent
+	}
+}

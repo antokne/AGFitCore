@@ -7,7 +7,6 @@
 
 import Foundation
 import AGCore
-import FitDataProtocol
 import AntMessageProtocol
 
 public enum AGFitConverterError: Error {
@@ -25,7 +24,7 @@ public class AGFitAccumulatorConverter {
 	
 	private var logger = AGLogger(subsystem: "com.antokne.fitcore", category: "AGFitAccumulatorConverter")
 
-	private var fieldDescriptionMessages: [FieldDescriptionMessage] = []
+	private var fieldDescriptions: [AGFitFieldDescription] = []
     
     /// Converts accumulated data into fit messages
     /// - Parameters:
@@ -57,13 +56,13 @@ public class AGFitAccumulatorConverter {
 		logger.info("Started convert to Fit local startDate = \(startDateLocal)")
 
 		// Add a file Id message.
-		fitWriter.appendMessage(message: createFileIdMessage(name: config.name, date: startDateGMT))
+		fitWriter.append(createFileIdMessage(name: config.name, date: startDateGMT).message)
 		
 		// Add developer fields if they exist.
 		if let devData = config.developerData {
 			
 			// Add developer data id messages
-			fitWriter.appendDeveloperDataId(developerDataID: createDeveloperDataIdMessage(devDataIndex: devData.developerDataIndex))
+			fitWriter.append(createDeveloperDataIdMessage(devDataIndex: devData.developerDataIndex))
 			
 			logger.info("Adding \(devData.fields.count) dev data fields.")
 
@@ -75,37 +74,37 @@ public class AGFitAccumulatorConverter {
 					fieldDefinitionNumber: devField.fieldDefinitionNumber,
 					messageNumber: devField.nativeMessageNum,
 					baseUnit: devField.baseUnit)
-				fitWriter.appendFieldDescription(fieldDescription: fieldDescMessage)
-				fieldDescriptionMessages.append(fieldDescMessage)
+				fitWriter.append(fieldDescMessage)
+				fieldDescriptions.append(fieldDescMessage)
 			}
 		}
 
 		// Add sport messsage
-		fitWriter.appendMessage(message: createSportMessage(sport: config.sport,
-															subSport: config.subSport))
+		fitWriter.append(createSportMessage(sport: config.sport,
+											subSport: config.subSport).message)
 
 		// If we have sensor data we could also add device info messages.
 		
 		// Add a Start Event.
-		fitWriter.appendMessage(message: createEventMessage(date: startDateGMT, eventType: .start))
+		fitWriter.append(createEventMessage(date: startDateGMT, eventType: .start))
 		
 		// Loop through all instand data and create record messages
 		let lastRecordDate = createRecordMessages(startDate: startDateGMT)
 		
 		// Add a Stop all Event.
-		fitWriter.appendMessage(message: createEventMessage(date: lastRecordDate,
+		fitWriter.append(createEventMessage(date: lastRecordDate,
 															eventType: .stopAll))
 		
 		// Add lap message at the end
-		fitWriter.appendMessage(message: createLapMessage(date: lastRecordDate,
+		fitWriter.append(createLapMessage(date: lastRecordDate,
 														  lapData: accumulator.lapData.currentData))
 
 		// Add session message at the end
-		fitWriter.appendMessage(message: createSessionMessage(date: lastRecordDate,
+		fitWriter.append(createSessionMessage(date: lastRecordDate,
 															  sessionData: accumulator.sessionData.currentData))
 
 		// activity message at the very end
-		fitWriter.appendMessage(message: createActivityMessage(date: lastRecordDate,
+		fitWriter.append(createActivityMessage(date: lastRecordDate,
 															   allSessions: accumulator.sessionData))
 		
 		logger.info("Completed convert to Fit.")
@@ -137,19 +136,19 @@ public class AGFitAccumulatorConverter {
 			// if not paused and now paused then
 			if !paused && secondData.paused {
 				// add a pause event
-				fitWriter.appendMessage(message: createEventMessage(date: recordDate, eventType: .stop))
+				fitWriter.append(createEventMessage(date: recordDate, eventType: .stop))
 			}
 			// if paused and now not paused, then
 			else if paused && !secondData.paused {
 				// add a resume event
-				fitWriter.appendMessage(message: createEventMessage(date: recordDate, eventType: .start))
+				fitWriter.append(createEventMessage(date: recordDate, eventType: .start))
 			}
 			
 			paused = secondData.paused
 			
 			if !paused {
 				// Add record messages
-				fitWriter.appendMessage(message: createRecordMessage(date: recordDate,
+				fitWriter.append(createRecordMessage(date: recordDate,
 																	 rawData: secondData,
 																	 arrayData: arrayData))
 			}
@@ -163,127 +162,72 @@ public class AGFitAccumulatorConverter {
 
 	internal func createFileIdMessage(name: String? = nil,
 									  date: Date = Date(),
-									  manufacturerId: Int = 0,
-									  fileType: FileType = .activity) -> FileIdMessage {
-		
+									  manufacturerId: Int = 0) -> AGFitFileId {
 		// time created -> Now
 		// Type 		-> Activity
 		// manufacturer -> Default to unknown.
-		
-		let fitTime = FitTime(date: date)
-		let manufacturer = Manufacturer.supportedManufacturers.first(where: { $0.manufacturerID == manufacturerId }) ?? Manufacturer.unknown
-		return FileIdMessage(fileCreationDate: fitTime,
-							 manufacturer: manufacturer,
-							 fileType: fileType,
-							 productName: name)
+		AGFitFileId(productName: name, creationDate: date, manufacturerId: manufacturerId)
 	}
-	
+
 	internal func createFieldDescriptionMessage(name: String,
 												developerDataIndex: UInt8,
 												fieldDefinitionNumber: UInt8,
 												messageNumber: UInt16? = nil,
 												units: String? = nil,
-												baseUnit: BaseType) -> FieldDescriptionMessage {
-		
-		let baseType = BaseTypeData(type: baseUnit)
-		return FieldDescriptionMessage(dataIndex: developerDataIndex,
-									   definitionNumber: fieldDefinitionNumber,
-									   fieldName: name,
-									   baseInfo: baseType,
-									   units: units,
-									   baseUnits: nil,
-									   messageNumber: messageNumber,
-									   fieldNumber: nil) // do not use.
+												baseUnit: AGFitBaseType) -> AGFitFieldDescription {
+		AGFitFieldDescription(name: name,
+							  developerDataIndex: developerDataIndex,
+							  fieldDefinitionNumber: fieldDefinitionNumber,
+							  messageNumber: messageNumber,
+							  units: units,
+							  baseType: baseUnit)
 	}
 
-	internal func createDeveloperDataIdMessage(devDataIndex: UInt8 = 0) -> DeveloperDataIdMessage {
-		return DeveloperDataIdMessage(dataIndex: devDataIndex)
+	internal func createDeveloperDataIdMessage(devDataIndex: UInt8 = 0) -> AGFitDeveloperDataId {
+		AGFitDeveloperDataId(dataIndex: devDataIndex)
 	}
 
 	internal func createSportMessage(name: String? = nil,
-									 sport: Sport,
-									 subSport: SubSport) -> SportMessage {
-		return SportMessage(name: name, sport: sport, subSport: subSport)
+									 sport: AGFitSport,
+									 subSport: AGFitSubSport) -> AGFitSportMessage {
+		AGFitSportMessage(name: name, sport: sport, subSport: subSport)
 	}
-	
+
 	internal func createRecordMessage(date: Date,
 									  rawData: AGAccumulatorRawInstantData,
-									  arrayData: AGAccumulatorRawArrayInstantData?) -> RecordMessage {
-		let fitTime = FitTime(date: date)
-		
-		// Position lat/lng
-		var position: Position? = nil
-		if let lat = rawData.value(for: .latitude),
-		   let lng = rawData.value(for: .longitude) {
-			let latMeasurement = Measurement(value: lat, unit: UnitAngle.degrees)
-			let lngMeasurement = Measurement(value: lng, unit: UnitAngle.degrees)
-			position = Position(latitude: latMeasurement, longitude: lngMeasurement)
-		}
-		
-		// Speed
-		var speedMeasurement: Measurement<UnitSpeed>? = nil
-		if let speed = rawData.value(for: .speed) {
-			speedMeasurement = Measurement(value: speed, unit: .metersPerSecond)
-		}
-		
-		// distance accum
-		var distanceMeasurement: Measurement<UnitLength>? = nil
-		if let distance = rawData.value(for: .distance) {
-			distanceMeasurement = Measurement(value: distance, unit: .meters)
-		}
-		
-		// altitude
-		var altitudeMeasurement: Measurement<UnitLength>? = nil
-		if let altitude = rawData.value(for: .altitude) {
-			altitudeMeasurement = Measurement(value: altitude, unit: .meters)
-		}
-		
-		// gps accuracy
-		var gpsAccuracyMeasurement: Measurement<UnitLength>? = nil
-		if let gpsVertAccuracy = rawData.value(for: .verticalAccuracy) {
-			gpsAccuracyMeasurement = Measurement(value: gpsVertAccuracy, unit: .meters)
-		}
-		
-		let recordMessage = RecordMessage(timeStamp: fitTime,
-										  position: position,
-										  distance: distanceMeasurement,
-										  altitude: altitudeMeasurement,
-										  speed: speedMeasurement,
-										  gpsAccuracy: gpsAccuracyMeasurement)
-
-		recordMessage.encodeDevDataFields(fieldDescriptionMessages: fieldDescriptionMessages,
-										  rawData: rawData,
-										  arrayData: arrayData)
-		
-		return recordMessage
+									  arrayData: AGAccumulatorRawArrayInstantData?) -> AGFitMessage {
+		let record = AGFitRecord(timestamp: date,
+								 latitude: rawData.value(for: .latitude),
+								 longitude: rawData.value(for: .longitude),
+								 distance: rawData.value(for: .distance),
+								 altitude: rawData.value(for: .altitude),
+								 speed: rawData.value(for: .speed),
+								 gpsAccuracy: rawData.value(for: .verticalAccuracy))
+		record.addRadarDeveloperData(fieldDescriptions: fieldDescriptions, rawData: rawData, arrayData: arrayData)
+		return record.message
 	}
 
-	internal func createEventMessage(date: Date,
-									 event: Event = .timer,
-									 eventType: EventType) -> EventMessage {
-		let fitTime = FitTime(date: date)
-		return EventMessage(timeStamp: fitTime, event: event, eventType: eventType)
+	internal func createEventMessage(date: Date, eventType: AGFitTimerEventType) -> AGFitMessage {
+		AGFitEvent.timer(type: eventType, date: date, template: nil).message
 	}
-	
-	internal func createLapMessage(date: Date, lapData: AGAccumulatorData) -> LapMessage {
-		summaryFactory.lapMessage(date: date, lapData: lapData)
+
+	internal func createLapMessage(date: Date, lapData: AGAccumulatorData) -> AGFitMessage {
+		summaryFactory.lap(date: date, lapData: lapData).message
 	}
-	
-	internal func createSessionMessage(date: Date, sessionData: AGAccumulatorData) -> SessionMessage {
-		summaryFactory.sessionMessage(date: date, sessionData: sessionData, numberOfLaps: 1)
+
+	internal func createSessionMessage(date: Date, sessionData: AGAccumulatorData) -> AGFitMessage {
+		summaryFactory.session(date: date, sessionData: sessionData, numberOfLaps: 1).message
 	}
-	
-	internal func createActivityMessage(date: Date, allSessions: AGAccumulatorMultiData) -> ActivityMessage {
-		summaryFactory.activityMessage(date: date, totalTimerTime: allSessions.activityTotalTime, numberOfSessions: 1)
+
+	internal func createActivityMessage(date: Date, allSessions: AGAccumulatorMultiData) -> AGFitMessage {
+		summaryFactory.activity(date: date, totalTimerTime: allSessions.activityTotalTime, numberOfSessions: 1).message
 	}
-	
+
 	/// The factory for Lap, Session and Activity messages. It uses the current developer field descriptions.
 	private var summaryFactory: AGFitSummaryMessageFactory {
-		AGFitSummaryMessageFactory(sport: config.sport,
-								   subSport: config.subSport,
-								   fieldDescriptionMessages: fieldDescriptionMessages)
+		AGFitSummaryMessageFactory(sport: config.sport, subSport: config.subSport, fieldDescriptions: fieldDescriptions)
 	}
-	
+
 	/// Writres all the fit messages to a fit file
 	/// - Returns: nil or an error.
 	public func write() async -> AGFitConverterError? {
@@ -298,9 +242,3 @@ public class AGFitAccumulatorConverter {
 	
 }
 
-extension Array where Element == FieldDescriptionMessage {
-	
-	func fields(for messageNum: UInt16) -> [FieldDescriptionMessage] {
-		self.filter { ($0.messageNumber ?? 0) == messageNum }
-	}
-}

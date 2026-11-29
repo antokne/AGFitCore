@@ -19,13 +19,13 @@ final class RecordMessage_DevDataFieldTests: XCTestCase {
 	}
 	
 	func testRadarRangeData() throws {
-		XCTAssertEqual(RecordMessage.radarDisconnectedRanges, [255,255,255,255,255,255,255,255])
-		XCTAssertEqual(RecordMessage.radarNoRanges, [0,0,0,0,0,0,0,0])
+		XCTAssertEqual(AGFitRecord.radarDisconnectedRanges, [255,255,255,255,255,255,255,255])
+		XCTAssertEqual(AGFitRecord.radarNoRanges, [0,0,0,0,0,0,0,0])
 	}
 	
 	func testRadarSpredData() throws {
-		XCTAssertEqual(RecordMessage.radarDisconnectedSpeeds, [255,255,255,255,255,255,255,255])
-		XCTAssertEqual(RecordMessage.radarNoSpeeds, [0,0,0,0,0,0,0,0])
+		XCTAssertEqual(AGFitRecord.radarDisconnectedSpeeds, [255,255,255,255,255,255,255,255])
+		XCTAssertEqual(AGFitRecord.radarNoSpeeds, [0,0,0,0,0,0,0,0])
 	}
 
 	func testRecordMessageWithRadarData() throws {
@@ -46,15 +46,15 @@ final class RecordMessage_DevDataFieldTests: XCTestCase {
 		arrayData.add(value: AGDataTypeArrayValue(type: .radarRanges, values: [1]))
 		arrayData.add(value: AGDataTypeArrayValue(type: .radarSpeeds, values: [1]))
 
-		recordMessage.encodeDevDataFields(fieldDescriptionMessages: fieldDescriptionMessages,
-										  rawData: data,
-										  arrayData: arrayData)
+		AGFitRecord(recordMessage).addRadarDeveloperData(fieldDescriptions: fieldDescriptionMessages.map(AGFitFieldDescription.init),
+														 rawData: data,
+														 arrayData: arrayData)
 
 		// Need to encode decode to get dev data fields populated.
 		let decodedMessage = try XCTUnwrap(RecordMessage.encodeDecode(message: recordMessage))
 		
 		
-		XCTAssertTrue(decodedMessage.hasRadarValues)
+		XCTAssertTrue(AGFitRecord(decodedMessage).hasRadarValues)
 			
 		XCTAssertEqual(decodedMessage.developerValues.count, 5)
 
@@ -109,15 +109,15 @@ final class RecordMessage_DevDataFieldTests: XCTestCase {
 		arrayData.add(value: AGDataTypeArrayValue(type: .radarRanges, values: []))
 		arrayData.add(value: AGDataTypeArrayValue(type: .radarSpeeds, values: []))
 		
-		recordMessage.encodeDevDataFields(fieldDescriptionMessages: fieldDescriptionMessages,
-										  rawData: data,
-										  arrayData: arrayData)
+		AGFitRecord(recordMessage).addRadarDeveloperData(fieldDescriptions: fieldDescriptionMessages.map(AGFitFieldDescription.init),
+														 rawData: data,
+														 arrayData: arrayData)
 		
 		// Need to encode decode to get dev data fields populated.
 		let decodedMessage = try XCTUnwrap(RecordMessage.encodeDecode(message: recordMessage))
 		
 		
-		XCTAssertFalse(decodedMessage.hasRadarValues)
+		XCTAssertFalse(AGFitRecord(decodedMessage).hasRadarValues)
 	}
 	
 }

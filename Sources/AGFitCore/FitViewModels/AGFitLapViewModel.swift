@@ -8,17 +8,16 @@
 
 import Foundation
 import AGCore
-import FitDataProtocol
 
 
 public class AGFitLapViewModel: NSObject {
 	
 	private var formatter = AGFormatter.sharedFormatter
 
-	private var lapMessage: LapMessage?
+	private var lapMessage: AGFitLap?
 	
 	public var startTimeFormatted: String? {
-		guard let startTime = lapMessage?.startTime?.recordDate else {
+		guard let startTime = lapMessage?.startTime else {
 			return nil
 		}
 		return formatter.formatTime(date: startTime)
@@ -99,13 +98,9 @@ public class AGFitLapViewModel: NSObject {
 	}
 	
 	/// Makes the view model of a lap.
-	public convenience init(formatter: AGFormatter = AGFormatter.sharedFormatter, lap: AGFitLap?) {
-		self.init(formatter: formatter, lapMessage: lap?.lap)
-	}
-
-	init(formatter: AGFormatter = AGFormatter.sharedFormatter, lapMessage: LapMessage? = nil) {
+	public init(formatter: AGFormatter = AGFormatter.sharedFormatter, lap: AGFitLap?) {
 		self.formatter = formatter
-		self.lapMessage = lapMessage
+		self.lapMessage = lap
 	}
 	
 }

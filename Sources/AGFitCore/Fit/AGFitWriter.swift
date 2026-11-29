@@ -60,6 +60,21 @@ public class AGFitWriter {
 		messages.append(message)
 	}
 
+	/// Adds a message to the list of messages to write. Use the other append functions for developer data.
+	func append(_ message: AGFitMessage) {
+		appendMessage(message: message.fitMessage)
+	}
+
+	/// Adds a developer data ID message.
+	func append(_ developerDataId: AGFitDeveloperDataId) {
+		appendDeveloperDataId(developerDataID: developerDataId.developerDataId)
+	}
+
+	/// Adds a developer field description.
+	func append(_ fieldDescription: AGFitFieldDescription) {
+		appendFieldDescription(fieldDescription: fieldDescription.fieldDescription)
+	}
+
 	func appendMessages(messages: [FitMessage]) {
 		// appends to the list of messages to write to a file
 		self.messages.append(contentsOf: messages)
@@ -96,6 +111,13 @@ public class AGFitWriter {
 		}
 
 		return write()
+	}
+
+	/// Writes a complete list of messages to the file, with the developer field descriptions.
+	///
+	/// See `write(messages:fieldDescriptions:)` for the order rules.
+	func write(messages: [AGFitMessage], fieldDescriptions: [AGFitFieldDescription]) -> AGFitWriterError? {
+		write(messages: messages.fitMessages, fieldDescriptions: fieldDescriptions.map(\.fieldDescription))
 	}
 
 	/// Writes the messages to the file without developer field descriptions.

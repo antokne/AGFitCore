@@ -7,14 +7,13 @@
 
 import Foundation
 import MapKit
-import FitDataProtocol
 import AGCore
 
 public class AGFitRadarPolygon: NSObject {
 	
-	private var recordMessages: [RecordMessage] = []
+	private var recordMessages: [AGFitRecord] = []
 
-	func addMessage(message: RecordMessage) {
+	func addMessage(message: AGFitRecord) {
 		recordMessages.append(message)
 	}
 	
@@ -32,7 +31,7 @@ public class AGFitRadarPolygon: NSObject {
 		return message?.radarRangesNonZeroCount() ?? 0
 	}
 	
-	func isPartof(recordMessage: RecordMessage) -> Bool {
+	func isPartof(recordMessage: AGFitRecord) -> Bool {
 		
 		guard let lastMessage = recordMessages.last else {
 			return false

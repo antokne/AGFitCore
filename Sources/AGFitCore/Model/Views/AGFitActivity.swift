@@ -58,3 +58,13 @@ extension AGFitActivity {
 		activityMessage.eventGroup
 	}
 }
+
+// MARK: - Rebuild
+
+extension AGFitActivity {
+
+	init(_ activityMessage: ActivityMessage) {
+		self.message = AGFitMessage(activityMessage)
+		self.activityMessage = activityMessage
+	}
+}

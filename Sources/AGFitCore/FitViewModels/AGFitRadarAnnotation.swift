@@ -7,13 +7,12 @@
 
 import Foundation
 import MapKit
-import FitDataProtocol
 import AGCore
 
 public class AGFitRadarAnnotation: NSObject {
-	private var recordMessage: RecordMessage
+	private var recordMessage: AGFitRecord
 
-	init(recordMessage: RecordMessage) {
+	init(recordMessage: AGFitRecord) {
 		self.recordMessage = recordMessage
 	}
 	
@@ -36,8 +35,8 @@ public class AGFitRadarAnnotation: NSObject {
 extension AGFitRadarAnnotation : MKAnnotation {
 	
 	@objc dynamic public var coordinate: CLLocationCoordinate2D {
-		if let lat = recordMessage.position?.latitude?.converted(to: .degrees).value,
-		   let lng = recordMessage.position?.longitude?.converted(to: .degrees).value {
+		if let lat = recordMessage.latitude?.converted(to: .degrees).value,
+		   let lng = recordMessage.longitude?.converted(to: .degrees).value {
 			return CLLocationCoordinate2D(latitude: lat, longitude: lng)
 		}
 		return CLLocationCoordinate2D()

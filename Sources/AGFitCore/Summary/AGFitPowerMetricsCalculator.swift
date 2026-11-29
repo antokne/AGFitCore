@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import FitDataProtocol
 
 /// Calculates training values from a list of records.
 ///
@@ -35,7 +34,7 @@ public struct AGFitPowerMetricsCalculator {
 	///
 	/// - Parameter records: The records, in time order, at 1 Hz.
 	/// - Returns: NP in watts. Nil if there are fewer than 30 records, or no record has power.
-	public func normalizedPower(records: [RecordMessage]) -> Double? {
+	public func normalizedPower(records: [AGFitRecord]) -> Double? {
 		guard records.contains(where: { $0.power != nil }) else {
 			return nil
 		}
@@ -91,7 +90,7 @@ public struct AGFitPowerMetricsCalculator {
 	///
 	/// - Parameter records: The records at 1 Hz.
 	/// - Returns: Work in joules. Nil if no record has power.
-	public func totalWork(records: [RecordMessage]) -> Double? {
+	public func totalWork(records: [AGFitRecord]) -> Double? {
 		let powers = records.compactMap { $0.power?.converted(to: .watts).value }
 		guard powers.isEmpty == false else { return nil }
 		return powers.reduce(0, +)
@@ -109,7 +108,7 @@ public struct AGFitPowerMetricsCalculator {
 	///   - records: The records at 1 Hz.
 	///   - profile: Age, weight and sex. Nil gives a nil result.
 	/// - Returns: Calories in kcal. Nil if there is no profile, or no record has heart rate.
-	public func calories(records: [RecordMessage], profile: AGFitProfile?) -> Double? {
+	public func calories(records: [AGFitRecord], profile: AGFitProfile?) -> Double? {
 		guard let profile else { return nil }
 		let heartRates = records.compactMap { $0.heartRate?.value }
 		guard heartRates.isEmpty == false else { return nil }
@@ -156,7 +155,7 @@ public struct AGFitPowerMetricsCalculator {
 	///   - records: The records, in time order.
 	///   - threshold: The smallest change in meters that counts. Defaults to `defaultAltitudeThreshold`.
 	/// - Returns: Ascent and descent in meters (both positive). Nil if fewer than two records have altitude.
-	public func ascentAndDescent(records: [RecordMessage],
+	public func ascentAndDescent(records: [AGFitRecord],
 								 threshold: Double = AGFitPowerMetricsCalculator.defaultAltitudeThreshold) -> (ascent: Double, descent: Double)? {
 		let altitudes = records.compactMap { $0.altitude?.converted(to: .meters).value }
 		guard let first = altitudes.first, altitudes.count >= 2 else { return nil }

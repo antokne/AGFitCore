@@ -8,7 +8,6 @@
 
 import Foundation
 import AGCore
-import FitDataProtocol
 import MapKit
 
 public class AGFitCourseViewModel: NSObject {
@@ -29,23 +28,16 @@ public class AGFitCourseViewModel: NSObject {
 		coursePoints.append(coursePoint)
 	}
 
-	convenience init(course: CourseMessage) {
-		self.init(course: AGFitCourse(course))
-	}
-
-	func addCoursePoint(coursePoint: CoursePointMessage) {
-		addCoursePoint(AGFitCoursePoint(coursePoint))
-	}
 	
 	public  var estimatedDuration: String {
-		if let duration = lap?.lap.totalElapsedTime?.value {
+		if let duration = lap?.totalElapsedTime?.value {
 			return formatter.formatDuration(duration: duration)
 		}
 		return "?"
 	}
 	
 	public var ascentFormatted: String {
-		if let ascent = lap?.lap.totalAscent?.value {
+		if let ascent = lap?.totalAscent?.value {
 			return formatter.formatValue(value: ascent, using: UnitLength.meters, usingProvidedUnit: true, withDecimalPoints: 0)
 		}
 		return "?"
@@ -55,16 +47,16 @@ public class AGFitCourseViewModel: NSObject {
 
 
 public class WFFitCoursePoint: NSObject {
-	private var coursePoint: CoursePointMessage
+	private var coursePoint: AGFitCoursePoint
 	
 	public init(coursePoint: AGFitCoursePoint) {
-		self.coursePoint = coursePoint.coursePoint
+		self.coursePoint = coursePoint
 	}
 
 //	AGImage(systemSymbolName: "arrow.triangle.turn.up.right.diamond", accessibilityDescription: "right arrow")
 	public var image: AGImage? {
 		if #available(macOS 11.0, *) {
-			return coursePoint.pointType.map(AGFitCoursePointType.init)?.image
+			return coursePoint.pointType?.image
 		} else {
 			return nil
 		}
@@ -79,8 +71,8 @@ extension WFFitCoursePoint: MKAnnotation {
 	
 	public var coordinate: CLLocationCoordinate2D {
 		
-		if let lat = coursePoint.position?.latitude?.converted(to: .degrees).value,
-		   let lng = coursePoint.position?.longitude?.converted(to: .degrees).value {
+		if let lat = coursePoint.latitude?.converted(to: .degrees).value,
+		   let lng = coursePoint.longitude?.converted(to: .degrees).value {
 			return CLLocationCoordinate2D(latitude: lat, longitude: lng)
 		}
 		return CLLocationCoordinate2D()

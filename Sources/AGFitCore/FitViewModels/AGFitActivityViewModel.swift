@@ -7,7 +7,6 @@
 
 import Foundation
 import AGCore
-import FitDataProtocol
 
 public class AGFitActivityViewModel: NSObject {
 	
@@ -37,10 +36,10 @@ public class AGFitActivityViewModel: NSObject {
 	
 	/// Init view model with model entity.
 	/// - Parameter activity: activity model object
-	init(with activity: ActivityMessage) {
+	init(with activity: AGFitActivity) {
 		
-		timestamp = activity.timeStamp?.recordDate
-		localTime = activity.localTimeStamp?.recordDate
+		timestamp = activity.timestamp
+		localTime = activity.localTimestamp
 		
 		super.init()
 		

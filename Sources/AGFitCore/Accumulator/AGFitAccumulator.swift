@@ -7,7 +7,6 @@
 
 import Foundation
 import AGCore
-import FitDataProtocol
 
 // A Fit accumulator gets it's data from a fit file.
 // using e.g. Record message data to accumulate instant data into averages etc.
@@ -26,9 +25,9 @@ public class AGFitAccumulator: AGAccumulator {
 	
 	/// Add details from record message into accumulated data
 	/// - Parameter record: fit record message
-	public func accumulateRecord(record: RecordMessage) {
+	public func accumulateRecord(record: AGFitRecord) {
 		
-		guard let recordDate = record.timeStamp?.recordDate else {
+		guard let recordDate = record.timestamp else {
 			print("Not timestamp cannot add.")
 			return
 		}
@@ -59,7 +58,7 @@ public class AGFitAccumulator: AGAccumulator {
 				try accumulate(date: recordDate, value: temperature, type: .temperature)
 			}
 			
-			if let lrBalance = record.leftRightBalance?.percentContribution {
+			if let lrBalance = record.leftRightBalancePercent {
 				try accumulate(date: recordDate, value: Double(lrBalance), type: .lrBalance)
 			}
 
@@ -67,8 +66,8 @@ public class AGFitAccumulator: AGAccumulator {
 				try accumulate(date: recordDate, value: altitude, type: .altitude)
 			}
 
-			if let latitude = record.position?.latitude?.converted(to: .degrees).value,
-			   let longitude = record.position?.longitude?.converted(to: .degrees).value {
+			if let latitude = record.latitude?.converted(to: .degrees).value,
+			   let longitude = record.longitude?.converted(to: .degrees).value {
 				try accumulate(date: recordDate, value: latitude, type: .latitude)
 				try accumulate(date: recordDate, value: longitude, type: .longitude)
 			}
@@ -79,13 +78,16 @@ public class AGFitAccumulator: AGAccumulator {
 
 	}
 	
-	public func event(event: EventMessage) {
-		guard let recordDate = event.timeStamp?.recordDate else {
+	/// Starts, pauses, resumes or stops the accumulator from a FIT event.
+	///
+	/// The function uses only the event type: start, stop (a pause) or stop_all (the end).
+	public func event(event: AGFitEvent) {
+		guard let recordDate = event.timestamp else {
 			print("Not timestamp cannot add.")
 			return
 		}
 		
-		switch event.eventType {
+		switch event.timerEventType {
 		case .start:
 			// Need to handle messages coming from fit. the first start message should start the accumulator.
 			if self.state == .stopped {
@@ -102,7 +104,7 @@ public class AGFitAccumulator: AGAccumulator {
 			// The actual stop.
 			self.event(event: .stop, at: recordDate)
 		default:
-			print("event not handled \(event)")
+			print("event not handled \(event.message.name)")
 			break
 		}
 	}

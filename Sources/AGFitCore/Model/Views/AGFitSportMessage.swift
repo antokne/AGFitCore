@@ -38,3 +38,15 @@ extension AGFitSportMessage {
 		sportMessage.subSport.map { AGFitEnumValue(rawValue: Int($0.rawValue), name: $0.stringValue) }
 	}
 }
+
+// MARK: - New recordings
+
+extension AGFitSportMessage {
+
+	/// Makes a Sport message.
+	init(name: String?, sport: AGFitSport, subSport: AGFitSubSport) {
+		let sportMessage = SportMessage(name: name, sport: sport.sport, subSport: subSport.subSport)
+		self.message = AGFitMessage(sportMessage)
+		self.sportMessage = sportMessage
+	}
+}

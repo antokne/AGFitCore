@@ -16,6 +16,16 @@ public enum AGFitTimerEventType: Sendable {
 	/// Stops the timer. For example, Garmin devices use it.
 	case stopAll
 
+	/// The timer event type of a fork event type, or nil when it is not start, stop or stop_all.
+	init?(_ eventType: EventType) {
+		switch eventType {
+		case .start: self = .start
+		case .stop: self = .stop
+		case .stopAll: self = .stopAll
+		default: return nil
+		}
+	}
+
 	var eventType: EventType {
 		switch self {
 		case .start: .start

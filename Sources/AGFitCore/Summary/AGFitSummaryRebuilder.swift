@@ -7,8 +7,7 @@
 
 import Foundation
 import AGCore
-import FitDataProtocol
-import AntMessageProtocol
+import FitnessUnits
 
 /// What the rebuilder did to one summary message.
 public struct AGFitRebuiltMessageReport {
@@ -25,7 +24,7 @@ public struct AGFitRebuiltMessageReport {
 	/// The fields that the rebuilder copied from the original message.
 	///
 	/// These fields are copied from the original message and are not recalculated. Their values can be out of date.
-	public let copiedFields: FitMessageCopiedFields
+	public let copiedFields: AGFitCopiedFields
 
 	/// Fields that the factory made, but the original message did not have. The rebuilder removed them.
 	public let removedFields: [UInt8]
@@ -41,7 +40,7 @@ public struct AGFitRebuiltMessageReport {
 public struct AGFitSummaryRebuildResult {
 
 	/// All messages. Each Lap, Session and Activity message is rebuilt. All other messages are unchanged.
-	public let messages: [FitMessage]
+	public let messages: [AGFitMessage]
 
 	/// One report for each rebuilt message.
 	public let reports: [AGFitRebuiltMessageReport]
@@ -85,44 +84,45 @@ public struct AGFitSummaryRebuilder {
 	///
 	/// - Parameter messages: All messages of the file, in file order.
 	/// - Returns: The new message list and a report for each rebuilt message.
-	public func rebuild(messages: [FitMessage]) -> AGFitSummaryRebuildResult {
-		let profile = self.profile ?? messages.lazy.compactMap { $0 as? UserProfileMessage }.compactMap { AGFitProfile(userProfile: $0) }.first
+	public func rebuild(messages: [AGFitMessage]) -> AGFitSummaryRebuildResult {
+		let profile = self.profile ?? messages.lazy.compactMap(AGFitUserProfile.init).compactMap { AGFitProfile(userProfile: $0) }.first
 
 		var state = RebuildState()
 		var output = messages
 		var reports: [AGFitRebuiltMessageReport] = []
 
 		for (index, message) in messages.enumerated() {
-			switch message {
-			case let event as EventMessage:
-				state.handle(event: event)
-
-			case is PausedMessage:
+			switch message.kind {
+			case .event:
+				if let event = AGFitEvent(message) {
+					state.handle(event: event)
+				}
+			case .pausedRecord:
 				// Paused records are not part of the timer time.
 				continue
-
-			case let record as RecordMessage:
-				state.handle(record: record)
-
-			case let lap as LapMessage:
-				let rebuilt = rebuildLap(lap, state: &state, profile: profile)
+			case .record:
+				if let record = AGFitRecord(message) {
+					state.handle(record: record)
+				}
+			case .lap:
+				guard let lap = AGFitLap(message) else { break }
+				let rebuilt = rebuildLap(lap, state: &state, profile: profile).message
 				output[index] = rebuilt
-				reports.append(Self.finalize(rebuilt, original: lap, index: index))
-
-			case let session as SessionMessage:
-				let rebuilt = rebuildSession(session, state: &state, profile: profile)
+				reports.append(Self.finalize(rebuilt, original: message, index: index))
+			case .session:
+				guard let session = AGFitSession(message) else { break }
+				let rebuilt = rebuildSession(session, state: &state, profile: profile).message
 				output[index] = rebuilt
-				reports.append(Self.finalize(rebuilt, original: session, index: index))
-
-			case let activity as ActivityMessage:
+				reports.append(Self.finalize(rebuilt, original: message, index: index))
+			case .activity:
+				guard let activity = AGFitActivity(message) else { break }
 				let factory = AGFitSummaryMessageFactory(sport: .generic, subSport: .generic)
-				let date = activity.timeStamp?.recordDate ?? state.lastRecordDate ?? Date()
-				let rebuilt = factory.activityMessage(date: date,
-													  totalTimerTime: Self.activityTimerTime(original: activity, state: state),
-													  numberOfSessions: UInt16(clamping: state.sessionCount))
+				let date = activity.timestamp ?? state.lastRecordDate ?? Date()
+				let rebuilt = factory.activity(date: date,
+											   totalTimerTime: Self.activityTimerTime(original: activity, state: state),
+											   numberOfSessions: UInt16(clamping: state.sessionCount)).message
 				output[index] = rebuilt
-				reports.append(Self.finalize(rebuilt, original: activity, index: index))
-
+				reports.append(Self.finalize(rebuilt, original: message, index: index))
 			default:
 				break
 			}
@@ -133,10 +133,10 @@ public struct AGFitSummaryRebuilder {
 
 	// MARK: - Lap and Session
 
-	private func rebuildLap(_ lap: LapMessage, state: inout RebuildState, profile: AGFitProfile?) -> LapMessage {
+	private func rebuildLap(_ lap: AGFitLap, state: inout RebuildState, profile: AGFitProfile?) -> AGFitLap {
 		let lapData = state.accumulator.lapData.currentData
-		let date = lap.timeStamp?.recordDate ?? state.lastRecordDate ?? lapData.startDate
-		let start = lap.startTime?.recordDate ?? lapData.startDate
+		let date = lap.timestamp ?? state.lastRecordDate ?? lapData.startDate
+		let start = lap.startTime ?? lapData.startDate
 
 		let elapsed = date.timeIntervalSince(start)
 		let timer = max(0, elapsed - state.lapPausedTime(until: date, since: start))
@@ -148,10 +148,11 @@ public struct AGFitSummaryRebuilder {
 		values.totalDistance = distance
 		values.averageSpeed = distance.flatMap { timer > 0 ? $0 / timer : nil }
 
-		let factory = AGFitSummaryMessageFactory(sport: lap.sport ?? .generic, subSport: lap.subSport ?? .generic)
-		let rebuilt = factory.lapMessage(date: date, lapData: lapData, values: values)
+		let factory = AGFitSummaryMessageFactory(sport: lap.sportType ?? .generic,
+												 subSport: lap.subSportType ?? .generic)
+		let rebuilt = factory.lap(date: date, lapData: lapData, values: values)
 		// Use the same speed fields as the original (standard 13/14 or enhanced 110/111).
-		if lap.rawData(for: 110) == nil && lap.rawData(for: 111) == nil {
+		if lap.message.rawData(for: 110) == nil && lap.message.rawData(for: 111) == nil {
 			rebuilt.moveSpeedToStandardFields()
 		}
 
@@ -159,10 +160,10 @@ public struct AGFitSummaryRebuilder {
 		return rebuilt
 	}
 
-	private func rebuildSession(_ session: SessionMessage, state: inout RebuildState, profile: AGFitProfile?) -> SessionMessage {
+	private func rebuildSession(_ session: AGFitSession, state: inout RebuildState, profile: AGFitProfile?) -> AGFitSession {
 		let sessionData = state.accumulator.sessionData.currentData
-		let date = session.timeStamp?.recordDate ?? state.lastRecordDate ?? sessionData.startDate
-		let start = session.startTime?.recordDate ?? sessionData.startDate
+		let date = session.timestamp ?? state.lastRecordDate ?? sessionData.startDate
+		let start = session.startTime ?? sessionData.startDate
 
 		let elapsed = date.timeIntervalSince(start)
 		let timer = state.sessionLapCount > 0 ? state.sessionTimerTime : max(0, elapsed - state.sessionPausedTime(until: date, since: start))
@@ -185,13 +186,14 @@ public struct AGFitSummaryRebuilder {
 																	 ftp: ftp)
 		}
 
-		let factory = AGFitSummaryMessageFactory(sport: session.sport ?? .generic, subSport: session.subSport ?? .generic)
-		let rebuilt = factory.sessionMessage(date: date,
+		let factory = AGFitSummaryMessageFactory(sport: session.sportType ?? .generic,
+												 subSport: session.subSportType ?? .generic)
+		let rebuilt = factory.session(date: date,
 											 sessionData: sessionData,
 											 numberOfLaps: UInt16(clamping: max(state.sessionLapCount, 1)),
 											 values: values)
 		// Use the same speed fields as the original (standard 14/15 or enhanced 124/125).
-		if session.rawData(for: 124) == nil && session.rawData(for: 125) == nil {
+		if session.message.rawData(for: 124) == nil && session.message.rawData(for: 125) == nil {
 			rebuilt.moveSpeedToStandardFields()
 		}
 
@@ -205,7 +207,7 @@ public struct AGFitSummaryRebuilder {
 	/// The FIT profile says total_timer_time excludes pauses. Wahoo ELEMNT writes the elapsed time (with pauses) in this field.
 	/// If the original value is equal to the original elapsed time of the sessions (±1 s), the rebuilder writes the new elapsed time.
 	/// Otherwise it writes the new timer time.
-	private static func activityTimerTime(original: ActivityMessage, state: RebuildState) -> TimeInterval {
+	private static func activityTimerTime(original: AGFitActivity, state: RebuildState) -> TimeInterval {
 		if let originalValue = original.totalTimerTime?.converted(to: .seconds).value,
 		   abs(originalValue - state.originalSessionElapsedTime) <= 1 {
 			return state.activityElapsedTime
@@ -214,7 +216,7 @@ public struct AGFitSummaryRebuilder {
 	}
 
 	/// The values that come from the record list and not from the accumulator.
-	private func summaryValues(records: [RecordMessage], profile: AGFitProfile?) -> AGFitSummaryValues {
+	private func summaryValues(records: [AGFitRecord], profile: AGFitProfile?) -> AGFitSummaryValues {
 		var values = AGFitSummaryValues()
 		values.normalizedPower = metrics.normalizedPower(records: records)
 		values.totalWork = metrics.totalWork(records: records)
@@ -236,7 +238,7 @@ public struct AGFitSummaryRebuilder {
 	///
 	/// For a maximum field, the rebuilder keeps the original value when it is higher than the recalculated value.
 	/// This assumes that the change only adds records, which is true for a Paused Record conversion.
-	private static func finalize(_ rebuilt: FitMessage, original: FitMessage, index: Int) -> AGFitRebuiltMessageReport {
+	private static func finalize(_ rebuilt: AGFitMessage, original: AGFitMessage, index: Int) -> AGFitRebuiltMessageReport {
 		let extraFields = Set(rebuilt.fieldNumbers).subtracting(original.fieldNumbers)
 		rebuilt.removeFields(extraFields)
 		let recalculated = rebuilt.fieldNumbers
@@ -273,8 +275,8 @@ private struct RebuildState {
 
 	let accumulator = AGFitAccumulator()
 
-	var lapRecords: [RecordMessage] = []
-	var sessionRecords: [RecordMessage] = []
+	var lapRecords: [AGFitRecord] = []
+	var sessionRecords: [AGFitRecord] = []
 	var lastRecordDate: Date?
 	var lastDistance: Double?
 
@@ -299,11 +301,11 @@ private struct RebuildState {
 	var originalSessionElapsedTime: TimeInterval = 0
 	var sessionCount = 0
 
-	mutating func handle(event: EventMessage) {
-		guard event.event == .timer, let date = event.timeStamp?.recordDate else {
+	mutating func handle(event: AGFitEvent) {
+		guard event.isTimer, let date = event.timestamp else {
 			return
 		}
-		switch event.eventType {
+		switch event.timerEventType {
 		case .start:
 			if let pausedSince {
 				lapPaused += date.timeIntervalSince(max(pausedSince, lapPausedSince ?? pausedSince))
@@ -322,11 +324,11 @@ private struct RebuildState {
 		accumulator.event(event: event)
 	}
 
-	mutating func handle(record: RecordMessage) {
+	mutating func handle(record: AGFitRecord) {
 		accumulator.accumulateRecord(record: record)
 		lapRecords.append(record)
 		sessionRecords.append(record)
-		lastRecordDate = record.timeStamp?.recordDate ?? lastRecordDate
+		lastRecordDate = record.timestamp ?? lastRecordDate
 		if let distance = record.distance?.converted(to: .meters).value {
 			lastDistance = distance
 		}

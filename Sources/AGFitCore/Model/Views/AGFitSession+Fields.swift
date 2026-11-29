@@ -141,3 +141,14 @@ extension AGFitSession {
 		session.thresholdPower
 	}
 }
+
+extension AGFitSession {
+
+	var totalCalories: Measurement<UnitEnergy>? {
+		session.totalCalories
+	}
+
+	var totalDistance: Measurement<UnitLength>? {
+		session.totalDistance
+	}
+}

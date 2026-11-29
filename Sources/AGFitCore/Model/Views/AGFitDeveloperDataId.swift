@@ -46,3 +46,15 @@ extension AGFitDeveloperDataId {
 		developerDataId.dataIndex
 	}
 }
+
+// MARK: - New recordings
+
+extension AGFitDeveloperDataId {
+
+	/// Makes a Developer Data ID message with only the developer data index.
+	init(dataIndex: UInt8) {
+		let developerDataId = DeveloperDataIdMessage(dataIndex: dataIndex)
+		self.message = AGFitMessage(developerDataId)
+		self.developerDataId = developerDataId
+	}
+}

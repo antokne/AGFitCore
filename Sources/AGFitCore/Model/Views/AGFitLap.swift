@@ -57,3 +57,23 @@ public struct AGFitLap {
 		lap.totalDistance
 	}
 }
+
+// MARK: - Rebuild
+
+extension AGFitLap {
+
+	/// The sport, or nil when the message has no sport.
+	var sportType: AGFitSport? {
+		lap.sport.map { AGFitSport(rawValue: $0.rawValue) }
+	}
+
+	/// The sub sport, or nil when the message has no sub sport.
+	var subSportType: AGFitSubSport? {
+		lap.subSport.map { AGFitSubSport(rawValue: $0.rawValue) }
+	}
+
+	/// Moves the speed values from the enhanced fields (110, 111) to the standard fields (13, 14).
+	func moveSpeedToStandardFields() {
+		lap.moveSpeedToStandardFields()
+	}
+}

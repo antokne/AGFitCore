@@ -103,8 +103,8 @@ final class AGFitRoundTripTests: XCTestCase {
 	func testRebuildSummaryMatchesOriginal() throws {
 		let original = try read(try XCTUnwrap(URL.fitURL(name: Self.elemntFileName, ext: "fit")))
 
-		let rebuild = AGFitSummaryRebuilder().rebuild(messages: original.messages)
-		let savedURL = try write(rebuild.messages, fieldDescriptions: original.fieldDescriptions)
+		let rebuild = AGFitSummaryRebuilder().rebuild(messages: original.messages.map(AGFitMessage.init))
+		let savedURL = try write(rebuild.messages.fitMessages, fieldDescriptions: original.fieldDescriptions)
 		let saved = try read(savedURL)
 
 		let otherDifferences = FitMessageComparison.differences(original: original.messages,

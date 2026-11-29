@@ -58,3 +58,32 @@ extension AGFitEvent {
 		eventMessage.rearGear
 	}
 }
+
+// MARK: - Timer events
+
+extension AGFitEvent {
+
+	init(_ eventMessage: EventMessage) {
+		self.message = AGFitMessage(eventMessage)
+		self.eventMessage = eventMessage
+	}
+
+	/// True for the timer event (event 0).
+	var isTimer: Bool {
+		eventMessage.event == .timer
+	}
+
+	/// The event type when it is start, stop or stop_all. Nil for other event types.
+	var timerEventType: AGFitTimerEventType? {
+		eventMessage.eventType.flatMap(AGFitTimerEventType.init)
+	}
+
+	/// A new timer event. It copies the other fields (for example the event group) from `template`.
+	static func timer(type: AGFitTimerEventType, date: Date, template: AGFitEvent?) -> AGFitEvent {
+		let event = AGFitEvent(EventMessage(timeStamp: FitTime(date: date), event: .timer, eventType: type.eventType))
+		if let template {
+			event.message.copyFields(from: template.message, excluding: [253, 0, 1])
+		}
+		return event
+	}
+}

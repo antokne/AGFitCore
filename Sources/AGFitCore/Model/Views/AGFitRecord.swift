@@ -106,3 +106,57 @@ extension AGFitRecord {
 		record.zone
 	}
 }
+
+// MARK: - Changes
+
+extension AGFitRecord {
+
+	init(_ record: RecordMessage) {
+		self.message = AGFitMessage(record)
+		self.record = record
+	}
+
+	/// A new Record (20) with the fields of this Paused Record.
+	func convertedToRecord() -> AGFitRecord {
+		AGFitRecord(RecordMessage(converting: record))
+	}
+
+	/// Sets the distance. The change is in the message that `message` holds.
+	func setDistance(_ distance: Measurement<UnitLength>?) {
+		record.setDistance(distance)
+	}
+}
+
+// MARK: - New recordings
+
+extension AGFitRecord {
+
+	/// Makes a Record message. All values are in SI units.
+	///
+	/// - Parameters:
+	///   - latitude: In degrees. The record has a position only when it has a latitude and a longitude.
+	///   - longitude: In degrees.
+	///   - distance: In meters.
+	///   - altitude: In meters.
+	///   - speed: In meters per second.
+	///   - gpsAccuracy: In meters.
+	init(timestamp: Date,
+		 latitude: Double? = nil,
+		 longitude: Double? = nil,
+		 distance: Double? = nil,
+		 altitude: Double? = nil,
+		 speed: Double? = nil,
+		 gpsAccuracy: Double? = nil) {
+		var position: Position?
+		if let latitude, let longitude {
+			position = Position(latitude: Measurement(value: latitude, unit: UnitAngle.degrees),
+								longitude: Measurement(value: longitude, unit: UnitAngle.degrees))
+		}
+		self.init(RecordMessage(timeStamp: FitTime(date: timestamp),
+								position: position,
+								distance: distance.map { Measurement(value: $0, unit: UnitLength.meters) },
+								altitude: altitude.map { Measurement(value: $0, unit: UnitLength.meters) },
+								speed: speed.map { Measurement(value: $0, unit: UnitSpeed.metersPerSecond) },
+								gpsAccuracy: gpsAccuracy.map { Measurement(value: $0, unit: UnitLength.meters) }))
+	}
+}

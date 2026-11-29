@@ -8,6 +8,7 @@
 import Foundation
 import FitDataProtocol
 import FitnessUnits
+import AntMessageProtocol
 
 /// A typed view of a File ID message (0).
 public struct AGFitFileId {
@@ -52,5 +53,26 @@ extension AGFitFileId {
 
 	var fileType: AGFitEnumValue? {
 		fileId.fileType.map { AGFitEnumValue(rawValue: Int($0.rawValue)) }
+	}
+}
+
+// MARK: - New recordings
+
+extension AGFitFileId {
+
+	/// Makes a File ID message for a new activity file.
+	///
+	/// - Parameters:
+	///   - productName: The name of the app or device.
+	///   - creationDate: The time the file was created.
+	///   - manufacturerId: The FIT manufacturer. An unknown value gives the manufacturer "unknown".
+	init(productName: String?, creationDate: Date, manufacturerId: Int = 0) {
+		let manufacturer = Manufacturer.supportedManufacturers.first { $0.manufacturerID == manufacturerId } ?? Manufacturer.unknown
+		let fileId = FileIdMessage(fileCreationDate: FitTime(date: creationDate),
+								   manufacturer: manufacturer,
+								   fileType: .activity,
+								   productName: productName)
+		self.message = AGFitMessage(fileId)
+		self.fileId = fileId
 	}
 }

@@ -7,7 +7,6 @@
 
 import Foundation
 import AGCore
-import FitDataProtocol
 
 /// The view models of one FIT file: chart samples, sessions with laps, devices, course, segments and activity.
 ///
@@ -65,55 +64,65 @@ public final class AGFitFileContents {
 	private func add(_ message: AGFitMessage) {
 		rawFitViewModel?.handleFitMessage(message: message)
 
-		switch message.fitMessage {
-		case let record as RecordMessage:
-			add(record: record)
-		case let event as EventMessage:
-			accumulator.event(event: event)
-		case is HeartRateZoneMessage, is PowerZoneMessage:
-			addZone(message.fitMessage)
+		switch message.kind {
+		case .record, .pausedRecord:
+			if let record = AGFitRecord(message) {
+				add(record: record)
+			}
+		case .event:
+			if let event = AGFitEvent(message) {
+				accumulator.event(event: event)
+			}
+		case .heartRateZone:
+			if let zone = AGFitHeartRateZone(message), let value = zone.heartRate?.value {
+				zonesCalculator.addZone(index: Int(zone.messageIndex ?? 0), type: .heartrate, hiLimit: UInt16(value))
+			}
+		case .powerZone:
+			if let zone = AGFitPowerZone(message), let value = zone.highLevel?.value {
+				zonesCalculator.addZone(index: Int(zone.messageIndex ?? 0), type: .power, hiLimit: UInt16(value))
+			}
 		default:
-			addSummary(message.fitMessage)
+			addSummary(message)
 		}
 	}
 
 	/// Gives a Session, Lap, Course, Course Point, Device Info, Segment Lap or Activity message to its view model.
-	private func addSummary(_ message: FitMessage) {
-		switch message {
-		case let session as SessionMessage:
+	private func addSummary(_ message: AGFitMessage) {
+		switch message.kind {
+		case .session:
+			guard let session = AGFitSession(message) else { return }
 			let model = AGFitSessionViewModel(with: session)
 			model.laps = currentLaps
 			currentLaps = []
 			sessions.append(model)
-		case let lap as LapMessage:
-			currentLaps.append(AGFitLapViewModel(lapMessage: lap))
-			course?.lap = AGFitLap(lap)
-		case let newCourse as CourseMessage:
-			course = AGFitCourseViewModel(course: newCourse)
-		case let coursePoint as CoursePointMessage:
-			course?.addCoursePoint(coursePoint: coursePoint)
-		case let device as DeviceInfoMessage:
-			config.addDeviceInfoMessage(deviceInfoMessage: device)
-		case let segment as SegmentLapMessage:
-			segments.append(AGFitSegmentViewModel(segment: segment))
-		case let newActivity as ActivityMessage:
-			activity = AGFitActivityViewModel(with: newActivity)
+		case .lap:
+			guard let lap = AGFitLap(message) else { return }
+			currentLaps.append(AGFitLapViewModel(lap: lap))
+			course?.lap = lap
+		case .course:
+			course = AGFitCourseViewModel(course: AGFitCourse(message))
+		case .coursePoint:
+			if let coursePoint = AGFitCoursePoint(message) {
+				course?.addCoursePoint(coursePoint)
+			}
+		case .deviceInfo:
+			if let deviceInfo = AGFitDeviceInfo(message) {
+				config.addDeviceInfo(deviceInfo)
+			}
+		case .segmentLap:
+			if let segment = AGFitSegmentLap(message) {
+				segments.append(AGFitSegmentViewModel(segment: segment))
+			}
+		case .activity:
+			if let activity = AGFitActivity(message) {
+				self.activity = AGFitActivityViewModel(with: activity)
+			}
 		default:
 			break
 		}
 	}
 
-	/// Adds the upper limit of a heart rate zone or a power zone.
-	private func addZone(_ message: FitMessage) {
-		if let zone = message as? HeartRateZoneMessage, let value = zone.heartRate?.value {
-			zonesCalculator.addZone(index: Int(zone.messageIndex?.index ?? 0), type: .heartrate, hiLimit: UInt16(value))
-		}
-		if let zone = message as? PowerZoneMessage, let value = zone.highLevel?.value {
-			zonesCalculator.addZone(index: Int(zone.messageIndex?.index ?? 0), type: .power, hiLimit: UInt16(value))
-		}
-	}
-
-	private func add(record: RecordMessage) {
+	private func add(record: AGFitRecord) {
 		defer { recordIndex += 1 }
 		guard sampleRate == 0 || recordIndex % sampleRate == 0 else { return }
 

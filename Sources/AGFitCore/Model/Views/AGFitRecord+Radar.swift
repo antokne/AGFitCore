@@ -1,16 +1,16 @@
 //
-//  RecordMessage+DevDataFields.swift
-//  
+//  AGFitRecord+Radar.swift
+//  AGFitCore
 //
 //  Created by Ant Gardiner on 4/07/23.
 //
 
 import Foundation
-import FitDataProtocol
 import AGCore
 import CoreLocation
 
-extension RecordMessage {
+/// The radar developer fields of a Record (MyBikeTraffic format). Veloscope writes them, and the map shows them.
+extension AGFitRecord {
 	
 	static var radarDisconnectedRanges: [Int16] = [255, 255, 255, 255, 255, 255, 255, 255]
 	
@@ -20,12 +20,13 @@ extension RecordMessage {
 	
 	static var radarNoSpeeds: [UInt8] = [0, 0, 0, 0, 0, 0, 0, 0]
 	
-	func encodeDevDataFields(fieldDescriptionMessages: [FieldDescriptionMessage],
-							 rawData: AGAccumulatorRawInstantData,
-							 arrayData: AGAccumulatorRawArrayInstantData?) {
+	/// Adds the radar developer fields that `fieldDescriptions` describes, with the values of one second of the recording.
+	func addRadarDeveloperData(fieldDescriptions: [AGFitFieldDescription],
+							   rawData: AGAccumulatorRawInstantData,
+							   arrayData: AGAccumulatorRawArrayInstantData?) {
 		
 		// just check developer fields for this message
-		let fields = fieldDescriptionMessages.fields(for: RecordMessage.globalMessageNumber())
+		let fields = fieldDescriptions.fields(for: AGFitMessageNumber.record)
 		for field in fields {
 			
 			var value: Any? = nil
@@ -34,7 +35,7 @@ extension RecordMessage {
 			case AGFitDeveloperData.RadarRangeFieldId:
 				// If we have a disconnect status then insert that.
 				if let radarStatus = rawData.value(for: .radarStatus), radarStatus == 0 {
-					value = RecordMessage.radarDisconnectedRanges
+					value = AGFitRecord.radarDisconnectedRanges
 				}
 				else if let doubles: [Double] = arrayData?.values(for: .radarRanges) {
 					var tempValue: [Int16] = doubles.map { Int16($0) } // convert to array of correct units and UInt16 as stored.
@@ -42,12 +43,12 @@ extension RecordMessage {
 					value = tempValue
 				}
 				else {
-					value = RecordMessage.radarNoRanges
+					value = AGFitRecord.radarNoRanges
 				}
 			case AGFitDeveloperData.RadarSpeedFieldId:
 				// If we have a disconnect status then insert that.
 				if let radarStatus = rawData.value(for: .radarStatus), radarStatus == 0 {
-					value = RecordMessage.radarDisconnectedSpeeds
+					value = AGFitRecord.radarDisconnectedSpeeds
 				}
 				else if let doubles: [Double] = arrayData?.values(for: .radarSpeeds) {
 					var tempValue: [UInt8] = doubles.map { UInt8($0) } // convert to array of correct units and UInt8 as stored.
@@ -55,7 +56,7 @@ extension RecordMessage {
 					value = tempValue
 				}
 				else {
-					value = RecordMessage.radarNoSpeeds
+					value = AGFitRecord.radarNoSpeeds
 				}
 			case AGFitDeveloperData.RadarCountFieldId:
 				if let doubleValue = rawData.value(for: .radarTargetTotalCount) {
@@ -77,13 +78,14 @@ extension RecordMessage {
 			}
 			
 			if let value {
-				self.addDeveloperData(value: value, fieldDescription: field)
+				message.addDeveloperData(value, field: field)
 			}
 		}
 		
 	}
 	
 	public var hasRadarValues: Bool {
+		let developerValues = message.developerValues
 		
 		guard developerValues.count == 5 else {
 			return false
@@ -96,16 +98,17 @@ extension RecordMessage {
 			return false
 		}
 
-		if rangesValues == RecordMessage.radarDisconnectedRanges {
+		if rangesValues == AGFitRecord.radarDisconnectedRanges {
 			return false
 		}
-		if rangesValues == RecordMessage.radarNoRanges {
+		if rangesValues == AGFitRecord.radarNoRanges {
 			return false
 		}
 		return true
 	}
 	
 	public func radarRangesNonZeroCount() -> Int {
+		let developerValues = message.developerValues
 		
 		guard developerValues.count == 5 else {
 			return 0
@@ -128,6 +131,7 @@ extension RecordMessage {
 	}
 	
 	public func radarDescription() -> String? {
+		let developerValues = message.developerValues
 	
 		guard developerValues.count == 5 else {
 			return nil
@@ -160,14 +164,14 @@ extension RecordMessage {
 	
 	
 	var location: CLLocationCoordinate2D? {
-		if let lat = position?.latitude?.converted(to: .degrees).value,
-		   let lng = position?.longitude?.converted(to: .degrees).value {
+		if let lat = latitude?.converted(to: .degrees).value,
+		   let lng = longitude?.converted(to: .degrees).value {
 			return CLLocationCoordinate2D(latitude: lat, longitude: lng)
 		}
 		return nil
 	}
 	
-	func distance(from recordMessage: RecordMessage) -> Double? {
+	func distance(from recordMessage: AGFitRecord) -> Double? {
 		
 		guard let location else {
 			return nil
