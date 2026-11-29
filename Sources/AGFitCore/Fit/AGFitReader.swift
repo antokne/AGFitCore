@@ -32,6 +32,15 @@ public class AGFitReader {
 		messages.fitMessages
 	}
 
+	/// The `FitDataProtocol` messages that back `messages`, in the same order.
+	///
+	/// AGFitnessData and AGFitnessCore use this list. They must change to `messages` and the typed views
+	/// before the migration removes `FitDataProtocol` (migration plan, Phase 5).
+	@available(*, deprecated, message: "Use messages and the AGFitCore typed views. FitDataProtocol will be removed.")
+	public var fitDataProtocolMessages: [FitMessage] {
+		fitMessages
+	}
+
 	/// The developer field descriptions of the file.
 	///
 	/// The decoder does not put these messages in `messages`. An `AGFitWriter` needs them to write developer data.
