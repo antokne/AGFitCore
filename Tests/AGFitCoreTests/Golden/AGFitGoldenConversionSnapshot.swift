@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import FitDataProtocol
 @testable import AGFitCore
 
 /// The golden snapshot of one Paused Record conversion, after the summary rebuild.
@@ -34,7 +33,7 @@ struct AGFitGoldenConversionSnapshot: AGFitGoldenSnapshotProtocol {
 	///   - conversion: The converter result.
 	///   - messages: The messages after the summary rebuild.
 	///   - selection: The selected rows, as indices of the messages before the conversion.
-	init(conversion: AGFitPausedRecordConversion, messages: [FitMessage], selection: IndexSet) {
+	init(conversion: AGFitPausedRecordConversion, messages: [AGFitMessage], selection: IndexSet) {
 		environment = .current
 		convertedCount = conversion.convertedCount
 		addedDistance = (conversion.addedDistance * 1000).rounded() / 1000
@@ -44,7 +43,7 @@ struct AGFitGoldenConversionSnapshot: AGFitGoldenSnapshotProtocol {
 
 		var counts: [String: Int] = [:]
 		for message in messages {
-			counts[String(message.messageType), default: 0] += 1
+			counts[String(message.globalNumber), default: 0] += 1
 		}
 		messageCounts = counts
 
@@ -54,7 +53,7 @@ struct AGFitGoldenConversionSnapshot: AGFitGoldenSnapshotProtocol {
 		window = first <= last ? (first...last).map { AGFitGoldenMessage(index: $0, message: messages[$0]) } : []
 
 		summaryMessages = messages.enumerated()
-			.filter { [18, 19, 34].contains($0.element.messageType) }
+			.filter { [18, 19, 34].contains($0.element.globalNumber) }
 			.map { AGFitGoldenMessage(index: $0.offset, message: $0.element) }
 	}
 

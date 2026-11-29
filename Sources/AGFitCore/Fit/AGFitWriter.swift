@@ -25,10 +25,10 @@ public class AGFitWriter {
 	/// file location to write to
 	private var fileURL: URL
 	
-	private(set) public var messages: [FitMessage] = []
+	private(set) var messages: [FitMessage] = []
 	
-	private(set) public var developerDataIDs: [DeveloperDataIdMessage] = []
-	private(set) public var fieldDescriptions: [FieldDescriptionMessage] = []
+	private(set) var developerDataIDs: [DeveloperDataIdMessage] = []
+	private(set) var fieldDescriptions: [FieldDescriptionMessage] = []
 	
 	let logger = AGLogger(subsystem: "com.antokne.fitcore", category: "AGFitWriter")
 
@@ -60,6 +60,21 @@ public class AGFitWriter {
 		messages.append(message)
 	}
 
+	/// Adds a message to the list of messages to write. Use the other append functions for developer data.
+	func append(_ message: AGFitMessage) {
+		appendMessage(message: message.fitMessage)
+	}
+
+	/// Adds a developer data ID message.
+	func append(_ developerDataId: AGFitDeveloperDataId) {
+		appendDeveloperDataId(developerDataID: developerDataId.developerDataId)
+	}
+
+	/// Adds a developer field description.
+	func append(_ fieldDescription: AGFitFieldDescription) {
+		appendFieldDescription(fieldDescription: fieldDescription.fieldDescription)
+	}
+
 	func appendMessages(messages: [FitMessage]) {
 		// appends to the list of messages to write to a file
 		self.messages.append(contentsOf: messages)
@@ -76,7 +91,7 @@ public class AGFitWriter {
 	///   - messages: All messages, in file order. This list can include the file ID and developer data ID messages.
 	///   - fieldDescriptions: The developer field descriptions, for example `AGFitReader.fieldDescriptions`.
 	/// - Returns: nil, or the error.
-	public func write(messages: [FitMessage], fieldDescriptions: [FieldDescriptionMessage]) -> AGFitWriterError? {
+	func write(messages: [FitMessage], fieldDescriptions: [FieldDescriptionMessage]) -> AGFitWriterError? {
 		self.messages = []
 		self.developerDataIDs = []
 		self.fieldDescriptions = fieldDescriptions
@@ -98,7 +113,29 @@ public class AGFitWriter {
 		return write()
 	}
 
-	public func write() -> AGFitWriterError? {
+	/// Writes a complete list of messages to the file, with the developer field descriptions.
+	///
+	/// See `write(messages:fieldDescriptions:)` for the order rules.
+	func write(messages: [AGFitMessage], fieldDescriptions: [AGFitFieldDescription]) -> AGFitWriterError? {
+		write(messages: messages.fitMessages, fieldDescriptions: fieldDescriptions.map(\.fieldDescription))
+	}
+
+	/// Writes the messages to the file without developer field descriptions.
+	///
+	/// The function writes the messages in their order, after the file ID message. It does not move the developer data ID messages.
+	/// The file has no field descriptions, so a FIT reader cannot decode the developer fields.
+	/// To keep the developer fields, use `AGRawFitViewModel.write(to:)`.
+	///
+	/// - Parameter messages: All messages, in file order, with the file ID message.
+	/// - Returns: nil, or the error.
+	public func writeWithoutDeveloperFields(messages: [AGFitMessage]) -> AGFitWriterError? {
+		self.messages = messages.fitMessages
+		self.developerDataIDs = []
+		self.fieldDescriptions = []
+		return write()
+	}
+
+	func write() -> AGFitWriterError? {
 		
 		logger.info("Start write")
 		let encoder = FitFileEncoder(dataValidityStrategy: .none)

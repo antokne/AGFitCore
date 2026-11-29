@@ -56,7 +56,7 @@ final class AGFitRoundTripTests: XCTestCase {
 			let unordered = FitMessageComparison.unorderedMessageNumbers
 			func text(_ messages: [FitMessage], ordered: Bool) -> [AGFitGoldenMessage] {
 				let list = messages.filter { unordered.contains($0.globalNumber) != ordered }
-				let text = list.enumerated().map { AGFitGoldenMessage(index: $0.offset, message: $0.element) }
+				let text = AGFitGoldenMessage.list(list.map(AGFitMessage.init))
 				return ordered ? text : text.sorted { $0.summary < $1.summary }
 			}
 			let textDifferences = AGFitGoldenJSON.differences("messages", expected: text(original.messages, ordered: true),
@@ -103,8 +103,8 @@ final class AGFitRoundTripTests: XCTestCase {
 	func testRebuildSummaryMatchesOriginal() throws {
 		let original = try read(try XCTUnwrap(URL.fitURL(name: Self.elemntFileName, ext: "fit")))
 
-		let rebuild = AGFitSummaryRebuilder().rebuild(messages: original.messages)
-		let savedURL = try write(rebuild.messages, fieldDescriptions: original.fieldDescriptions)
+		let rebuild = AGFitSummaryRebuilder().rebuild(messages: original.messages.map(AGFitMessage.init))
+		let savedURL = try write(rebuild.messages.fitMessages, fieldDescriptions: original.fieldDescriptions)
 		let saved = try read(savedURL)
 
 		let otherDifferences = FitMessageComparison.differences(original: original.messages,
@@ -138,9 +138,9 @@ final class AGFitRoundTripTests: XCTestCase {
 
 	func read(_ url: URL) throws -> ReadResult {
 		let reader = AGFitReader(fileUrl: url, keepsUnknownMessages: true)
-		reader.read(messageTypes: AGFitReader.defaultMessages)
-		XCTAssertFalse(reader.messages.isEmpty, "No messages in \(url.lastPathComponent)")
-		return ReadResult(messages: reader.messages, fieldDescriptions: reader.fieldDescriptions)
+		reader.read()
+		XCTAssertFalse(reader.fitMessages.isEmpty, "No messages in \(url.lastPathComponent)")
+		return ReadResult(messages: reader.fitMessages, fieldDescriptions: reader.fieldDescriptions)
 	}
 
 	func write(_ messages: [FitMessage], fieldDescriptions: [FieldDescriptionMessage]) throws -> URL {

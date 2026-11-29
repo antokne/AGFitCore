@@ -14,6 +14,8 @@ final class AGFitPausedRecordConverterTests: XCTestCase {
 
 	private let converter = AGFitPausedRecordConverter()
 	private var messages: [FitMessage] = []
+	/// The same messages as `messages`, for the converter.
+	private var modelMessages: [AGFitMessage] = []
 	private var fieldDescriptions: [FieldDescriptionMessage] = []
 
 	/// Each pause run as (first Paused Record index, last Paused Record index).
@@ -23,7 +25,8 @@ final class AGFitPausedRecordConverterTests: XCTestCase {
 		let url = try XCTUnwrap(URL.fitURL(name: AGFitRoundTripTests.elemntFileName, ext: "fit"))
 		let reader = AGFitReader(fileUrl: url, keepsUnknownMessages: true)
 		reader.read()
-		messages = reader.messages
+		messages = reader.fitMessages
+		modelMessages = reader.messages
 		fieldDescriptions = reader.fieldDescriptions
 		runs = Self.pauseRuns(in: messages)
 	}
@@ -43,7 +46,7 @@ final class AGFitPausedRecordConverterTests: XCTestCase {
 	func testValidateWholeRunWithOtherMessagesInside() throws {
 		let selection = IndexSet(integersIn: bigRun.start...bigRun.end)
 		XCTAssertTrue(selection.contains { (messages[$0] is RecordMessage) == false }, "The run has other messages inside")
-		let paused = try converter.validate(messages: messages, selection: selection).get()
+		let paused = try converter.validate(messages: modelMessages, selection: selection).get()
 		XCTAssertEqual(paused.count, 1_522)
 	}
 
@@ -85,14 +88,14 @@ final class AGFitPausedRecordConverterTests: XCTestCase {
 		let firstAfterDistance = try XCTUnwrap(firstAfter.distance?.value)
 		let timerEventsBefore = timerEventCount(messages)
 
-		let conversion = try converter.convert(messages: messages, selection: selection).get()
+		let conversion = try converter.convert(messages: modelMessages, selection: selection).get()
 
 		XCTAssertEqual(conversion.convertedCount, 1_522)
 		XCTAssertEqual(conversion.removedEventCount, 2)
 		XCTAssertEqual(conversion.addedEventCount, 0)
-		XCTAssertEqual(timerEventCount(conversion.messages), timerEventsBefore - 2)
-		XCTAssertEqual(conversion.messages.count, messages.count - 2)
-		XCTAssertEqual(conversion.messages.filter { $0 is PausedMessage }.count,
+		XCTAssertEqual(timerEventCount(conversion.fitMessages), timerEventsBefore - 2)
+		XCTAssertEqual(conversion.fitMessages.count, messages.count - 2)
+		XCTAssertEqual(conversion.fitMessages.filter { $0 is PausedMessage }.count,
 					   messages.filter { $0 is PausedMessage }.count - 1_522)
 
 		print("Converted big run: added distance \(conversion.addedDistance) m")
@@ -104,12 +107,12 @@ final class AGFitPausedRecordConverterTests: XCTestCase {
 		XCTAssertEqual(try XCTUnwrap(firstAfter.distance?.value), firstAfterDistance + conversion.addedDistance, accuracy: 0.02)
 
 		// Distance never goes down.
-		let distances = conversion.messages.compactMap { ($0 as? RecordMessage)?.distance?.value }
+		let distances = conversion.fitMessages.compactMap { ($0 as? RecordMessage)?.distance?.value }
 		XCTAssertTrue(zip(distances, distances.dropFirst()).allSatisfy { $0 <= $1 + 0.01 })
 
 		// Other messages inside the run stay the same objects.
 		for index in selection where (messages[index] is RecordMessage) == false {
-			XCTAssertTrue(conversion.messages.contains { $0 === messages[index] })
+			XCTAssertTrue(conversion.fitMessages.contains { $0 === messages[index] })
 		}
 	}
 
@@ -118,13 +121,13 @@ final class AGFitPausedRecordConverterTests: XCTestCase {
 		let selection = IndexSet(integersIn: pausedInRun[0]...pausedInRun[99])
 		let nextPaused = try XCTUnwrap(messages[pausedInRun[100]] as? RecordMessage)
 
-		let conversion = try converter.convert(messages: messages, selection: selection).get()
+		let conversion = try converter.convert(messages: modelMessages, selection: selection).get()
 
 		XCTAssertEqual(conversion.convertedCount, 100)
 		XCTAssertEqual(conversion.removedEventCount, 1)
 		XCTAssertEqual(conversion.addedEventCount, 1)
-		let nextIndex = try XCTUnwrap(conversion.messages.firstIndex { $0 === nextPaused })
-		let stop = try XCTUnwrap(conversion.messages[nextIndex - 1] as? EventMessage)
+		let nextIndex = try XCTUnwrap(conversion.fitMessages.firstIndex { $0 === nextPaused })
+		let stop = try XCTUnwrap(conversion.fitMessages[nextIndex - 1] as? EventMessage)
 		XCTAssertEqual(stop.event, .timer)
 		XCTAssertEqual(stop.eventType, .stop)
 		XCTAssertEqual(stop.timeStamp?.recordDate, nextPaused.timeStamp?.recordDate)
@@ -135,17 +138,17 @@ final class AGFitPausedRecordConverterTests: XCTestCase {
 		let selection = IndexSet(integersIn: pausedInRun[200]...pausedInRun[299])
 		let first = try XCTUnwrap(messages[pausedInRun[200]] as? RecordMessage)
 
-		let conversion = try converter.convert(messages: messages, selection: selection).get()
+		let conversion = try converter.convert(messages: modelMessages, selection: selection).get()
 
 		XCTAssertEqual(conversion.convertedCount, 100)
 		XCTAssertEqual(conversion.removedEventCount, 0)
 		XCTAssertEqual(conversion.addedEventCount, 2)
-		XCTAssertEqual(timerEventCount(conversion.messages), timerEventCount(messages) + 2)
+		XCTAssertEqual(timerEventCount(conversion.fitMessages), timerEventCount(messages) + 2)
 
-		let startIndex = try XCTUnwrap(conversion.messages.firstIndex {
+		let startIndex = try XCTUnwrap(conversion.fitMessages.firstIndex {
 			($0 as? EventMessage)?.eventType == .start && ($0 as? EventMessage)?.timeStamp?.recordDate == first.timeStamp?.recordDate
 		})
-		XCTAssertTrue(type(of: conversion.messages[startIndex + 1]) == RecordMessage.self)
+		XCTAssertTrue(type(of: conversion.fitMessages[startIndex + 1]) == RecordMessage.self)
 	}
 
 	/// Convert the big run, rebuild the summary messages, save and load again.
@@ -155,26 +158,26 @@ final class AGFitPausedRecordConverterTests: XCTestCase {
 		let originalElapsed = try XCTUnwrap(originalLap.totalElapsedTime?.value)
 		let originalDistance = try XCTUnwrap(originalLap.totalDistance?.value)
 
-		let conversion = try converter.convert(messages: messages,
+		let conversion = try converter.convert(messages: modelMessages,
 											   selection: IndexSet(integersIn: bigRun.start...bigRun.end)).get()
 		let rebuild = AGFitSummaryRebuilder().rebuild(messages: conversion.messages)
 
 		let url = try XCTUnwrap(URL.tempFitFile())
 		defer { try? FileManager.default.removeItem(at: url) }
-		XCTAssertNil(AGFitWriter(fileURL: url).write(messages: rebuild.messages, fieldDescriptions: fieldDescriptions))
+		XCTAssertNil(AGFitWriter(fileURL: url).write(messages: rebuild.messages.fitMessages, fieldDescriptions: fieldDescriptions))
 		let reader = AGFitReader(fileUrl: url, keepsUnknownMessages: true)
 		reader.read()
 
-		let lap = try XCTUnwrap(reader.messages.first { $0 is LapMessage } as? LapMessage)
+		let lap = try XCTUnwrap(reader.fitMessages.first { $0 is LapMessage } as? LapMessage)
 		XCTAssertEqual(try XCTUnwrap(lap.totalTimerTime?.value), originalTimer + 1_522, accuracy: 1)
 		XCTAssertEqual(try XCTUnwrap(lap.totalElapsedTime?.value), originalElapsed, accuracy: 1)
 		XCTAssertEqual(try XCTUnwrap(lap.totalDistance?.value), originalDistance + conversion.addedDistance, accuracy: 1)
 
-		let session = try XCTUnwrap(reader.messages.first { $0 is SessionMessage } as? SessionMessage)
+		let session = try XCTUnwrap(reader.fitMessages.first { $0 is SessionMessage } as? SessionMessage)
 		XCTAssertEqual(try XCTUnwrap(session.totalTimerTime?.value), originalTimer + 1_522, accuracy: 1)
 		XCTAssertEqual(try XCTUnwrap(session.totalDistance?.value), originalDistance + conversion.addedDistance, accuracy: 1)
 
-		XCTAssertEqual(reader.messages.filter { $0 is PausedMessage }.count, messages.filter { $0 is PausedMessage }.count - 1_522)
+		XCTAssertEqual(reader.fitMessages.filter { $0 is PausedMessage }.count, messages.filter { $0 is PausedMessage }.count - 1_522)
 
 		// No record has more than 444 W, but ELEMNT recorded 456 W. A conversion only adds records, so the maximum stays.
 		XCTAssertEqual(originalLap.maximumPower?.value, 456)
@@ -196,16 +199,16 @@ final class AGFitPausedRecordConverterTests: XCTestCase {
 
 	func testDistanceDeltaUsesSpeedWithoutPosition() {
 		// FIT times start in 1989, so use a modern date.
-		let previous = RecordMessage(timeStamp: FitTime(date: Date(timeIntervalSince1970: 1_700_000_000)))
-		let record = RecordMessage(timeStamp: FitTime(date: Date(timeIntervalSince1970: 1_700_000_002)),
-								   speed: Measurement(value: 5, unit: UnitSpeed.metersPerSecond))
+		let previous = AGFitRecord(RecordMessage(timeStamp: FitTime(date: Date(timeIntervalSince1970: 1_700_000_000))))
+		let record = AGFitRecord(RecordMessage(timeStamp: FitTime(date: Date(timeIntervalSince1970: 1_700_000_002)),
+											   speed: Measurement(value: 5, unit: UnitSpeed.metersPerSecond)))
 		XCTAssertEqual(converter.distanceDelta(from: previous, to: record), 10, accuracy: 0.001)
 	}
 
 	// MARK: - Helpers
 
 	private func validationError(_ selection: IndexSet) -> AGFitPausedRecordSelectionError? {
-		if case .failure(let error) = converter.validate(messages: messages, selection: selection) {
+		if case .failure(let error) = converter.validate(messages: modelMessages, selection: selection) {
 			return error
 		}
 		return nil

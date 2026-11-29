@@ -7,7 +7,6 @@
 //
 
 import Foundation
-import FitDataProtocol
 
 public class AGFitDeviceViewModel: NSObject {
 
@@ -24,22 +23,22 @@ public class AGFitDeviceViewModel: NSObject {
 		if let batPercent = deviceInfoMessages.last?.batteryPercent {
 			return String(format: "%d%%", batPercent)
 		}
-		if let batStatus = deviceInfoMessages.last?.batteryStatus?.stringValue {
+		if let batStatus = deviceInfoMessages.last?.batteryStatus?.name {
 			return batStatus
 		}
 		return nil
 	}
 
 	public var deviceIndex: UInt8? {
-		deviceInfoMessages.last?.deviceIndex?.index
+		deviceInfoMessages.last?.deviceIndex
 	}
 	
 	public var batteryUsage: String?
 	public var batteryEstimate: String?
 
-	private var deviceInfoMessages: [DeviceInfoMessage] = []
+	private var deviceInfoMessages: [AGFitDeviceInfo] = []
 	
-	func addDeviceInfoMessage(deviceInfoMessage: DeviceInfoMessage) {
+	func addDeviceInfoMessage(deviceInfoMessage: AGFitDeviceInfo) {
 		deviceInfoMessages.append(deviceInfoMessage)
 		calculateBatteryUsage()
 	}
@@ -58,7 +57,7 @@ public class AGFitDeviceViewModel: NSObject {
 		 *  Estimated battery life = 100 / percent used per hour
 		 */
 		
-		let totalTimeS = Int(last?.timeStamp?.recordDate?.timeIntervalSince1970 ?? 0) - Int(first?.timeStamp?.recordDate?.timeIntervalSince1970 ?? 0)
+		let totalTimeS = Int(last?.timestamp?.timeIntervalSince1970 ?? 0) - Int(first?.timestamp?.timeIntervalSince1970 ?? 0)
 		let timeHours = Double(totalTimeS) / 60 / 60
 		
 		let percentChange = Int(first?.batteryPercent ?? 0) - Int(last?.batteryPercent ?? 0)

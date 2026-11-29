@@ -6,8 +6,6 @@
 //
 
 import Foundation
-import FitDataProtocol
-import AntMessageProtocol
 
 /// The body values that the calorie calculation needs.
 public struct AGFitProfile: Equatable, Codable {
@@ -34,23 +32,14 @@ public struct AGFitProfile: Equatable, Codable {
 	/// Makes a profile from a FIT User Profile message (3).
 	///
 	/// - Parameter userProfile: The message.
-	/// - Returns: nil if the message does not have an age, a weight and a gender.
-	public init?(userProfile: UserProfileMessage) {
+	/// - Returns: nil if the message does not have an age, a weight and a gender (male or female).
+	public init?(userProfile: AGFitUserProfile) {
 		// The FIT age field is in years.
-		guard let age = userProfile.age?.value,
-			  let weight = userProfile.weight?.converted(to: .kilograms).value,
-			  let gender = userProfile.gender else {
-			return nil
-		}
-		switch gender {
-		case .male:
-			sex = .male
-		case .female:
-			sex = .female
-		default:
+		guard let age = userProfile.age, let weight = userProfile.weightKg, let sex = userProfile.sex else {
 			return nil
 		}
 		self.age = age
 		self.weightKg = weight
+		self.sex = sex
 	}
 }

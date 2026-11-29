@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import FitDataProtocol
 @testable import AGFitCore
 
 /// The values that the summary cards show, from the AGFitCore view models.
@@ -96,7 +95,7 @@ enum AGFitGoldenCards {
 		]
 	}
 
-	static func coursePoint(_ point: CoursePointMessage) -> Values {
+	static func coursePoint(_ point: AGFitCoursePoint) -> Values {
 		let point = WFFitCoursePoint(coursePoint: point)
 		return [
 			"title": point.title,

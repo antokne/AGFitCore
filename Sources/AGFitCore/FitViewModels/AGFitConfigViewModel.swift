@@ -7,7 +7,6 @@
 //
 
 import Foundation
-import FitDataProtocol
 
 public class AGFitConfigViewModel: NSObject {
 
@@ -17,9 +16,10 @@ public class AGFitConfigViewModel: NSObject {
 	/// Dictionary of devices keyed on Device Index
 	public var devices: [UInt8: AGFitDeviceViewModel] = [: ]
 	
-	public func addDeviceInfoMessage(deviceInfoMessage: DeviceInfoMessage) {
+	/// Adds a Device Info message to the device with its device index.
+	public func addDeviceInfo(_ deviceInfoMessage: AGFitDeviceInfo) {
 		
-		if let deviceIndex = deviceInfoMessage.deviceIndex?.index {
+		if let deviceIndex = deviceInfoMessage.deviceIndex {
 			var device = devices[deviceIndex]
 			if device == nil {
 				device = AGFitDeviceViewModel()

@@ -8,7 +8,6 @@
 
 import Foundation
 import AGCore
-import FitDataProtocol
 
 
 @objc public class AGFitSampleViewModel: NSObject {
@@ -64,47 +63,52 @@ import FitDataProtocol
 	public var altitude: NSNumber?
 	
 	static var startTimeInterval = 0
-	
-	public init(withIndex index:Int, record:RecordMessage) {
+
+	/// Makes a sample from a Record or a Paused Record. For other messages, the sample has no values.
+	public convenience init(withIndex index: Int, message: AGFitMessage) {
+		self.init(withIndex: index, record: AGFitRecord(message))
+	}
+
+	init(withIndex index: Int, record: AGFitRecord?) {
 		self.index = index
 		
-		if record is PausedMessage {
+		if record?.isPaused == true {
 			self.paused = true
 		}
 		
-		let timeInterval = Int(record.timeStamp?.recordDate?.timeIntervalSince1970 ?? 0)
+		let timeInterval = Int(record?.timestamp?.timeIntervalSince1970 ?? 0)
 		if index == 0 {
 			AGFitSampleViewModel.startTimeInterval = timeInterval
 		}
 		
 		self.time = timeInterval - AGFitSampleViewModel.startTimeInterval
 		
-		if let value = record.distance?.value {
+		if let value = record?.distance?.value {
 			self.distance = NSNumber(value: value)
 		}	
-		if let value = record.speed?.value {
+		if let value = record?.speed?.value {
 			self.speed = NSNumber(value: value)
 		}
-		if let value = record.cadence?.value {
+		if let value = record?.cadence?.value {
 			self.cadence = NSNumber(value: value)
 		}
-		if let value = record.heartRate?.value {
+		if let value = record?.heartRate?.value {
 			self.heartrate = NSNumber(value: value)
 		}
-		if let value = record.power?.value {
+		if let value = record?.power?.value {
 			self.power = NSNumber(value: value)
 		}
 
-		if let lat = record.position?.latitude?.converted(to: .degrees).value,
-		   let lng = record.position?.longitude?.converted(to: .degrees).value {
+		if let lat = record?.latitude?.converted(to: .degrees).value,
+		   let lng = record?.longitude?.converted(to: .degrees).value {
 			self.lat = NSNumber(value: lat)
 			self.lng = NSNumber(value: lng)
 		}
 
-		if let value = record.gpsAccuracy?.value {
+		if let value = record?.gpsAccuracy?.value {
 			self.gpsAccuracy = NSNumber(value: value)
 		}
-		if let value = record.altitude?.value {
+		if let value = record?.altitude?.value {
 			self.altitude = NSNumber(value: value)
 		}
 		

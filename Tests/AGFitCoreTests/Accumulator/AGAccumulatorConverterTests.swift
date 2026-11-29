@@ -27,7 +27,7 @@ final class AGAccumulatorConverterTests: XCTestCase {
 		let config = AGFitConverterConfig(name: "Road Cycling", sport: .cycling, subSport: .road, metric: true)
 		let accumulator = AGAccumulator()
 		
-		var fieldDescriptionMessages: [FieldDescriptionMessage] = []
+		var fieldDescriptionMessages: [AGFitFieldDescription] = []
 		let converter = AGFitAccumulatorConverter(config: config,
 											   accumulator: accumulator,
 											   fitWriter: fitWriter)
@@ -40,7 +40,7 @@ final class AGAccumulatorConverterTests: XCTestCase {
 			developerDataIndex: 0,
 			fieldDefinitionNumber: 1,
 			messageNumber: 20,
-			baseUnit: BaseType.sint8)
+			baseUnit: .sint8)
 		fieldDescriptionMessages.append(fieldDescMessage)
 		
 		fields = fieldDescriptionMessages.fields(for: 10)
@@ -87,8 +87,8 @@ final class AGAccumulatorConverterTests: XCTestCase {
 
 		// Sport Message
 		let sportMessage = try XCTUnwrap(fitWriter.messages.first(where: { ($0 as? SportMessage) != nil }) as? SportMessage)
-		XCTAssertEqual(sportMessage.sport, Sport.cycling)
-		XCTAssertEqual(sportMessage.subSport, SubSport.road)
+		XCTAssertEqual(sportMessage.sport?.rawValue, AGFitSport.cycling.rawValue)
+		XCTAssertEqual(sportMessage.subSport?.rawValue, AGFitSubSport.road.rawValue)
 
 		// Event messages
 		let eventMessages = try XCTUnwrap(fitWriter.messages.filter { ($0 as? EventMessage) != nil } as? [EventMessage])
@@ -121,8 +121,8 @@ final class AGAccumulatorConverterTests: XCTestCase {
 		XCTAssertEqual(dateGmt.timeIntervalSinceReferenceDate, timeInterval, accuracy: 1)
 		XCTAssertEqual(sessionMessage.totalTimerTime?.value, 0)
 		XCTAssertEqual(sessionMessage.totalElapsedTime?.value, 0)
-		XCTAssertEqual(sessionMessage.sport, Sport.cycling)
-		XCTAssertEqual(sessionMessage.subSport, SubSport.road)
+		XCTAssertEqual(sessionMessage.sport?.rawValue, AGFitSport.cycling.rawValue)
+		XCTAssertEqual(sessionMessage.subSport?.rawValue, AGFitSubSport.road.rawValue)
 		XCTAssertEqual(sessionMessage.eventType, EventType.stop)
 
 		// activity message
@@ -209,8 +209,8 @@ final class AGAccumulatorConverterTests: XCTestCase {
 		
 		// Sport Message
 		let sportMessage = try XCTUnwrap(fitWriter.messages.first(where: { ($0 as? SportMessage) != nil }) as? SportMessage)
-		XCTAssertEqual(sportMessage.sport, Sport.cycling)
-		XCTAssertEqual(sportMessage.subSport, SubSport.road)
+		XCTAssertEqual(sportMessage.sport?.rawValue, AGFitSport.cycling.rawValue)
+		XCTAssertEqual(sportMessage.subSport?.rawValue, AGFitSubSport.road.rawValue)
 		
 		// Event messages
 		let eventMessages = try XCTUnwrap(fitWriter.messages.filter { ($0 as? EventMessage) != nil } as? [EventMessage])
@@ -255,8 +255,8 @@ final class AGAccumulatorConverterTests: XCTestCase {
 		XCTAssertEqual(sessionMessage.totalTimerTime?.value, 10)
 		XCTAssertEqual(sessionMessage.totalElapsedTime?.value, 15)
 		XCTAssertEqual(sessionMessage.totalDistance?.value, 10)
-		XCTAssertEqual(sessionMessage.sport, Sport.cycling)
-		XCTAssertEqual(sessionMessage.subSport, SubSport.road)
+		XCTAssertEqual(sessionMessage.sport?.rawValue, AGFitSport.cycling.rawValue)
+		XCTAssertEqual(sessionMessage.subSport?.rawValue, AGFitSubSport.road.rawValue)
 		XCTAssertEqual(sessionMessage.eventType, EventType.stop)
 		XCTAssertEqual(sessionMessage.averageSpeed?.value, 1)
 		XCTAssertEqual(sessionMessage.maximumSpeed?.value, 1)
@@ -404,12 +404,12 @@ final class AGAccumulatorConverterTests: XCTestCase {
 		
 		let fitFileReader2 = AGFitReader(fileUrl: url)
 		fitFileReader2.read()
-		let messageCount2 = fitFileReader2.messages.count
+		let messageCount2 = fitFileReader2.fitMessages.count
 		
 		XCTAssertEqual(messageCount2, 13)
 
 		
-		let recordMessages = fitFileReader2.messages.filter { $0 as? RecordMessage != nil }
+		let recordMessages = fitFileReader2.fitMessages.filter { $0 as? RecordMessage != nil }
 		XCTAssertEqual(recordMessages.count, 5)
 		
 		let firstRecordMessage = try XCTUnwrap(recordMessages.first)

@@ -8,7 +8,6 @@
 
 import Foundation
 import AGCore
-import FitDataProtocol
 
 enum AGPowerMetric: Int {
 	case TSS
@@ -201,11 +200,12 @@ public class AGFitSessionViewModel: NSObject {
 	}
 	
 	// MARK: - init
-	public init(with session: SessionMessage) {
+	/// Makes the view model of a session. Set `laps` after this.
+	public init(with session: AGFitSession) {
 		super.init()
-		self.startDate = session.startTime?.recordDate ?? Date()
+		self.startDate = session.startTime ?? Date()
 		
-		sportName = session.sport?.stringValue
+		sportName = session.sport?.name
 		
 		if let value = session.totalTimerTime?.value {
 			self.duration = value as NSNumber

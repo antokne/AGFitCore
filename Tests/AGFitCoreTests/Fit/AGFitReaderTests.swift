@@ -31,7 +31,7 @@ final class AGFitReaderTests: XCTestCase {
 		
 		fitFileReader.read()
 
-		XCTAssertEqual(fitFileReader.messages.count, 7435)
+		XCTAssertEqual(fitFileReader.fitMessages.count, 7435)
 		
 	}
 	
@@ -65,7 +65,7 @@ final class AGFitReaderTests: XCTestCase {
 		
 		fitFileReader.read()
 		
-		let devDataMessages = fitFileReader.messages.filter { $0.developerValues.count > 0 }
+		let devDataMessages = fitFileReader.fitMessages.filter { $0.developerValues.count > 0 }
 		XCTAssertTrue(!devDataMessages.isEmpty)
 
 		let recordMessages = devDataMessages.filter { $0 as? RecordMessage != nil }
@@ -132,7 +132,7 @@ final class AGFitReaderTests: XCTestCase {
 		
 		fitFileReader.read()
 		
-		let devDataMessages = fitFileReader.messages.filter { $0.developerValues.count > 0 }
+		let devDataMessages = fitFileReader.fitMessages.filter { $0.developerValues.count > 0 }
 		XCTAssertTrue(!devDataMessages.isEmpty)
 		
 		// Lap Message
@@ -161,7 +161,7 @@ final class AGFitReaderTests: XCTestCase {
 		
 		fitFileReader.read()
 		
-		let devDataMessages = fitFileReader.messages.filter { $0.developerValues.count > 0 }
+		let devDataMessages = fitFileReader.fitMessages.filter { $0.developerValues.count > 0 }
 		XCTAssertTrue(!devDataMessages.isEmpty)
 		
 		// Session Message
@@ -190,7 +190,7 @@ final class AGFitReaderTests: XCTestCase {
 		
 		fitFileReader.read()
 
-		let devDataMessages = fitFileReader.messages.filter { $0.developerValues.count > 0 }
+		let devDataMessages = fitFileReader.fitMessages.filter { $0.developerValues.count > 0 }
 		XCTAssertTrue(!devDataMessages.isEmpty)
 		
 		let recordMessages = devDataMessages.filter { $0 as? RecordMessage != nil }
@@ -221,7 +221,7 @@ final class AGFitReaderTests: XCTestCase {
 		
 		fitFileReader.read()
 		
-		let devDataMessages = fitFileReader.messages.filter { $0.developerValues.count > 0 }
+		let devDataMessages = fitFileReader.fitMessages.filter { $0.developerValues.count > 0 }
 		XCTAssertTrue(!devDataMessages.isEmpty)
 		
 		let recordMessages = devDataMessages.filter { $0 as? RecordMessage != nil }
@@ -284,7 +284,7 @@ final class AGFitReaderTests: XCTestCase {
 		
 		fitFileReader.read()
 		
-		let devDataMessages = fitFileReader.messages.filter { $0.developerValues.count > 0 }
+		let devDataMessages = fitFileReader.fitMessages.filter { $0.developerValues.count > 0 }
 		XCTAssertTrue(!devDataMessages.isEmpty)
 		
 		let recordMessages = try XCTUnwrap(devDataMessages.filter { $0 as? RecordMessage != nil } as? [RecordMessage])
@@ -309,8 +309,8 @@ final class AGFitReaderTests: XCTestCase {
 			print("\(speedName): \(speedValues)")
 			
 			if message.developerValues.count == 2 {
-				XCTAssertEqual(rangesValues, RecordMessage.radarDisconnectedRanges)
-				XCTAssertEqual(speedValues, RecordMessage.radarDisconnectedSpeeds)
+				XCTAssertEqual(rangesValues, AGFitRecord.radarDisconnectedRanges)
+				XCTAssertEqual(speedValues, AGFitRecord.radarDisconnectedSpeeds)
 			}
 			
 			if message.developerValues.count == 5 {

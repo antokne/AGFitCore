@@ -11,17 +11,11 @@ import FitDataProtocol
 import AGCore
 
 public protocol AGFitReaderProtocol {
-	func receivedMessage(message: FitMessage)
+	func receivedMessage(message: AGFitMessage)
 }
 
 public class AGFitReader {
 	
-	public static var defaultMessages: [FitMessage.Type] {
-		var messages = FitFileDecoder.defaultMessages
-		messages.append(PausedMessage.self)
-		return messages
-	}
-		
 	private(set) public var url: URL
 	
 	private var messageDelegate: AGFitReaderProtocol?
@@ -31,16 +25,30 @@ public class AGFitReader {
 	/// All decoded messages, in the order of the file.
 	///
 	/// This list does not include field description messages. See `fieldDescriptions`.
-	private(set) public var messages: [FitMessage] = []
+	private(set) public var messages: [AGFitMessage] = []
+
+	/// The fork messages that back `messages`.
+	var fitMessages: [FitMessage] {
+		messages.fitMessages
+	}
+
+	/// The `FitDataProtocol` messages that back `messages`, in the same order.
+	///
+	/// AGFitnessData and AGFitnessCore use this list. They must change to `messages` and the typed messages
+	/// before the migration removes `FitDataProtocol` (migration plan, Phase 5).
+	@available(*, deprecated, message: "Use messages and the AGFitCore typed messages. FitDataProtocol will be removed.")
+	public var fitDataProtocolMessages: [FitMessage] {
+		fitMessages
+	}
 
 	/// The developer field descriptions of the file.
 	///
 	/// The decoder does not put these messages in `messages`. An `AGFitWriter` needs them to write developer data.
-	private(set) public var fieldDescriptions: [FieldDescriptionMessage] = []
+	private(set) var fieldDescriptions: [FieldDescriptionMessage] = []
 
 	/// The developer data ID messages of the file. These are also in `messages`.
-	public var developerDataIDs: [DeveloperDataIdMessage] {
-		messages.compactMap { $0 as? DeveloperDataIdMessage }
+	var developerDataIDs: [DeveloperDataIdMessage] {
+		fitMessages.compactMap { $0 as? DeveloperDataIdMessage }
 	}
 
 	private var fitDecoder: FitFileDecoder
@@ -58,14 +66,12 @@ public class AGFitReader {
 	}
 	
 	public func readSummaryMessagesOnly() {
-		read(messageTypes: [SessionMessage.self, LapMessage.self, DeviceInfoMessage.self])
+		read(filter: .summary)
 	}
 
-	/// Read  samples from url
-	/// - Parameters:
-	///   - url: url of file to load
-	///   - sampleRate: number of samples to skip
-	public func read(messageTypes: [FitMessage.Type] = AGFitReader.defaultMessages) {
+	/// Reads the file. The result is in `messages`.
+	/// - Parameter filter: The messages to keep. Defaults to all messages.
+	public func read(filter: AGFitReadFilter = .all) {
 		
 		// TODO: Return and Error.
 		
@@ -81,13 +87,10 @@ public class AGFitReader {
 		fieldDescriptions = []
 
 		do {
-			try fitDecoder.decode(data: fileData, messages: messageTypes) { [weak self] message in
-				
+			try fitDecoder.decode(data: fileData, messages: filter.messageTypes) { [weak self] fitMessage in
+				let message = AGFitMessage(fitMessage)
 				self?.messages.append(message)
-				
-				if let messageDelegate = self?.messageDelegate {
-					messageDelegate.receivedMessage(message: message)
-				}
+				self?.messageDelegate?.receivedMessage(message: message)
 			}
 		}
 		

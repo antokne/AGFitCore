@@ -45,27 +45,27 @@ final class AGFitPausedRecordStopAllTests: XCTestCase {
 	}
 
 	func testConvertWholeRunRemovesStopAllAndStart() throws {
-		let conversion = try converter.convert(messages: messages, selection: IndexSet(pausedIndices)).get()
+		let conversion = try converter.convert(messages: messages.map(AGFitMessage.init), selection: IndexSet(pausedIndices)).get()
 
 		XCTAssertEqual(conversion.convertedCount, 10)
 		XCTAssertEqual(conversion.removedEventCount, 2)
 		XCTAssertEqual(conversion.addedEventCount, 0)
 		// Only the first start event stays. The timer runs to the end.
-		XCTAssertEqual(timerEventTypes(conversion.messages), [.start])
-		XCTAssertFalse(conversion.messages.contains { $0 is PausedMessage })
+		XCTAssertEqual(timerEventTypes(conversion.fitMessages), [.start])
+		XCTAssertFalse(conversion.fitMessages.contains { $0 is PausedMessage })
 	}
 
 	func testConvertStartOfRunMovesStopAllEvent() throws {
 		let selection = IndexSet(pausedIndices[0..<4])
 		let nextPaused = messages[pausedIndices[4]]
 
-		let conversion = try converter.convert(messages: messages, selection: selection).get()
+		let conversion = try converter.convert(messages: messages.map(AGFitMessage.init), selection: selection).get()
 
 		XCTAssertEqual(conversion.removedEventCount, 1)
 		XCTAssertEqual(conversion.addedEventCount, 1)
-		XCTAssertEqual(timerEventTypes(conversion.messages), [.start, .stopAll, .start])
-		let nextIndex = try XCTUnwrap(conversion.messages.firstIndex { $0 === nextPaused })
-		let stop = try XCTUnwrap(conversion.messages[nextIndex - 1] as? EventMessage)
+		XCTAssertEqual(timerEventTypes(conversion.fitMessages), [.start, .stopAll, .start])
+		let nextIndex = try XCTUnwrap(conversion.fitMessages.firstIndex { $0 === nextPaused })
+		let stop = try XCTUnwrap(conversion.fitMessages[nextIndex - 1] as? EventMessage)
 		XCTAssertEqual(stop.eventType, .stopAll)
 		XCTAssertEqual(stop.timeStamp?.recordDate, (nextPaused as? RecordMessage)?.timeStamp?.recordDate)
 	}
@@ -73,21 +73,21 @@ final class AGFitPausedRecordStopAllTests: XCTestCase {
 	func testConvertEndOfRunRemovesStartAndAddsStart() throws {
 		let selection = IndexSet(pausedIndices[6..<10])
 
-		let conversion = try converter.convert(messages: messages, selection: selection).get()
+		let conversion = try converter.convert(messages: messages.map(AGFitMessage.init), selection: selection).get()
 
 		XCTAssertEqual(conversion.removedEventCount, 1)
 		XCTAssertEqual(conversion.addedEventCount, 1)
-		XCTAssertEqual(timerEventTypes(conversion.messages), [.start, .stopAll, .start])
+		XCTAssertEqual(timerEventTypes(conversion.fitMessages), [.start, .stopAll, .start])
 	}
 
 	func testConvertMiddleOfRunAddsStartAndStopAll() throws {
 		let selection = IndexSet(pausedIndices[3..<7])
 
-		let conversion = try converter.convert(messages: messages, selection: selection).get()
+		let conversion = try converter.convert(messages: messages.map(AGFitMessage.init), selection: selection).get()
 
 		XCTAssertEqual(conversion.removedEventCount, 0)
 		XCTAssertEqual(conversion.addedEventCount, 2)
-		XCTAssertEqual(timerEventTypes(conversion.messages), [.start, .stopAll, .start, .stopAll, .start])
+		XCTAssertEqual(timerEventTypes(conversion.fitMessages), [.start, .stopAll, .start, .stopAll, .start])
 	}
 
 	func testIsStop() {

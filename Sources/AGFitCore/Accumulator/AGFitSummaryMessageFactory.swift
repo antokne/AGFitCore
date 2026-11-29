@@ -59,18 +59,20 @@ public struct AGFitSummaryValues {
 ///
 /// `AGFitAccumulatorConverter` (new recordings) and `AGFitSummaryRebuilder` (changed files) both use this factory,
 /// so both write the same summary fields.
+///
+/// The factory is the part of the summary code that makes backend messages. The other summary code uses only the model types.
 public struct AGFitSummaryMessageFactory {
 
-	public var sport: Sport
-	public var subSport: SubSport
+	public var sport: AGFitSport
+	public var subSport: AGFitSubSport
 
 	/// Developer field descriptions. The factory adds the radar count developer fields when a description exists.
-	public var fieldDescriptionMessages: [FieldDescriptionMessage]
+	public var fieldDescriptions: [AGFitFieldDescription]
 
-	public init(sport: Sport, subSport: SubSport, fieldDescriptionMessages: [FieldDescriptionMessage] = []) {
+	public init(sport: AGFitSport, subSport: AGFitSubSport, fieldDescriptions: [AGFitFieldDescription] = []) {
 		self.sport = sport
 		self.subSport = subSport
-		self.fieldDescriptionMessages = fieldDescriptionMessages
+		self.fieldDescriptions = fieldDescriptions
 	}
 
 	// MARK: - Lap
@@ -81,7 +83,7 @@ public struct AGFitSummaryMessageFactory {
 	///   - lapData: The accumulator data of the lap.
 	///   - values: Values that replace the accumulator values.
 	/// - Returns: The Lap message.
-	public func lapMessage(date: Date, lapData: AGAccumulatorData, values: AGFitSummaryValues = AGFitSummaryValues()) -> LapMessage {
+	public func lap(date: Date, lapData: AGAccumulatorData, values: AGFitSummaryValues = AGFitSummaryValues()) -> AGFitLap {
 		let totals = Totals(data: lapData, values: values)
 
 		let lapMessage = LapMessage(timeStamp: FitTime(date: date),
@@ -106,18 +108,18 @@ public struct AGFitSummaryMessageFactory {
 									normalizedPower: totals.normalizedPower,
 									totalWork: totals.work)
 
-		for field in fieldDescriptionMessages.fields(for: LapMessage.globalMessageNumber()) {
+		for field in fieldDescriptions.fields(for: LapMessage.globalMessageNumber()) {
 			switch field.definitionNumber {
 			case AGFitDeveloperData.RadarCountLapFieldId:
 				if let doubleValue = lapData.value(for: .radarTargetTotalCount, avgType: .last) {
-					lapMessage.addDeveloperData(value: UInt16(doubleValue), fieldDescription: field)
+					lapMessage.addDeveloperData(value: UInt16(doubleValue), fieldDescription: field.fieldDescription)
 				}
 			default:
 				break
 			}
 		}
 
-		return lapMessage
+		return AGFitLap(lapMessage)
 	}
 
 	// MARK: - Session
@@ -129,10 +131,10 @@ public struct AGFitSummaryMessageFactory {
 	///   - numberOfLaps: The number of laps in the session.
 	///   - values: Values that replace the accumulator values.
 	/// - Returns: The Session message.
-	public func sessionMessage(date: Date,
-							   sessionData: AGAccumulatorData,
-							   numberOfLaps: UInt16 = 1,
-							   values: AGFitSummaryValues = AGFitSummaryValues()) -> SessionMessage {
+	public func session(date: Date,
+						sessionData: AGAccumulatorData,
+						numberOfLaps: UInt16 = 1,
+						values: AGFitSummaryValues = AGFitSummaryValues()) -> AGFitSession {
 		let totals = Totals(data: sessionData, values: values)
 
 		let sessionMessage = SessionMessage(timeStamp: FitTime(date: date),
@@ -140,8 +142,8 @@ public struct AGFitSummaryMessageFactory {
 											eventType: EventType.stop,
 											startTime: FitTime(date: sessionData.startDate),
 											startPosition: Self.startPosition(data: sessionData),
-											sport: sport,
-											subSport: subSport,
+											sport: sport.sport,
+											subSport: subSport.subSport,
 											totalElapsedTime: totals.elapsedTime,
 											totalTimerTime: totals.timerTime,
 											totalDistance: totals.distance,
@@ -164,18 +166,18 @@ public struct AGFitSummaryMessageFactory {
 		sessionMessage.setTrainingStressScore(values.trainingStressScore)
 		sessionMessage.setIntensityFactor(values.intensityFactor)
 
-		for field in fieldDescriptionMessages.fields(for: SessionMessage.globalMessageNumber()) {
+		for field in fieldDescriptions.fields(for: SessionMessage.globalMessageNumber()) {
 			switch field.definitionNumber {
 			case AGFitDeveloperData.RadarCountSessionFieldId:
 				if let doubleValue = sessionData.value(for: .radarTargetTotalCount, avgType: .last) {
-					sessionMessage.addDeveloperData(value: UInt16(doubleValue), fieldDescription: field)
+					sessionMessage.addDeveloperData(value: UInt16(doubleValue), fieldDescription: field.fieldDescription)
 				}
 			default:
 				break
 			}
 		}
 
-		return sessionMessage
+		return AGFitSession(sessionMessage)
 	}
 
 	// MARK: - Activity
@@ -186,16 +188,16 @@ public struct AGFitSummaryMessageFactory {
 	///   - totalTimerTime: The timer time of all sessions.
 	///   - numberOfSessions: The number of sessions.
 	/// - Returns: The Activity message.
-	public func activityMessage(date: Date, totalTimerTime: TimeInterval, numberOfSessions: UInt16 = 1) -> ActivityMessage {
+	public func activity(date: Date, totalTimerTime: TimeInterval, numberOfSessions: UInt16 = 1) -> AGFitActivity {
 		let startDateLocal = Calendar.gmt.dateBySettingTimeFrom(timeZone: TimeZone.current, of: date) ?? date
 
-		return ActivityMessage(timeStamp: FitTime(date: date),
+		return AGFitActivity(ActivityMessage(timeStamp: FitTime(date: date),
 							   totalTimerTime: Measurement(value: totalTimerTime, unit: UnitDuration.seconds),
 							   localTimeStamp: FitTime(date: startDateLocal, isLocal: false),
 							   numberOfSessions: numberOfSessions,
 							   activity: Activity.manual,
 							   event: Event.activity,
-							   eventType: EventType.stop)
+							   eventType: EventType.stop))
 	}
 
 	// MARK: - Helpers

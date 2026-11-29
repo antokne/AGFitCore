@@ -9,7 +9,6 @@ import Foundation
 
 import Foundation
 import AGCore
-import FitDataProtocol
 
 public class AGFitSegmentViewModel: NSObject, Identifiable {
 	
@@ -48,15 +47,16 @@ public class AGFitSegmentViewModel: NSObject, Identifiable {
 	
 	private var formatter = AGFormatter.sharedFormatter
 	
-	private let segment: SegmentLapMessage
+	private let segment: AGFitSegmentLap
 	
-	public init(formatter: AGFormatter = AGFormatter.sharedFormatter, segment: SegmentLapMessage) {
+	/// Makes the view model of a segment.
+	public init(formatter: AGFormatter = AGFormatter.sharedFormatter, segment: AGFitSegmentLap) {
 		self.formatter = formatter
 		self.segment = segment
 	}
 	
 	public var startTimeFormatted: String {
-		guard let date = segment.startTime?.recordDate else {
+		guard let date = segment.startTime else {
 			return ""
 		}
 		return formatter.formatTime(date: date)

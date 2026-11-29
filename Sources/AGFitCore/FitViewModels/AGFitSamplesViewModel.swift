@@ -8,7 +8,6 @@
 
 import Foundation
 import AGCore
-import FitDataProtocol
 
 public enum AGFitSmoothableType: Int {
 	case speed
