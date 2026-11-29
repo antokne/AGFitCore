@@ -9,12 +9,12 @@ import Foundation
 import FitDataProtocol
 import AntMessageProtocol
 
-/// A typed view of a Device Info message (23).
+/// The typed message for a Device Info message (23).
 public struct AGFitDeviceInfo {
 	public let message: AGFitMessage
 	let deviceInfo: DeviceInfoMessage
 
-	/// The typed view of `message`, or nil when it is not a Device Info message.
+	/// The typed message for `message`, or nil when it is not a Device Info message.
 	public init?(_ message: AGFitMessage) {
 		guard let deviceInfo = message.fitMessage as? DeviceInfoMessage else { return nil }
 		self.message = message

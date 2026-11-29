@@ -8,12 +8,12 @@
 import Foundation
 import FitDataProtocol
 
-/// A typed view of a Course message (31).
+/// The typed message for a Course message (31).
 public struct AGFitCourse {
 	public let message: AGFitMessage
 	let course: CourseMessage
 
-	/// The typed view of `message`, or nil when it is not a Course message.
+	/// The typed message for `message`, or nil when it is not a Course message.
 	public init?(_ message: AGFitMessage) {
 		guard let course = message.fitMessage as? CourseMessage else { return nil }
 		self.message = message

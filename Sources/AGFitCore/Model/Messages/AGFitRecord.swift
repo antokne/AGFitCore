@@ -9,12 +9,12 @@ import Foundation
 import FitDataProtocol
 import FitnessUnits
 
-/// A typed view of a Record or Paused Record message (20 or 65280).
+/// The typed message for a Record or Paused Record message (20 or 65280).
 public struct AGFitRecord {
 	public let message: AGFitMessage
 	let record: RecordMessage
 
-	/// The typed view of `message`, or nil when it is not a Record or Paused Record message.
+	/// The typed message for `message`, or nil when it is not a Record or Paused Record message.
 	public init?(_ message: AGFitMessage) {
 		guard let record = message.fitMessage as? RecordMessage else { return nil }
 		self.message = message

@@ -9,12 +9,12 @@ import Foundation
 import FitDataProtocol
 import FitnessUnits
 
-/// A typed view of a Lap message (19).
+/// The typed message for a Lap message (19).
 public struct AGFitLap {
 	public let message: AGFitMessage
 	let lap: LapMessage
 
-	/// The typed view of `message`, or nil when it is not a Lap message.
+	/// The typed message for `message`, or nil when it is not a Lap message.
 	public init?(_ message: AGFitMessage) {
 		guard let lap = message.fitMessage as? LapMessage else { return nil }
 		self.message = message

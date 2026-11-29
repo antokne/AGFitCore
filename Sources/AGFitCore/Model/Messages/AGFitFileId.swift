@@ -10,12 +10,12 @@ import FitDataProtocol
 import FitnessUnits
 import AntMessageProtocol
 
-/// A typed view of a File ID message (0).
+/// The typed message for a File ID message (0).
 public struct AGFitFileId {
 	public let message: AGFitMessage
 	let fileId: FileIdMessage
 
-	/// The typed view of `message`, or nil when it is not a File ID message.
+	/// The typed message for `message`, or nil when it is not a File ID message.
 	public init?(_ message: AGFitMessage) {
 		guard let fileId = message.fitMessage as? FileIdMessage else { return nil }
 		self.message = message

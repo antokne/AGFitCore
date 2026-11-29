@@ -9,12 +9,12 @@ import Foundation
 import FitDataProtocol
 import FitnessUnits
 
-/// A typed view of a Session message (18).
+/// The typed message for a Session message (18).
 public struct AGFitSession {
 	public let message: AGFitMessage
 	let session: SessionMessage
 
-	/// The typed view of `message`, or nil when it is not a Session message.
+	/// The typed message for `message`, or nil when it is not a Session message.
 	public init?(_ message: AGFitMessage) {
 		guard let session = message.fitMessage as? SessionMessage else { return nil }
 		self.message = message

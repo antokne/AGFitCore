@@ -9,12 +9,12 @@ import Foundation
 import FitDataProtocol
 import FitnessUnits
 
-/// A typed view of a Power Zone message (9).
+/// The typed message for a Power Zone message (9).
 public struct AGFitPowerZone {
 	public let message: AGFitMessage
 	let powerZone: PowerZoneMessage
 
-	/// The typed view of `message`, or nil when it is not a Power Zone message.
+	/// The typed message for `message`, or nil when it is not a Power Zone message.
 	public init?(_ message: AGFitMessage) {
 		guard let powerZone = message.fitMessage as? PowerZoneMessage else { return nil }
 		self.message = message

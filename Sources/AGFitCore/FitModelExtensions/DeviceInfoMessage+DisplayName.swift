@@ -24,7 +24,7 @@ extension DeviceInfoMessage {
 
 }
 
-/// Display names of the fork values. The typed views use them for the message text.
+/// Display names of the fork values. The typed messages use them for the message text.
 extension DeviceType {
 	var stringValue: String {
 		switch self {

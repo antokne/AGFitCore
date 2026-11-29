@@ -8,12 +8,12 @@
 import Foundation
 import FitDataProtocol
 
-/// A typed view of a Segment Lap message (142).
+/// The typed message for a Segment Lap message (142).
 public struct AGFitSegmentLap {
 	public let message: AGFitMessage
 	let segmentLap: SegmentLapMessage
 
-	/// The typed view of `message`, or nil when it is not a Segment Lap message.
+	/// The typed message for `message`, or nil when it is not a Segment Lap message.
 	public init?(_ message: AGFitMessage) {
 		guard let segmentLap = message.fitMessage as? SegmentLapMessage else { return nil }
 		self.message = message

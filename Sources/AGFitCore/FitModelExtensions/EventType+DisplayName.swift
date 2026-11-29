@@ -9,7 +9,7 @@
 import Foundation
 import FitDataProtocol
 
-/// Display names of the fork values. The typed views use them for the message text.
+/// Display names of the fork values. The typed messages use them for the message text.
 extension EventType {
 	public var name: String {
 		switch self {

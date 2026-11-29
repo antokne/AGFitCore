@@ -34,9 +34,9 @@ public class AGFitReader {
 
 	/// The `FitDataProtocol` messages that back `messages`, in the same order.
 	///
-	/// AGFitnessData and AGFitnessCore use this list. They must change to `messages` and the typed views
+	/// AGFitnessData and AGFitnessCore use this list. They must change to `messages` and the typed messages
 	/// before the migration removes `FitDataProtocol` (migration plan, Phase 5).
-	@available(*, deprecated, message: "Use messages and the AGFitCore typed views. FitDataProtocol will be removed.")
+	@available(*, deprecated, message: "Use messages and the AGFitCore typed messages. FitDataProtocol will be removed.")
 	public var fitDataProtocolMessages: [FitMessage] {
 		fitMessages
 	}

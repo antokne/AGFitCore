@@ -10,7 +10,7 @@ import Foundation
 import FitDataProtocol
 import AntMessageProtocol
 
-/// Display names of the fork values. The typed views use them for the message text.
+/// Display names of the fork values. The typed messages use them for the message text.
 extension SubSport {
 
 	public var stringValue: String {

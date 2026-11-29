@@ -8,7 +8,7 @@
 import Foundation
 import AGCore
 
-/// The text and the validation of one message type. Each typed view with message text conforms.
+/// The text and the validation of one message type. Each typed message with message text conforms.
 protocol AGFitMessageDisplay {
 	/// The display name of the message type, for example "Record".
 	var messageName: String { get }

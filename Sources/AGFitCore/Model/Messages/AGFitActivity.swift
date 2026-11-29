@@ -9,12 +9,12 @@ import Foundation
 import FitDataProtocol
 import FitnessUnits
 
-/// A typed view of a Activity message (34).
+/// The typed message for an Activity message (34).
 public struct AGFitActivity {
 	public let message: AGFitMessage
 	let activityMessage: ActivityMessage
 
-	/// The typed view of `message`, or nil when it is not a Activity message.
+	/// The typed message for `message`, or nil when it is not an Activity message.
 	public init?(_ message: AGFitMessage) {
 		guard let activityMessage = message.fitMessage as? ActivityMessage else { return nil }
 		self.message = message

@@ -8,12 +8,12 @@
 import Foundation
 import FitDataProtocol
 
-/// A typed view of a User Profile message (3).
+/// The typed message for an User Profile message (3).
 public struct AGFitUserProfile {
 	public let message: AGFitMessage
 	let userProfile: UserProfileMessage
 
-	/// The typed view of `message`, or nil when it is not a User Profile message.
+	/// The typed message for `message`, or nil when it is not an User Profile message.
 	public init?(_ message: AGFitMessage) {
 		guard let userProfile = message.fitMessage as? UserProfileMessage else { return nil }
 		self.message = message

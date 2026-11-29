@@ -9,12 +9,12 @@ import Foundation
 import FitDataProtocol
 import FitnessUnits
 
-/// A typed view of a Developer Data ID message (207).
+/// The typed message for a Developer Data ID message (207).
 public struct AGFitDeveloperDataId {
 	public let message: AGFitMessage
 	let developerDataId: DeveloperDataIdMessage
 
-	/// The typed view of `message`, or nil when it is not a Developer Data ID message.
+	/// The typed message for `message`, or nil when it is not a Developer Data ID message.
 	public init?(_ message: AGFitMessage) {
 		guard let developerDataId = message.fitMessage as? DeveloperDataIdMessage else { return nil }
 		self.message = message

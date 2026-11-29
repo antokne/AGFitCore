@@ -9,12 +9,12 @@ import Foundation
 import FitDataProtocol
 import FitnessUnits
 
-/// A typed view of a Heart Rate Zone message (8).
+/// The typed message for a Heart Rate Zone message (8).
 public struct AGFitHeartRateZone {
 	public let message: AGFitMessage
 	let heartRateZone: HeartRateZoneMessage
 
-	/// The typed view of `message`, or nil when it is not a Heart Rate Zone message.
+	/// The typed message for `message`, or nil when it is not a Heart Rate Zone message.
 	public init?(_ message: AGFitMessage) {
 		guard let heartRateZone = message.fitMessage as? HeartRateZoneMessage else { return nil }
 		self.message = message

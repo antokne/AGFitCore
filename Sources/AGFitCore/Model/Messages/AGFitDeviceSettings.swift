@@ -9,12 +9,12 @@ import Foundation
 import FitDataProtocol
 import FitnessUnits
 
-/// A typed view of a Device Settings message (2).
+/// The typed message for a Device Settings message (2).
 public struct AGFitDeviceSettings {
 	public let message: AGFitMessage
 	let deviceSettings: DeviceSettingsMessage
 
-	/// The typed view of `message`, or nil when it is not a Device Settings message.
+	/// The typed message for `message`, or nil when it is not a Device Settings message.
 	public init?(_ message: AGFitMessage) {
 		guard let deviceSettings = message.fitMessage as? DeviceSettingsMessage else { return nil }
 		self.message = message

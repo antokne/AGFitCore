@@ -11,6 +11,11 @@ import FitDataProtocol
 /// One decoded FIT message.
 ///
 /// The app gets all FIT messages through this type, and does not import a FIT library.
+///
+/// A typed message in `Model/Messages` (for example `AGFitRecord`) wraps one `AGFitMessage` of its kind.
+/// It gives the fields of that message type with Swift types, and it can make a new message.
+/// It does not keep data of its own.
+///
 /// Now a `FitDataProtocol` message backs it. The migration plan (Phase 3) adds a Garmin FIT SDK backend.
 public final class AGFitMessage {
 
@@ -66,7 +71,7 @@ public final class AGFitMessage {
 
 	// MARK: - Text
 
-	/// The typed view that gives the text of this message type, if any.
+	/// The typed message that gives the text of this message type, if any.
 	var display: AGFitMessageDisplay? {
 		switch kind {
 		case .record, .pausedRecord: AGFitRecord(self)
