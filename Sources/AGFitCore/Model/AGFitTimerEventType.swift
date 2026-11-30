@@ -36,6 +36,15 @@ public enum AGFitTimerEventType: Sendable {
 		}
 	}
 
+	/// The stored `event_type` value.
+	var rawValue: UInt8 {
+		switch self {
+		case .start: 0
+		case .stop: 1
+		case .stopAll: 4
+		}
+	}
+
 	var eventType: EventType {
 		switch self {
 		case .start: .start

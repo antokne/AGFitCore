@@ -116,7 +116,7 @@ public struct AGFitSummaryRebuilder {
 				reports.append(Self.finalize(rebuilt, original: message, index: index))
 			case .activity:
 				guard let activity = AGFitActivity(message) else { break }
-				let factory = AGFitSummaryMessageFactory(sport: .generic, subSport: .generic)
+				let factory = AGFitSummaryMessageFactory(sport: .generic, subSport: .generic, backend: message.backend)
 				let date = activity.timestamp ?? state.lastRecordDate ?? Date()
 				let rebuilt = factory.activity(date: date,
 											   totalTimerTime: Self.activityTimerTime(original: activity, state: state),
@@ -149,7 +149,8 @@ public struct AGFitSummaryRebuilder {
 		values.averageSpeed = distance.flatMap { timer > 0 ? $0 / timer : nil }
 
 		let factory = AGFitSummaryMessageFactory(sport: lap.sportType ?? .generic,
-												 subSport: lap.subSportType ?? .generic)
+												 subSport: lap.subSportType ?? .generic,
+												 backend: lap.message.backend)
 		let rebuilt = factory.lap(date: date, lapData: lapData, values: values)
 		// Use the same speed fields as the original (standard 13/14 or enhanced 110/111).
 		if lap.message.rawData(for: 110) == nil && lap.message.rawData(for: 111) == nil {
@@ -187,7 +188,8 @@ public struct AGFitSummaryRebuilder {
 		}
 
 		let factory = AGFitSummaryMessageFactory(sport: session.sportType ?? .generic,
-												 subSport: session.subSportType ?? .generic)
+												 subSport: session.subSportType ?? .generic,
+												 backend: session.message.backend)
 		let rebuilt = factory.session(date: date,
 											 sessionData: sessionData,
 											 numberOfLaps: UInt16(clamping: max(state.sessionLapCount, 1)),

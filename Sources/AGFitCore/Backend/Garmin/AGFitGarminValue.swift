@@ -37,6 +37,11 @@ enum AGFitGarminValue {
 		Date(timeIntervalSince1970: fitEpoch + seconds)
 	}
 
+	/// The FIT time value of a date: whole seconds since the FIT epoch.
+	static func fitTime(_ date: Date) -> UInt32 {
+		UInt32(clamping: Int64((date.timeIntervalSince1970 - fitEpoch).rounded(.down)))
+	}
+
 	/// A value as text: a whole number with no decimal point, else the number or the string.
 	static func text(_ value: Any) -> String {
 		if let number = double(value) {

@@ -13,25 +13,44 @@ import FITSwiftSDK
 /// `AGFitMessage` holds this type when the Garmin backend reads the file. The typed messages read
 /// their field values through the functions here. All values are the profile values: scale and offset are applied.
 ///
-/// The type is read-only. Phase 4 of the migration plan adds the changes and the save.
+/// `AGFitGarminMessage+Editing` changes the fields and makes the message for the encoder.
 final class AGFitGarminMessage {
 
 	/// The global message number of a Paused Record. The Garmin profile does not have this message.
 	static let pausedRecordNumber: UInt16 = 65280
 
-	/// The decoded message. It has the expanded component fields (for example `enhanced_speed` from `speed`).
+	/// The decoded or new message. A decoded message has the expanded component fields
+	/// (for example `enhanced_speed` from `speed`). They are not in `fieldNumbers`.
 	let mesg: Mesg
 
-	/// The definition message that the decoder used for `mesg`, if any.
+	/// The definition message that the decoder used for `mesg`. Nil for a new message.
 	let definition: MesgDefinition?
 
-	/// The decoded developer field values, in the order of the field descriptions in the file.
-	let developerValues: [AGFitDeveloperValue]
+	/// The developer field values. For a decoded message, they are in the order of the field descriptions in the file.
+	var developerValues: [AGFitDeveloperValue]
+
+	/// The fields that an edit added to the stored fields, and the fields that an edit removed.
+	var addedFields: Set<UInt8> = [] {
+		didSet { cachedFieldNumbers = nil }
+	}
+	var removedFields: Set<UInt8> = [] {
+		didSet { cachedFieldNumbers = nil }
+	}
+
+	/// The fields of the definition whose values an edit changed. Their stored size can be different now.
+	var editedFields: Set<UInt8> = []
+
+	private var cachedFieldNumbers: [UInt8]?
 
 	init(mesg: Mesg, definition: MesgDefinition?, developerValues: [AGFitDeveloperValue]) {
 		self.mesg = mesg
 		self.definition = definition
 		self.developerValues = developerValues
+	}
+
+	/// A new message, for example a rebuilt Lap. It has no definition, so all its fields are stored fields.
+	convenience init(newMessage mesg: Mesg) {
+		self.init(mesg: mesg, definition: nil, developerValues: mesg.developerFields.compactMap(AGFitGarminReader.developerValue))
 	}
 
 	// MARK: - Identity
@@ -64,42 +83,50 @@ final class AGFitGarminMessage {
 
 	// MARK: - Stored fields
 
-	/// The numbers of the fields that the file stores, sorted. Expanded component fields are not included.
+	/// The numbers of the stored fields, sorted. Expanded component fields are not included.
+	///
+	/// For a decoded message, these are the fields of the definition, with the changes of the edits.
+	/// For a new message, these are all its fields.
 	var fieldNumbers: [UInt8] {
-		storedFields.keys.sorted()
+		if let cachedFieldNumbers {
+			return cachedFieldNumbers
+		}
+		var numbers = Set(definition?.fieldDefinitions.map(\.num) ?? profileMesg.getFields().map { $0.getNum() })
+		numbers.formUnion(addedFields)
+		numbers.subtract(removedFields)
+		let result = numbers.filter { profileMesg.getField(fieldNum: $0) != nil }.sorted()
+		cachedFieldNumbers = result
+		return result
 	}
 
-	/// The fields that the file stores, by field number, with the size and the base type from the definition.
-	///
-	/// The field is nil when all its values are invalid: the SDK does not keep such a field, but the file has it.
-	private lazy var storedFields: [UInt8: (field: Field?, size: Int, baseType: BaseType)] = {
-		var result: [UInt8: (field: Field?, size: Int, baseType: BaseType)] = [:]
-		if let definition {
-			for fieldDefinition in definition.fieldDefinitions {
-				result[fieldDefinition.num] = (mesg.getField(fieldNum: fieldDefinition.num), Int(fieldDefinition.size), fieldDefinition.baseType)
-			}
-		} else {
-			for field in mesg.getFields() {
-				result[field.getNum()] = (field, Int(field.getBaseType().byteSize) * field.count, field.getBaseType())
-			}
-		}
-		return result
-	}()
+	/// True when the field is a stored field, not an expanded component field.
+	func isStored(_ fieldNumber: UInt8) -> Bool {
+		fieldNumbers.contains(fieldNumber)
+	}
 
 	/// The stored bytes of a field, in the byte order of the message.
 	func rawData(for fieldNumber: UInt8) -> Data? {
-		guard let stored = storedFields[fieldNumber] else { return nil }
-		return AGFitGarminRawBytes.data(of: stored.field, size: stored.size, baseType: stored.baseType, bigEndian: isBigEndian)
+		guard isStored(fieldNumber), let field = profileMesg.getField(fieldNum: fieldNumber) else { return nil }
+		let baseType = field.getBaseType()
+		let size: Int
+		if editedFields.contains(fieldNumber) == false, addedFields.contains(fieldNumber) == false,
+		   let fieldDefinition = definition?.fieldDefinitions.first(where: { $0.num == fieldNumber }) {
+			size = Int(fieldDefinition.size)
+		} else {
+			size = AGFitGarminRawBytes.size(of: field)
+		}
+		return AGFitGarminRawBytes.data(of: field, size: size, baseType: baseType, bigEndian: isBigEndian)
 	}
 
 	/// The stored value of a numeric field that holds one value, with no scale and no offset.
 	/// Nil for the invalid value, for a string and for an array.
 	func rawNumericValue(for fieldNumber: UInt8) -> Double? {
-		guard let stored = storedFields[fieldNumber],
-			  stored.baseType != .STRING,
-			  stored.size == Int(stored.baseType.byteSize),
-			  let raw = stored.field?.getRawValue(index: 0),
-			  stored.baseType.isInvalidValue(raw) == false else {
+		guard isStored(fieldNumber),
+			  let field = profileMesg.getField(fieldNum: fieldNumber),
+			  field.getBaseType() != .STRING,
+			  field.count == 1,
+			  let raw = field.getRawValue(index: 0),
+			  field.getBaseType().isInvalidValue(raw) == false else {
 			return nil
 		}
 		return AGFitGarminValue.double(raw)
@@ -153,7 +180,7 @@ final class AGFitGarminMessage {
 	/// A field that the file stores comes before an expanded component field. The SDK truncates
 	/// when it expands a component (for example 8.024 m/s `speed` gives 8.023 m/s `enhanced_speed`).
 	func measurement<U: Unit>(first fieldNumbers: [UInt8], as type: U.Type = U.self) -> Measurement<U>? {
-		let stored = fieldNumbers.filter { storedFields[$0]?.field != nil }
+		let stored = fieldNumbers.filter(isStored)
 		return (stored + fieldNumbers).lazy.compactMap { self.measurement($0, as: type) }.first
 	}
 
@@ -234,17 +261,22 @@ final class AGFitGarminMessage {
 	/// The decoder gives a Paused Record as an unknown message, with untyped fields (scale 1, no names).
 	/// This function makes the Record profile fields, so that scale, offset and units are correct.
 	/// The new fields have only the stored values. The decoder did not expand the components of the unknown fields.
+	/// A field keeps its untyped form when the profile does not have it or has a different base type.
 	static func record(from paused: Mesg) -> Mesg {
-		let record = RecordMesg()
+		let record = Factory.createDefaultMesg(mesgName: "Record", mesgNum: MesgNum.record.rawValue)
 		for source in paused.getFields() {
-			guard let field = Factory.createField(mesgNum: MesgNum.record.rawValue, fieldNum: source.getNum()) else {
-				record.setField(field: source)
+			guard let field = AGFitGarminProfileFields.field(mesgNum: MesgNum.record.rawValue, fieldNum: source.getNum()),
+				  field.getBaseType() == source.getBaseType() else {
+				record.setField(field: Field(field: source))
 				continue
 			}
 			for index in 0..<source.count {
 				try? field.addRawValue(source.getRawValue(index: index))
 			}
 			record.setField(field: field)
+		}
+		for developerField in paused.developerFields {
+			record.setDeveloperField(DeveloperField(developerField: developerField))
 		}
 		return record
 	}
@@ -258,6 +290,27 @@ extension BaseType {
 		case .SINT16, .UINT16, .UINT16Z: 2
 		case .SINT32, .UINT32, .FLOAT32, .UINT32Z: 4
 		case .FLOAT64, .SINT64, .UINT64, .UINT64Z: 8
+		}
+	}
+
+	/// The invalid value of this base type, in the Swift type that the decoder uses. "" for a string.
+	var invalidRawValue: Any {
+		switch self {
+		case .ENUM, .UINT8, .BYTE: UInt8.max
+		case .UINT8Z: UInt8(0)
+		case .SINT8: Int8.max
+		case .SINT16: Int16.max
+		case .UINT16: UInt16.max
+		case .UINT16Z: UInt16(0)
+		case .SINT32: Int32.max
+		case .UINT32: UInt32.max
+		case .UINT32Z: UInt32(0)
+		case .SINT64: Int64.max
+		case .UINT64: UInt64.max
+		case .UINT64Z: UInt64(0)
+		case .FLOAT32: Float32(bitPattern: 0xFFFF_FFFF)
+		case .FLOAT64: Float64(bitPattern: 0xFFFF_FFFF_FFFF_FFFF)
+		case .STRING: ""
 		}
 	}
 

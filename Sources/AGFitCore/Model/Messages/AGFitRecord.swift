@@ -121,14 +121,18 @@ extension AGFitRecord {
 		self.record = record
 	}
 
-	/// A new Record (20) with the fields of this Paused Record. Nil for a Garmin message, which is read-only.
+	/// A new Record (20) with the fields of this Paused Record.
 	func convertedToRecord() -> AGFitRecord? {
-		record.map { AGFitRecord(RecordMessage(converting: $0)) }
+		if let garmin {
+			return AGFitRecord(AGFitMessage(garmin.copy(messageNumber: MesgNum.record.rawValue)))
+		}
+		return record.map { AGFitRecord(RecordMessage(converting: $0)) }
 	}
 
 	/// Sets the distance. The change is in the message that `message` holds.
 	func setDistance(_ distance: Measurement<UnitLength>?) {
 		record?.setDistance(distance)
+		garmin?.setValue(RecordMesg.distanceFieldNum, distance?.converted(to: .meters).value)
 	}
 }
 

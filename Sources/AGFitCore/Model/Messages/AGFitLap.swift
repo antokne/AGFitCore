@@ -77,5 +77,16 @@ extension AGFitLap {
 	/// Moves the speed values from the enhanced fields (110, 111) to the standard fields (13, 14).
 	func moveSpeedToStandardFields() {
 		lap?.moveSpeedToStandardFields()
+		for (enhanced, standard) in [(LapMesg.enhancedAvgSpeedFieldNum, LapMesg.avgSpeedFieldNum), (LapMesg.enhancedMaxSpeedFieldNum, LapMesg.maxSpeedFieldNum)] {
+			garmin?.moveValue(from: enhanced, to: standard)
+		}
+	}
+}
+
+extension AGFitLap {
+	/// The typed message of a new Garmin message.
+	init(newMessage message: AGFitMessage) {
+		self.message = message
+		self.lap = nil
 	}
 }

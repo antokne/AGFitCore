@@ -23,8 +23,6 @@ public enum AGFitPausedRecordSelectionError: Error, Equatable {
 	case notContiguous(index: Int)
 	/// The selection covers more than one pause run.
 	case moreThanOneRun
-	/// The Garmin backend read the file. Its messages are read-only until Phase 4 of the migration plan.
-	case readOnlyBackend
 
 	/// A short text for the status bar.
 	public var reason: String {
@@ -43,8 +41,6 @@ public enum AGFitPausedRecordSelectionError: Error, Equatable {
 			return "Select Paused Records that are next to each other."
 		case .moreThanOneRun:
 			return "Select Paused Records from one pause only."
-		case .readOnlyBackend:
-			return "The Garmin FIT SDK read this file. It cannot convert Paused Records yet."
 		}
 	}
 }
@@ -100,9 +96,6 @@ public struct AGFitPausedRecordConverter {
 	public func validate(messages: [AGFitMessage], selection: IndexSet) -> Result<[Int], AGFitPausedRecordSelectionError> {
 		guard selection.isEmpty == false else {
 			return .failure(.empty)
-		}
-		guard messages.allSatisfy(\.backend.supportsEditing) else {
-			return .failure(.readOnlyBackend)
 		}
 
 		for index in selection where messages.indices.contains(index) {
@@ -169,6 +162,8 @@ public struct AGFitPausedRecordConverter {
 		}
 
 		var output = messages
+		// New timer events use the backend of the file.
+		let backend = messages[firstConverted].backend
 
 		// 1 and 2: convert and calculate the distance.
 		var previous = previousRecord(in: messages, before: firstConverted)
@@ -215,7 +210,7 @@ public struct AGFitPausedRecordConverter {
 			}
 		} else if let date = AGFitRecord(messages[firstConverted])?.timestamp {
 			let template = startAfter.flatMap { AGFitEvent(messages[$0]) }
-			insertions.append((firstConverted, AGFitEvent.timer(type: .start, date: date, template: template).message))
+			insertions.append((firstConverted, AGFitEvent.timer(type: .start, date: date, template: template, backend: backend).message))
 		}
 
 		if lastConverted == runEnd {
@@ -225,7 +220,7 @@ public struct AGFitPausedRecordConverter {
 		} else if let nextPaused = nextPausedRecord(in: messages, after: lastConverted),
 				  let date = AGFitRecord(messages[nextPaused])?.timestamp {
 			let template = stopBefore.flatMap { AGFitEvent(messages[$0]) }
-			insertions.append((nextPaused, AGFitEvent.timer(type: stopType, date: date, template: template).message))
+			insertions.append((nextPaused, AGFitEvent.timer(type: stopType, date: date, template: template, backend: backend).message))
 		}
 
 		// Apply the insertions and removals from the end, so the indices stay correct.

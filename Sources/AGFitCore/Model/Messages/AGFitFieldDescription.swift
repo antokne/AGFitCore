@@ -7,25 +7,36 @@
 
 import Foundation
 import FitDataProtocol
+import FITSwiftSDK
 
 /// A developer field description (message 206).
 ///
 /// The reader does not put field descriptions in the message list. A writer needs them to write developer data.
 public struct AGFitFieldDescription {
-	let fieldDescription: FieldDescriptionMessage
+	/// The fork message, or nil when the Garmin backend decoded the field description.
+	let fieldDescription: FieldDescriptionMessage?
+
+	/// The Garmin message (206), or nil when the fork decoded the field description.
+	let garminMessage: Mesg?
 
 	init(_ fieldDescription: FieldDescriptionMessage) {
 		self.fieldDescription = fieldDescription
+		self.garminMessage = nil
+	}
+
+	init(garminMessage: Mesg) {
+		self.fieldDescription = nil
+		self.garminMessage = garminMessage
 	}
 
 	/// The developer field number.
 	var definitionNumber: UInt8? {
-		fieldDescription.definitionNumber
+		fieldDescription?.definitionNumber ?? garminMessage.flatMap { FieldDescriptionMesg(mesg: $0).getFieldDefinitionNumber() }
 	}
 
 	/// The global number of the message that has this developer field.
 	var nativeMessageNumber: UInt16? {
-		fieldDescription.messageNumber
+		fieldDescription?.messageNumber ?? garminMessage.flatMap { FieldDescriptionMesg(mesg: $0).getNativeMesgNum()?.rawValue }
 	}
 }
 

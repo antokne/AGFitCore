@@ -8,6 +8,7 @@
 
 import Foundation
 import FitDataProtocol
+import FITSwiftSDK
 import AGCore
 
 public protocol AGFitReaderProtocol {
@@ -45,6 +46,15 @@ public class AGFitReader {
 	///
 	/// The decoder does not put these messages in `messages`. An `AGFitWriter` needs them to write developer data.
 	private(set) var fieldDescriptions: [FieldDescriptionMessage] = []
+
+	/// The developer field descriptions that the Garmin backend decoded. Empty for the fork backend.
+	private(set) var garminFieldDescriptions: [Mesg] = []
+
+	/// The developer field descriptions of the file, from the backend that read it.
+	var descriptions: [AGFitFieldDescription] {
+		backend == .garmin ? garminFieldDescriptions.map(AGFitFieldDescription.init(garminMessage:))
+			: fieldDescriptions.map(AGFitFieldDescription.init)
+	}
 
 	/// The developer data ID messages of the file. These are also in `messages`.
 	var developerDataIDs: [DeveloperDataIdMessage] {
@@ -96,6 +106,7 @@ public class AGFitReader {
 
 		messages = []
 		fieldDescriptions = []
+		garminFieldDescriptions = []
 
 		if backend == .garmin {
 			readWithGarmin(fileData, filter: filter)
@@ -121,10 +132,11 @@ public class AGFitReader {
 
 	/// Decodes the file with the Garmin FIT SDK.
 	///
-	/// `fieldDescriptions` stays empty: the fork writer cannot use Garmin field descriptions.
+	/// The field descriptions are in `garminFieldDescriptions`.
 	private func readWithGarmin(_ fileData: Data, filter: AGFitReadFilter) {
 		let reader = AGFitGarminReader(keepsUnknownMessages: keepsUnknownMessages, messageNumbers: filter.messageNumbers)
 		reader.read(fileData)
+		garminFieldDescriptions = reader.fieldDescriptions
 		if let error = reader.error {
 			logger.debug("The Garmin decoder stopped: \(error)")
 		}

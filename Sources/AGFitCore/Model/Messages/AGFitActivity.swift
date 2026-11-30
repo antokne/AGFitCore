@@ -70,3 +70,11 @@ extension AGFitActivity {
 		self.activityMessage = activityMessage
 	}
 }
+
+extension AGFitActivity {
+	/// The typed message of a new Garmin message.
+	init(newMessage message: AGFitMessage) {
+		self.message = message
+		self.activityMessage = nil
+	}
+}

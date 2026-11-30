@@ -48,23 +48,28 @@ final class AGFitGoldenGarminTests: XCTestCase {
 		}
 
 		let differences = garmin.withoutFloatNoise().differences(from: fork.withoutFloatNoise())
-		let text = "Garmin backend differences from the fork snapshot \(fixture.rawValue).json: \(differences.count)\n\n"
+		try Self.assertDifferenceList(differences, name: fixture.rawValue, line: line)
+	}
+
+	/// Compares the differences with the recorded list `garmin-differences/<name>.txt`, or records the list.
+	static func assertDifferenceList(_ differences: [String], name: String, line: UInt = #line) throws {
+		let text = "Garmin backend differences from the fork snapshot \(name).json: \(differences.count)\n\n"
 			+ differences.joined(separator: "\n") + "\n"
 
-		let folder = AGFitGoldenStore.folder.appending(path: Self.folderName)
-		let url = folder.appending(path: fixture.rawValue + ".txt")
+		let folder = AGFitGoldenStore.folder.appending(path: folderName)
+		let url = folder.appending(path: name + ".txt")
 		if AGFitGoldenStore.isRecording || FileManager.default.fileExists(atPath: url.path) == false {
 			try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 			try text.write(to: url, atomically: true, encoding: .utf8)
-			XCTFail("Recorded \(Self.folderName)/\(url.lastPathComponent). Check the file, then run the test again.", line: line)
+			XCTFail("Recorded \(folderName)/\(url.lastPathComponent). Check the file, then run the test again.", line: line)
 			return
 		}
 
 		let expected = try String(contentsOf: url, encoding: .utf8)
 		guard expected != text else { return }
-		let actualURL = FileManager.default.temporaryDirectory.appending(path: fixture.rawValue + ".garmin-differences.txt")
+		let actualURL = FileManager.default.temporaryDirectory.appending(path: name + ".garmin-differences.txt")
 		try? text.write(to: actualURL, atomically: true, encoding: .utf8)
-		XCTFail("\(fixture.rawValue): the Garmin differences changed. The new list is at \(actualURL.path).", line: line)
+		XCTFail("\(name): the Garmin differences changed. The new list is at \(actualURL.path).", line: line)
 	}
 }
 
