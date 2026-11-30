@@ -7,17 +7,19 @@
 
 import Foundation
 import FitDataProtocol
+import FITSwiftSDK
 
 /// The typed message for a Segment Lap message (142).
-public struct AGFitSegmentLap {
+public struct AGFitSegmentLap: AGFitTypedMessage {
 	public let message: AGFitMessage
-	let segmentLap: SegmentLapMessage
+	/// The fork message, or nil when the Garmin backend decoded the message.
+	let segmentLap: SegmentLapMessage?
 
 	/// The typed message for `message`, or nil when it is not a Segment Lap message.
 	public init?(_ message: AGFitMessage) {
-		guard let segmentLap = message.fitMessage as? SegmentLapMessage else { return nil }
+		guard message.kind == .segmentLap else { return nil }
 		self.message = message
-		self.segmentLap = segmentLap
+		self.segmentLap = message.fitMessage as? SegmentLapMessage
 	}
 
 	/// Makes a new Segment Lap message.

@@ -12,6 +12,8 @@ import FitDataProtocol
 public enum AGFitWriterError: Error {
 	case NoFileIdMessage
 	case FailedToWriteFile(error: Error)
+	/// A message came from the Garmin backend. The Garmin backend is read-only until Phase 4 of the migration plan.
+	case ReadOnlyBackend
 }
 
 
@@ -61,13 +63,23 @@ public class AGFitWriter {
 	}
 
 	/// Adds a message to the list of messages to write. Use the other append functions for developer data.
+	///
+	/// A Garmin message is not added. Its backend is read-only.
 	func append(_ message: AGFitMessage) {
-		appendMessage(message: message.fitMessage)
+		guard let fitMessage = message.fitMessage else {
+			assertionFailure("The Garmin backend is read-only")
+			return
+		}
+		appendMessage(message: fitMessage)
 	}
 
 	/// Adds a developer data ID message.
 	func append(_ developerDataId: AGFitDeveloperDataId) {
-		appendDeveloperDataId(developerDataID: developerDataId.developerDataId)
+		guard let message = developerDataId.developerDataId else {
+			assertionFailure("The Garmin backend is read-only")
+			return
+		}
+		appendDeveloperDataId(developerDataID: message)
 	}
 
 	/// Adds a developer field description.
@@ -117,7 +129,10 @@ public class AGFitWriter {
 	///
 	/// See `write(messages:fieldDescriptions:)` for the order rules.
 	func write(messages: [AGFitMessage], fieldDescriptions: [AGFitFieldDescription]) -> AGFitWriterError? {
-		write(messages: messages.fitMessages, fieldDescriptions: fieldDescriptions.map(\.fieldDescription))
+		guard messages.allSatisfy(\.backend.supportsEditing) else {
+			return .ReadOnlyBackend
+		}
+		return write(messages: messages.fitMessages, fieldDescriptions: fieldDescriptions.map(\.fieldDescription))
 	}
 
 	/// Writes the messages to the file without developer field descriptions.
@@ -129,6 +144,9 @@ public class AGFitWriter {
 	/// - Parameter messages: All messages, in file order, with the file ID message.
 	/// - Returns: nil, or the error.
 	public func writeWithoutDeveloperFields(messages: [AGFitMessage]) -> AGFitWriterError? {
+		guard messages.allSatisfy(\.backend.supportsEditing) else {
+			return .ReadOnlyBackend
+		}
 		self.messages = messages.fitMessages
 		self.developerDataIDs = []
 		self.fieldDescriptions = []

@@ -7,18 +7,20 @@
 
 import Foundation
 import FitDataProtocol
+import FITSwiftSDK
 import FitnessUnits
 
 /// The typed message for an Event message (21).
-public struct AGFitEvent {
+public struct AGFitEvent: AGFitTypedMessage {
 	public let message: AGFitMessage
-	let eventMessage: EventMessage
+	/// The fork message, or nil when the Garmin backend decoded the message.
+	let eventMessage: EventMessage?
 
 	/// The typed message for `message`, or nil when it is not an Event message.
 	public init?(_ message: AGFitMessage) {
-		guard let eventMessage = message.fitMessage as? EventMessage else { return nil }
+		guard message.kind == .event else { return nil }
 		self.message = message
-		self.eventMessage = eventMessage
+		self.eventMessage = message.fitMessage as? EventMessage
 	}
 }
 
@@ -27,35 +29,35 @@ public struct AGFitEvent {
 extension AGFitEvent {
 
 	var timestamp: Date? {
-		eventMessage.timeStamp?.recordDate
+		eventMessage?.timeStamp?.recordDate ?? garmin?.date(EventMesg.timestampFieldNum)
 	}
 
 	var event: AGFitEnumValue? {
-		eventMessage.event.map { AGFitEnumValue(rawValue: Int($0.rawValue), name: $0.name) }
+		eventMessage?.event.map { AGFitEnumValue(rawValue: Int($0.rawValue), name: $0.name) } ?? garmin?.enumValue(EventMesg.eventFieldNum, name: AGFitGarminNames.event)
 	}
 
 	var eventType: AGFitEnumValue? {
-		eventMessage.eventType.map { AGFitEnumValue(rawValue: Int($0.rawValue), name: $0.name) }
+		eventMessage?.eventType.map { AGFitEnumValue(rawValue: Int($0.rawValue), name: $0.name) } ?? garmin?.enumValue(EventMesg.eventTypeFieldNum, name: AGFitGarminNames.eventType)
 	}
 
 	var eventGroup: UInt8? {
-		eventMessage.eventGroup
+		eventMessage?.eventGroup ?? garmin?.integer(EventMesg.eventGroupFieldNum, as: UInt8.self)
 	}
 
 	var frontGearNum: UInt8? {
-		eventMessage.frontGearNum
+		eventMessage?.frontGearNum ?? garmin?.integer(EventMesg.frontGearNumFieldNum, as: UInt8.self)
 	}
 
 	var frontGear: UInt8? {
-		eventMessage.frontGear
+		eventMessage?.frontGear ?? garmin?.integer(EventMesg.frontGearFieldNum, as: UInt8.self)
 	}
 
 	var rearGearNum: UInt8? {
-		eventMessage.rearGearNum
+		eventMessage?.rearGearNum ?? garmin?.integer(EventMesg.rearGearNumFieldNum, as: UInt8.self)
 	}
 
 	var rearGear: UInt8? {
-		eventMessage.rearGear
+		eventMessage?.rearGear ?? garmin?.integer(EventMesg.rearGearFieldNum, as: UInt8.self)
 	}
 }
 
@@ -70,12 +72,15 @@ extension AGFitEvent {
 
 	/// True for the timer event (event 0).
 	var isTimer: Bool {
-		eventMessage.event == .timer
+		if let eventMessage {
+			return eventMessage.event == .timer
+		}
+		return garmin?.integer(EventMesg.eventFieldNum, as: UInt8.self) == FITSwiftSDK.Event.timer.rawValue
 	}
 
 	/// The event type when it is start, stop or stop_all. Nil for other event types.
 	var timerEventType: AGFitTimerEventType? {
-		eventMessage.eventType.flatMap(AGFitTimerEventType.init)
+		eventMessage?.eventType.flatMap(AGFitTimerEventType.init) ?? garmin?.integer(EventMesg.eventTypeFieldNum, as: UInt8.self).flatMap(AGFitTimerEventType.init(rawValue:))
 	}
 
 	/// A new timer event. It copies the other fields (for example the event group) from `template`.

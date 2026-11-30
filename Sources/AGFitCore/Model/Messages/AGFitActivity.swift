@@ -7,18 +7,20 @@
 
 import Foundation
 import FitDataProtocol
+import FITSwiftSDK
 import FitnessUnits
 
 /// The typed message for an Activity message (34).
-public struct AGFitActivity {
+public struct AGFitActivity: AGFitTypedMessage {
 	public let message: AGFitMessage
-	let activityMessage: ActivityMessage
+	/// The fork message, or nil when the Garmin backend decoded the message.
+	let activityMessage: ActivityMessage?
 
 	/// The typed message for `message`, or nil when it is not an Activity message.
 	public init?(_ message: AGFitMessage) {
-		guard let activityMessage = message.fitMessage as? ActivityMessage else { return nil }
+		guard message.kind == .activity else { return nil }
 		self.message = message
-		self.activityMessage = activityMessage
+		self.activityMessage = message.fitMessage as? ActivityMessage
 	}
 }
 
@@ -27,35 +29,35 @@ public struct AGFitActivity {
 extension AGFitActivity {
 
 	var timestamp: Date? {
-		activityMessage.timeStamp?.recordDate
+		activityMessage?.timeStamp?.recordDate ?? garmin?.date(ActivityMesg.timestampFieldNum)
 	}
 
 	var totalTimerTime: Measurement<UnitDuration>? {
-		activityMessage.totalTimerTime
+		activityMessage?.totalTimerTime ?? garmin?.measurement(ActivityMesg.totalTimerTimeFieldNum)
 	}
 
 	var localTimestamp: Date? {
-		activityMessage.localTimeStamp?.recordDate
+		activityMessage?.localTimeStamp?.recordDate ?? garmin?.date(ActivityMesg.localTimestampFieldNum)
 	}
 
 	var numberOfSessions: UInt16? {
-		activityMessage.numberOfSessions
+		activityMessage?.numberOfSessions ?? garmin?.integer(ActivityMesg.numSessionsFieldNum, as: UInt16.self)
 	}
 
 	var activity: AGFitEnumValue? {
-		activityMessage.activity.map { AGFitEnumValue(rawValue: Int($0.rawValue)) }
+		activityMessage?.activity.map { AGFitEnumValue(rawValue: Int($0.rawValue)) } ?? garmin?.enumValue(ActivityMesg.typeFieldNum)
 	}
 
 	var event: AGFitEnumValue? {
-		activityMessage.event.map { AGFitEnumValue(rawValue: Int($0.rawValue), name: $0.name) }
+		activityMessage?.event.map { AGFitEnumValue(rawValue: Int($0.rawValue), name: $0.name) } ?? garmin?.enumValue(ActivityMesg.eventFieldNum, name: AGFitGarminNames.event)
 	}
 
 	var eventType: AGFitEnumValue? {
-		activityMessage.eventType.map { AGFitEnumValue(rawValue: Int($0.rawValue), name: $0.name) }
+		activityMessage?.eventType.map { AGFitEnumValue(rawValue: Int($0.rawValue), name: $0.name) } ?? garmin?.enumValue(ActivityMesg.eventTypeFieldNum, name: AGFitGarminNames.eventType)
 	}
 
 	var eventGroup: UInt8? {
-		activityMessage.eventGroup
+		activityMessage?.eventGroup ?? garmin?.integer(ActivityMesg.eventGroupFieldNum, as: UInt8.self)
 	}
 }
 

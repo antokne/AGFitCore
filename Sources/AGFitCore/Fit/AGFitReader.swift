@@ -51,6 +51,10 @@ public class AGFitReader {
 		fitMessages.compactMap { $0 as? DeveloperDataIdMessage }
 	}
 
+	/// The library that decodes the file.
+	public let backend: AGFitBackend
+
+	private let keepsUnknownMessages: Bool
 	private var fitDecoder: FitFileDecoder
 
 	/// Makes a reader.
@@ -59,9 +63,16 @@ public class AGFitReader {
 	///   - messageDelegate: Gets each message while the reader decodes the file.
 	///   - keepsUnknownMessages: When true, the reader keeps messages that have no decoder as `UnknownMessage`.
 	///     Use true when you must write the file again with all its data. Defaults to false.
-	public init(fileUrl: URL, messageDelegate: AGFitReaderProtocol? = nil, keepsUnknownMessages: Bool = false) {
+	///   - backend: The library that decodes the file. Defaults to `AGFitBackend.defaultBackend`.
+	///     The messages of the Garmin backend are read-only: they cannot be converted or saved yet.
+	public init(fileUrl: URL,
+				messageDelegate: AGFitReaderProtocol? = nil,
+				keepsUnknownMessages: Bool = false,
+				backend: AGFitBackend = AGFitBackend.defaultBackend) {
 		self.url = fileUrl
 		self.messageDelegate = messageDelegate
+		self.keepsUnknownMessages = keepsUnknownMessages
+		self.backend = backend
 		self.fitDecoder = FitFileDecoder(crcCheckingStrategy: .ignore, keepsUnknownMessages: keepsUnknownMessages)
 	}
 	
@@ -86,6 +97,11 @@ public class AGFitReader {
 		messages = []
 		fieldDescriptions = []
 
+		if backend == .garmin {
+			readWithGarmin(fileData, filter: filter)
+			return
+		}
+
 		do {
 			try fitDecoder.decode(data: fileData, messages: filter.messageTypes) { [weak self] fitMessage in
 				let message = AGFitMessage(fitMessage)
@@ -100,6 +116,23 @@ public class AGFitReader {
 
 		fieldDescriptions = fitDecoder.fieldDescriptions
 
+		logger.debug("decoding file finished")
+	}
+
+	/// Decodes the file with the Garmin FIT SDK.
+	///
+	/// `fieldDescriptions` stays empty: the fork writer cannot use Garmin field descriptions.
+	private func readWithGarmin(_ fileData: Data, filter: AGFitReadFilter) {
+		let reader = AGFitGarminReader(keepsUnknownMessages: keepsUnknownMessages, messageNumbers: filter.messageNumbers)
+		reader.read(fileData)
+		if let error = reader.error {
+			logger.debug("The Garmin decoder stopped: \(error)")
+		}
+		for garminMessage in reader.messages {
+			let message = AGFitMessage(garminMessage)
+			messages.append(message)
+			messageDelegate?.receivedMessage(message: message)
+		}
 		logger.debug("decoding file finished")
 	}
 }

@@ -7,18 +7,20 @@
 
 import Foundation
 import FitDataProtocol
+import FITSwiftSDK
 import FitnessUnits
 
 /// The typed message for a Session message (18).
-public struct AGFitSession {
+public struct AGFitSession: AGFitTypedMessage {
 	public let message: AGFitMessage
-	let session: SessionMessage
+	/// The fork message, or nil when the Garmin backend decoded the message.
+	let session: SessionMessage?
 
 	/// The typed message for `message`, or nil when it is not a Session message.
 	public init?(_ message: AGFitMessage) {
-		guard let session = message.fitMessage as? SessionMessage else { return nil }
+		guard message.kind == .session else { return nil }
 		self.message = message
-		self.session = session
+		self.session = message.fitMessage as? SessionMessage
 	}
 
 	/// Makes a new Session message.
@@ -83,16 +85,16 @@ extension AGFitSession {
 
 	/// The sport, or nil when the message has no sport.
 	var sportType: AGFitSport? {
-		session.sport.map { AGFitSport(rawValue: $0.rawValue) }
+		session?.sport.map { AGFitSport(rawValue: $0.rawValue) } ?? garmin?.integer(SessionMesg.sportFieldNum, as: UInt8.self).map(AGFitSport.init(rawValue:))
 	}
 
 	/// The sub sport, or nil when the message has no sub sport.
 	var subSportType: AGFitSubSport? {
-		session.subSport.map { AGFitSubSport(rawValue: $0.rawValue) }
+		session?.subSport.map { AGFitSubSport(rawValue: $0.rawValue) } ?? garmin?.integer(SessionMesg.subSportFieldNum, as: UInt8.self).map(AGFitSubSport.init(rawValue:))
 	}
 
 	/// Moves the speed values from the enhanced fields (124, 125) to the standard fields (14, 15).
 	func moveSpeedToStandardFields() {
-		session.moveSpeedToStandardFields()
+		session?.moveSpeedToStandardFields()
 	}
 }

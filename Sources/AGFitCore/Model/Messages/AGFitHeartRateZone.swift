@@ -7,18 +7,20 @@
 
 import Foundation
 import FitDataProtocol
+import FITSwiftSDK
 import FitnessUnits
 
 /// The typed message for a Heart Rate Zone message (8).
-public struct AGFitHeartRateZone {
+public struct AGFitHeartRateZone: AGFitTypedMessage {
 	public let message: AGFitMessage
-	let heartRateZone: HeartRateZoneMessage
+	/// The fork message, or nil when the Garmin backend decoded the message.
+	let heartRateZone: HeartRateZoneMessage?
 
 	/// The typed message for `message`, or nil when it is not a Heart Rate Zone message.
 	public init?(_ message: AGFitMessage) {
-		guard let heartRateZone = message.fitMessage as? HeartRateZoneMessage else { return nil }
+		guard message.kind == .heartRateZone else { return nil }
 		self.message = message
-		self.heartRateZone = heartRateZone
+		self.heartRateZone = message.fitMessage as? HeartRateZoneMessage
 	}
 }
 
@@ -27,14 +29,14 @@ public struct AGFitHeartRateZone {
 extension AGFitHeartRateZone {
 
 	var name: String? {
-		heartRateZone.name
+		heartRateZone?.name ?? garmin?.string(HrZoneMesg.nameFieldNum)
 	}
 
 	var messageIndex: UInt16? {
-		heartRateZone.messageIndex?.index
+		heartRateZone?.messageIndex?.index ?? garmin?.integer(HrZoneMesg.messageIndexFieldNum, as: UInt16.self)
 	}
 
 	var heartRate: Measurement<UnitCadence>? {
-		heartRateZone.heartRate
+		heartRateZone?.heartRate ?? garmin?.measurement(HrZoneMesg.highBpmFieldNum)
 	}
 }

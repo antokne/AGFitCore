@@ -1,4 +1,4 @@
-// swift-tools-version: 5.7
+// swift-tools-version: 6.0
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 
 import PackageDescription
@@ -21,6 +21,8 @@ let package = Package(
         // .package(url: /* package url */, from: "1.0.0"),
 		.package(url: "https://github.com/antokne/AGCore", branch: "develop"),
 		.package(url: "https://github.com/antokne/FitDataProtocol", branch: "master"),
+		// The Garmin FIT Swift SDK. The version is the FIT profile version. Phase 3 of the migration plan reads files with it.
+		.package(url: "https://github.com/garmin/fit-swift-sdk.git", exact: "21.222.0"),
     ],
     targets: [
         // Targets are the basic building blocks of a package. A target can define a module or a test suite.
@@ -28,7 +30,8 @@ let package = Package(
         .target(
             name: "AGFitCore",
 			dependencies: [.product(name: "AGCore", package: "AGCore"),
-						   .product(name: "FitDataProtocol", package: "FitDataProtocol")]),
+						   .product(name: "FitDataProtocol", package: "FitDataProtocol"),
+						   .product(name: "FITSwiftSDK", package: "fit-swift-sdk")]),
         .testTarget(
             name: "AGFitCoreTests",
 			dependencies: ["AGFitCore"],
@@ -37,5 +40,7 @@ let package = Package(
 			resources: [
 				.process("Resources"),
 			]),
-    ]
+    ],
+	// Keep Swift 5 mode. The old code does not build with strict concurrency yet (migration plan, risks).
+	swiftLanguageModes: [.v5]
 )
