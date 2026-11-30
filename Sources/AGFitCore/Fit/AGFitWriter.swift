@@ -8,12 +8,13 @@
 import Foundation
 import AGCore
 import FitDataProtocol
+import FITSwiftSDK
 
 public enum AGFitWriterError: Error {
 	case NoFileIdMessage
 	case FailedToWriteFile(error: Error)
-	/// A message came from the Garmin backend. The Garmin backend is read-only until Phase 4 of the migration plan.
-	case ReadOnlyBackend
+	/// The messages came from two backends. One file must have messages from one backend.
+	case MixedBackends
 }
 
 
@@ -67,7 +68,7 @@ public class AGFitWriter {
 	/// A Garmin message is not added. Its backend is read-only.
 	func append(_ message: AGFitMessage) {
 		guard let fitMessage = message.fitMessage else {
-			assertionFailure("The Garmin backend is read-only")
+			assertionFailure("Use write(messages:fieldDescriptions:) for Garmin messages")
 			return
 		}
 		appendMessage(message: fitMessage)
@@ -76,7 +77,7 @@ public class AGFitWriter {
 	/// Adds a developer data ID message.
 	func append(_ developerDataId: AGFitDeveloperDataId) {
 		guard let message = developerDataId.developerDataId else {
-			assertionFailure("The Garmin backend is read-only")
+			assertionFailure("Use write(messages:fieldDescriptions:) for Garmin messages")
 			return
 		}
 		appendDeveloperDataId(developerDataID: message)
@@ -84,7 +85,11 @@ public class AGFitWriter {
 
 	/// Adds a developer field description.
 	func append(_ fieldDescription: AGFitFieldDescription) {
-		appendFieldDescription(fieldDescription: fieldDescription.fieldDescription)
+		guard let description = fieldDescription.fieldDescription else {
+			assertionFailure("Use write(messages:fieldDescriptions:) for Garmin messages")
+			return
+		}
+		appendFieldDescription(fieldDescription: description)
 	}
 
 	func appendMessages(messages: [FitMessage]) {
@@ -128,11 +133,18 @@ public class AGFitWriter {
 	/// Writes a complete list of messages to the file, with the developer field descriptions.
 	///
 	/// See `write(messages:fieldDescriptions:)` for the order rules.
+	///
+	/// Fork messages use the fork encoder, and Garmin messages use the Garmin encoder.
 	func write(messages: [AGFitMessage], fieldDescriptions: [AGFitFieldDescription]) -> AGFitWriterError? {
-		guard messages.allSatisfy(\.backend.supportsEditing) else {
-			return .ReadOnlyBackend
+		switch Self.backend(of: messages) {
+		case nil:
+			return .MixedBackends
+		case .garmin:
+			return writeWithGarmin(messages: messages, fieldDescriptions: fieldDescriptions, includesDeveloperFields: true)
+		case .fitDataProtocol:
+			break
 		}
-		return write(messages: messages.fitMessages, fieldDescriptions: fieldDescriptions.map(\.fieldDescription))
+		return write(messages: messages.fitMessages, fieldDescriptions: fieldDescriptions.compactMap(\.fieldDescription))
 	}
 
 	/// Writes the messages to the file without developer field descriptions.
@@ -144,8 +156,13 @@ public class AGFitWriter {
 	/// - Parameter messages: All messages, in file order, with the file ID message.
 	/// - Returns: nil, or the error.
 	public func writeWithoutDeveloperFields(messages: [AGFitMessage]) -> AGFitWriterError? {
-		guard messages.allSatisfy(\.backend.supportsEditing) else {
-			return .ReadOnlyBackend
+		switch Self.backend(of: messages) {
+		case nil:
+			return .MixedBackends
+		case .garmin:
+			return writeWithGarmin(messages: messages, fieldDescriptions: [], includesDeveloperFields: false)
+		case .fitDataProtocol:
+			break
 		}
 		self.messages = messages.fitMessages
 		self.developerDataIDs = []
@@ -207,6 +224,66 @@ public class AGFitWriter {
 		return nil
 		
 	}
-	
-	
+
+	// MARK: - Garmin
+
+	/// The backend of all messages, or nil when the messages come from two backends. The fork for no messages.
+	private static func backend(of messages: [AGFitMessage]) -> AGFitBackend? {
+		let backends = Set(messages.map(\.backend))
+		guard backends.count <= 1 else { return nil }
+		return backends.first ?? .fitDataProtocol
+	}
+
+	/// Writes Garmin messages with the Garmin encoder, in one pass.
+	///
+	/// The order rule is the same as the fork: the File ID message, then the developer data ID messages and the
+	/// field descriptions, then the other messages in their order. A Lap without a timestamp is not written.
+	/// Each message has only its stored fields: the expanded component fields are not written.
+	/// The encoder writes all messages in little-endian byte order.
+	private func writeWithGarmin(messages: [AGFitMessage],
+								 fieldDescriptions: [AGFitFieldDescription],
+								 includesDeveloperFields: Bool) -> AGFitWriterError? {
+		let garminMessages = messages.compactMap(\.garminMessage)
+		guard let fileId = garminMessages.first(where: { $0.globalNumber == MesgNum.fileId.rawValue }) else {
+			return .NoFileIdMessage
+		}
+
+		logger.info("Start write")
+		let encoder = FITSwiftSDK.Encoder()
+		encoder.write(mesg: fileId.encodedMesg(includesDeveloperFields: includesDeveloperFields))
+
+		if includesDeveloperFields {
+			for message in garminMessages where message.globalNumber == MesgNum.developerDataId.rawValue {
+				encoder.write(mesg: message.encodedMesg())
+			}
+			for description in fieldDescriptions {
+				if let mesg = description.garminMessage {
+					encoder.write(mesg: mesg)
+				}
+			}
+		}
+
+		for message in garminMessages {
+			switch message.globalNumber {
+			case MesgNum.fileId.rawValue, MesgNum.fieldDescription.rawValue:
+				continue
+			case MesgNum.developerDataId.rawValue where includesDeveloperFields:
+				continue
+			case MesgNum.lap.rawValue where message.double(LapMesg.timestampFieldNum) == nil:
+				logger.warning("Got a nil lap message time stamp!!!")
+				continue
+			default:
+				encoder.write(mesg: message.encodedMesg(includesDeveloperFields: includesDeveloperFields))
+			}
+		}
+
+		do {
+			try encoder.close().write(to: fileURL)
+		} catch {
+			logger.fault("failed to save to file \(error)")
+			return AGFitWriterError.FailedToWriteFile(error: error)
+		}
+		logger.info("write completed")
+		return nil
+	}
 }

@@ -42,6 +42,18 @@ enum AGFitGarminRawBytes {
 		return bytes
 	}
 
+	/// The size of a field in bytes when the encoder writes it: the values, or the UTF-8 text with a 0 after each string.
+	static func size(of field: Field) -> Int {
+		let baseType = field.getBaseType()
+		let count = field.count
+		if baseType == .STRING {
+			return (0..<count).reduce(0) { total, index in
+				total + ((field.getRawValue(index: index) as? String)?.utf8.count ?? 0) + 1
+			}
+		}
+		return max(count, 1) * Int(baseType.byteSize)
+	}
+
 	/// The invalid value of the base type, in little-endian order.
 	///
 	/// The decoder removes all values of a field when none of them is valid. The bytes are then the invalid values.
@@ -68,8 +80,9 @@ enum AGFitGarminRawBytes {
 		case let value as Int32: bits = UInt64(UInt32(bitPattern: value))
 		case let value as UInt64: bits = value
 		case let value as Int64: bits = UInt64(bitPattern: value)
-		case let value as Float32: bits = UInt64(value.bitPattern)
-		case let value as Float64: bits = value.bitPattern
+		// The SDK stores an invalid float as NaN. The bit pattern of that NaN can be different from the FIT invalid value.
+		case let value as Float32: guard value.isNaN == false else { return nil }; bits = UInt64(value.bitPattern)
+		case let value as Float64: guard value.isNaN == false else { return nil }; bits = value.bitPattern
 		default: return nil
 		}
 		return (0..<size).map { UInt8(truncatingIfNeeded: bits >> (8 * UInt64($0))) }

@@ -96,5 +96,16 @@ extension AGFitSession {
 	/// Moves the speed values from the enhanced fields (124, 125) to the standard fields (14, 15).
 	func moveSpeedToStandardFields() {
 		session?.moveSpeedToStandardFields()
+		for (enhanced, standard) in [(SessionMesg.enhancedAvgSpeedFieldNum, SessionMesg.avgSpeedFieldNum), (SessionMesg.enhancedMaxSpeedFieldNum, SessionMesg.maxSpeedFieldNum)] {
+			garmin?.moveValue(from: enhanced, to: standard)
+		}
+	}
+}
+
+extension AGFitSession {
+	/// The typed message of a new Garmin message.
+	init(newMessage message: AGFitMessage) {
+		self.message = message
+		self.session = nil
 	}
 }

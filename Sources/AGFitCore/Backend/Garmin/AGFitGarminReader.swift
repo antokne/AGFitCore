@@ -15,6 +15,8 @@ import FITSwiftSDK
 /// - Field description messages (206) are not in `messages`.
 /// - Messages that are not in the profile are kept only when `keepsUnknownMessages` is true.
 ///   A Paused Record (65280) is always kept.
+/// - The SDK removes a field or a developer field when all its values are invalid. The reader adds it again,
+///   with invalid values, so the message has all the fields of the file. The fork keeps them too, and a save writes them.
 final class AGFitGarminReader: MesgListener, MesgDefinitionListener {
 
 	/// The decoded messages, in file order.
@@ -91,10 +93,44 @@ final class AGFitGarminReader: MesgListener, MesgDefinitionListener {
 		if mesg.name == "unknown", isPaused == false, keepsUnknownMessages == false {
 			return
 		}
+		if let definition {
+			Self.restoreInvalidFields(of: mesg, definition: definition)
+		}
 		let message = AGFitGarminMessage(mesg: mesg,
 										 definition: definition,
 										 developerValues: developerValues(of: mesg, definition: definition))
 		messages.append(message)
+	}
+
+	/// Adds each field of the definition that the SDK removed because all its values are invalid.
+	static func restoreInvalidFields(of mesg: Mesg, definition: MesgDefinition) {
+		for fieldDefinition in definition.fieldDefinitions where mesg.getField(fieldNum: fieldDefinition.num) == nil {
+			let baseType = fieldDefinition.baseType
+			var field = AGFitGarminProfileFields.field(mesgNum: mesg.mesgNum, fieldNum: fieldDefinition.num)
+			if field?.getBaseType() != baseType {
+				field = Factory.createDefaultField(fieldNum: fieldDefinition.num, baseType: baseType)
+			}
+			guard let field else { continue }
+			let count = baseType == .STRING ? 1 : max(Int(fieldDefinition.size) / Int(baseType.byteSize), 1)
+			for _ in 0..<count {
+				try? field.addRawValue(baseType.invalidRawValue)
+			}
+			mesg.setField(field: field)
+		}
+
+		let present = Set(mesg.developerFields.map { DeveloperKey(dataIndex: $0.developerFieldDefinition.developerDataIndex,
+																	fieldNumber: $0.developerFieldDefinition.fieldDefinitionNumber) })
+		for fieldDefinition in definition.developerFieldDefinitions where fieldDefinition.fieldDescriptionMesg != nil {
+			let key = DeveloperKey(dataIndex: fieldDefinition.developerDataIndex, fieldNumber: fieldDefinition.fieldDefinitionNumber)
+			guard present.contains(key) == false else { continue }
+			let field = DeveloperField(def: fieldDefinition)
+			let baseType = field.getBaseType()
+			let count = baseType == .STRING ? 1 : max(Int(fieldDefinition.size) / Int(baseType.byteSize), 1)
+			for _ in 0..<count {
+				try? field.addRawValue(baseType.invalidRawValue)
+			}
+			mesg.setDeveloperField(field)
+		}
 	}
 
 	/// The local message number in the header of the record that starts at `recordStart`.
@@ -125,40 +161,13 @@ final class AGFitGarminReader: MesgListener, MesgDefinitionListener {
 	}
 
 	/// The developer values of `mesg`, in the order of the field descriptions, as the fork gives them.
-	///
-	/// The SDK removes a developer field when all its values are invalid. The definition still lists it,
-	/// so the function adds it again with invalid values, as the fork does.
 	private func developerValues(of mesg: Mesg, definition: MesgDefinition?) -> [AGFitDeveloperValue] {
-		let fields = mesg.developerFields
-		var entries: [(order: Int, value: AGFitDeveloperValue)] = []
-		if let definition, definition.developerFieldDefinitions.isEmpty == false {
-			for fieldDefinition in definition.developerFieldDefinitions {
-				guard let description = fieldDefinition.fieldDescriptionMesg else { continue }
-				let key = DeveloperKey(dataIndex: fieldDefinition.developerDataIndex, fieldNumber: fieldDefinition.fieldDefinitionNumber)
-				let field = fields.first {
-					$0.developerFieldDefinition.developerDataIndex == key.dataIndex
-						&& $0.developerFieldDefinition.fieldDefinitionNumber == key.fieldNumber
-				}
-				let value: AGFitDeveloperValue?
-				if let field {
-					value = Self.developerValue(field)
-				} else {
-					value = Self.invalidDeveloperValue(description: description, size: Int(fieldDefinition.size))
-				}
-				if let value {
-					entries.append((developerFieldOrder[key] ?? Int.max, value))
-				}
-			}
-		} else {
-			for field in fields {
-				let key = DeveloperKey(dataIndex: field.developerFieldDefinition.developerDataIndex,
-									   fieldNumber: field.developerFieldDefinition.fieldDefinitionNumber)
-				if let value = Self.developerValue(field) {
-					entries.append((developerFieldOrder[key] ?? Int.max, value))
-				}
-			}
+		let entries: [(order: Int, value: AGFitDeveloperValue)] = mesg.developerFields.compactMap { field in
+			let key = DeveloperKey(dataIndex: field.developerFieldDefinition.developerDataIndex,
+								   fieldNumber: field.developerFieldDefinition.fieldDefinitionNumber)
+			return Self.developerValue(field).map { (developerFieldOrder[key] ?? Int.max, $0) }
 		}
-		// A stable sort: fields with the same order keep the order of the definition.
+		// A stable sort: fields with the same order keep the order of the message.
 		return entries.enumerated()
 			.sorted { ($0.element.order, $0.offset) < ($1.element.order, $1.offset) }
 			.map(\.element.value)
@@ -166,19 +175,21 @@ final class AGFitGarminReader: MesgListener, MesgDefinitionListener {
 
 	/// One developer value. A number is a `Double`, an array of `uint8` or `sint16` is `[UInt8]` or `[Int16]`,
 	/// other arrays are `[Double]`, and text is a `String`. These are the types that the fork gives.
+	///
+	/// Like the fork, an array of invalid `uint8` or `sint16` values is kept (the radar code checks for it),
+	/// and an invalid single value is nil.
 	static func developerValue(_ field: DeveloperField) -> AGFitDeveloperValue? {
 		var rawValues: [Any] = []
 		while let raw = field.getRawValue(index: rawValues.count) {
 			rawValues.append(raw)
 		}
+		guard rawValues.isEmpty == false else { return nil }
 		let name = field.getName().isEmpty ? nil : field.getName()
 		let units = field.getUnits().isEmpty ? nil : field.getUnits()
 		let baseType = field.getBaseType()
 
 		let value: Any
-		if rawValues.isEmpty {
-			return invalidValue(name: name, units: units, baseType: baseType, size: Int(field.developerFieldDefinition.size))
-		} else if baseType == .STRING {
+		if baseType == .STRING {
 			guard let text = rawValues.compactMap({ $0 as? String }).first, text.isEmpty == false else { return nil }
 			value = text
 		} else if rawValues.count == 1 {
@@ -191,34 +202,11 @@ final class AGFitGarminReader: MesgListener, MesgDefinitionListener {
 			case .SINT16:
 				value = rawValues.compactMap { $0 as? Int16 }
 			default:
-				value = (0..<rawValues.count).compactMap { field.getValue(index: $0).flatMap(AGFitGarminValue.double) }
+				let numbers = (0..<rawValues.count).compactMap { field.getValue(index: $0).flatMap(AGFitGarminValue.double) }
+				guard numbers.isEmpty == false else { return nil }
+				value = numbers
 			}
 		}
 		return AGFitDeveloperValue(fieldName: name, units: units, value: value)
-	}
-
-	/// The value of a developer field that the SDK removed because all its values are invalid.
-	private static func invalidDeveloperValue(description: FieldDescriptionMesg, size: Int) -> AGFitDeveloperValue? {
-		guard let typeId = description.getFitBaseTypeId()?.rawValue, let baseType = BaseType(rawValue: typeId) else { return nil }
-		let name = description.getFieldName(index: 0).flatMap { $0.isEmpty ? nil : $0 }
-		let units = description.getUnits(index: 0).flatMap { $0.isEmpty ? nil : $0 }
-		return invalidValue(name: name, units: units, baseType: baseType, size: size)
-	}
-
-	/// An array of invalid values, as the fork gives it. The radar code checks for it (`radarDisconnectedRanges`).
-	/// Nil for one value: the fork does not give an invalid single value.
-	private static func invalidValue(name: String?, units: String?, baseType: BaseType, size: Int) -> AGFitDeveloperValue? {
-		let count = size / Int(baseType.byteSize)
-		guard count > 1 else { return nil }
-		switch baseType {
-		case .ENUM, .UINT8, .BYTE:
-			return AGFitDeveloperValue(fieldName: name, units: units, value: [UInt8](repeating: 0xFF, count: count))
-		case .UINT8Z:
-			return AGFitDeveloperValue(fieldName: name, units: units, value: [UInt8](repeating: 0, count: count))
-		case .SINT16:
-			return AGFitDeveloperValue(fieldName: name, units: units, value: [Int16](repeating: Int16.max, count: count))
-		default:
-			return nil
-		}
 	}
 }

@@ -9,9 +9,9 @@ import Foundation
 
 /// The FIT library that decodes a file.
 ///
-/// Phase 3 of the migration plan adds the Garmin FIT SDK for read. The fork stays the default
-/// until Phase 4 adds the Garmin write. A message that the Garmin backend decodes is read-only:
-/// the Paused Record conversion and the save need a message from the fork.
+/// Phase 3 of the migration plan adds the Garmin FIT SDK for read, and Phase 4 for write.
+/// The fork stays the default until Phase 5. All messages of one file must come from one backend:
+/// the writer returns `MixedBackends` for a list with messages from both.
 public enum AGFitBackend: String, CaseIterable, Sendable {
 	/// `FitDataProtocol`, the fork.
 	case fitDataProtocol
@@ -28,9 +28,4 @@ public enum AGFitBackend: String, CaseIterable, Sendable {
 	nonisolated(unsafe) public static var defaultBackend: AGFitBackend = {
 		ProcessInfo.processInfo.environment[environmentVariable].flatMap(AGFitBackend.init(rawValue:)) ?? .fitDataProtocol
 	}()
-
-	/// True when messages from this backend support the conversion and the save.
-	public var supportsEditing: Bool {
-		self == .fitDataProtocol
-	}
 }

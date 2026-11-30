@@ -84,11 +84,34 @@ extension AGFitEvent {
 	}
 
 	/// A new timer event. It copies the other fields (for example the event group) from `template`.
-	static func timer(type: AGFitTimerEventType, date: Date, template: AGFitEvent?) -> AGFitEvent {
-		let event = AGFitEvent(EventMessage(timeStamp: FitTime(date: date), event: .timer, eventType: type.eventType))
+	///
+	/// - Parameter backend: The backend of the new message. A template sets the backend: the new event uses the backend of the template.
+	static func timer(type: AGFitTimerEventType,
+					  date: Date,
+					  template: AGFitEvent?,
+					  backend: AGFitBackend = .fitDataProtocol) -> AGFitEvent {
+		let event: AGFitEvent
+		switch template?.message.backend ?? backend {
+		case .fitDataProtocol:
+			event = AGFitEvent(EventMessage(timeStamp: FitTime(date: date), event: .timer, eventType: type.eventType))
+		case .garmin:
+			let mesg = Factory.createDefaultMesg(mesgName: "Event", mesgNum: MesgNum.event.rawValue)
+			let garminMessage = AGFitGarminMessage(newMessage: mesg)
+			garminMessage.setValue(EventMesg.timestampFieldNum, AGFitGarminValue.fitTime(date))
+			garminMessage.setValue(EventMesg.eventFieldNum, FITSwiftSDK.Event.timer.rawValue)
+			garminMessage.setValue(EventMesg.eventTypeFieldNum, type.rawValue)
+			let message = AGFitMessage(garminMessage)
+			event = AGFitEvent(message: message)
+		}
 		if let template {
 			event.message.copyFields(from: template.message, excluding: [253, 0, 1])
 		}
 		return event
+	}
+
+	/// The typed message of a new Garmin Event message.
+	private init(message: AGFitMessage) {
+		self.message = message
+		self.eventMessage = nil
 	}
 }

@@ -97,26 +97,14 @@ final class AGFitGarminReaderTests: XCTestCase {
 		XCTAssertEqual(reader.messages.count, try read(.stradale, backend: .garmin).count)
 	}
 
-	func testGarminMessagesAreReadOnly() throws {
-		let garmin = try read(.elemntRoam, backend: .garmin)
-		XCTAssertFalse(AGFitBackend.garmin.supportsEditing)
-
-		let pausedIndex = try XCTUnwrap(garmin.firstIndex { $0.kind == .pausedRecord })
-		let result = AGFitPausedRecordConverter().validate(messages: garmin, selection: IndexSet(integer: pausedIndex))
-		XCTAssertEqual(result.failureValue, .readOnlyBackend)
-
-		let url = FileManager.default.temporaryDirectory.appending(path: "read-only-\(UUID().uuidString).fit")
-		let error = AGFitWriter(fileURL: url).write(messages: garmin, fieldDescriptions: [])
-		guard case .ReadOnlyBackend? = error else {
-			return XCTFail("Expected ReadOnlyBackend, got \(String(describing: error))")
+	func testWriterRefusesMessagesFromTwoBackends() throws {
+		let garmin = try read(.stradale, backend: .garmin)
+		let fork = try read(.stradale, backend: .fitDataProtocol)
+		let url = FileManager.default.temporaryDirectory.appending(path: "mixed-\(UUID().uuidString).fit")
+		let error = AGFitWriter(fileURL: url).write(messages: garmin + fork.suffix(1), fieldDescriptions: [])
+		guard case .MixedBackends? = error else {
+			return XCTFail("Expected MixedBackends, got \(String(describing: error))")
 		}
 		XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
-	}
-}
-
-private extension Result {
-	var failureValue: Failure? {
-		if case .failure(let error) = self { return error }
-		return nil
 	}
 }
