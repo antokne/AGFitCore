@@ -6,6 +6,7 @@
 //
 
 import XCTest
+import FITSwiftSDK
 @testable import AGFitCore
 
 /// Tests the Garmin backend of `AGFitWriter` (migration plan, Phase 4).
@@ -63,6 +64,52 @@ final class AGFitGarminWriterTests: XCTestCase {
 		}
 	}
 
+	// MARK: - Integrity
+
+	/// Each file that the Garmin backend saves is a valid FIT file, with the strict checks of the Garmin decoder.
+	///
+	/// The readers in the other tests ignore a bad CRC. This test does not.
+	func testSavedFilesPassTheIntegrityCheck() throws {
+		for fixture in AGFitFixture.allCases {
+			let reader = try fixture.read(backend: .garmin)
+			try Self.assertIntegrity(of: try save(reader), messageCount: reader.messages.count + reader.garminFieldDescriptions.count,
+									 label: fixture.rawValue)
+		}
+	}
+
+	/// The integrity check finds a changed byte. Else the test above proves nothing.
+	func testIntegrityCheckFindsADamagedFile() throws {
+		let url = try save(try AGFitFixture.stradale.read(backend: .garmin))
+		var data = try Data(contentsOf: url)
+		data[data.count / 2] ^= 0xFF
+		XCTAssertFalse(try Decoder(stream: FITSwiftSDK.InputStream(data: data)).checkIntegrity())
+		XCTAssertThrowsError(try Decoder(stream: FITSwiftSDK.InputStream(data: data)).read(decodeMode: .normal))
+	}
+
+	/// Checks the header, the size and both CRCs, then decodes with the CRC check on.
+	///
+	/// - Parameter messageCount: The number of data messages that the file must have, with the field descriptions.
+	static func assertIntegrity(of url: URL, messageCount: Int, label: String, line: UInt = #line) throws {
+		let data = try Data(contentsOf: url)
+
+		XCTAssertTrue(try Decoder(stream: FITSwiftSDK.InputStream(data: data)).checkIntegrity(), "\(label): integrity", line: line)
+
+		// The header gives the exact size of the file: header, data, and the 2-byte file CRC.
+		let headerSize = Int(data[0])
+		let dataSize = data[4..<8].enumerated().reduce(0) { $0 | Int($1.element) << (8 * $1.offset) }
+		XCTAssertEqual(data.count, headerSize + dataSize + 2, "\(label): file size", line: line)
+
+		final class Counter: MesgListener {
+			var count = 0
+			func onMesg(_ mesg: Mesg) throws { count += 1 }
+		}
+		let counter = Counter()
+		let decoder = Decoder(stream: FITSwiftSDK.InputStream(data: data))
+		decoder.addMesgListener(counter)
+		XCTAssertNoThrow(try decoder.read(decodeMode: .normal), "\(label): strict decode", line: line)
+		XCTAssertEqual(counter.count, messageCount, "\(label): message count", line: line)
+	}
+
 	// MARK: - Conversion
 
 	/// Convert all Paused Records of the largest pause run, save, and read again with both backends.
@@ -85,6 +132,8 @@ final class AGFitGarminWriterTests: XCTestCase {
 
 		let url = temporaryURL()
 		XCTAssertNil(model.write(to: url))
+		try Self.assertIntegrity(of: url, messageCount: model.allFitMessages.count + reader.garminFieldDescriptions.count,
+								 label: "converted ELEMNT ROAM")
 
 		for backend in AGFitBackend.allCases {
 			let saved = try read(url, backend: backend)
