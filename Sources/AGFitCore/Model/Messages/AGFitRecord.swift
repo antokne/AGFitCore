@@ -7,18 +7,20 @@
 
 import Foundation
 import FitDataProtocol
+import FITSwiftSDK
 import FitnessUnits
 
 /// The typed message for a Record or Paused Record message (20 or 65280).
-public struct AGFitRecord {
+public struct AGFitRecord: AGFitTypedMessage {
 	public let message: AGFitMessage
-	let record: RecordMessage
+	/// The fork message, or nil when the Garmin backend decoded the message.
+	let record: RecordMessage?
 
 	/// The typed message for `message`, or nil when it is not a Record or Paused Record message.
 	public init?(_ message: AGFitMessage) {
-		guard let record = message.fitMessage as? RecordMessage else { return nil }
+		guard message.kind == .record || message.kind == .pausedRecord else { return nil }
 		self.message = message
-		self.record = record
+		self.record = message.fitMessage as? RecordMessage
 	}
 }
 
@@ -27,83 +29,86 @@ public struct AGFitRecord {
 extension AGFitRecord {
 
 	var isPaused: Bool {
-		record is PausedMessage
+		if let record {
+			return record is PausedMessage
+		}
+		return garmin?.globalNumber == AGFitGarminMessage.pausedRecordNumber
 	}
 
 	var timestamp: Date? {
-		record.timeStamp?.recordDate
+		record?.timeStamp?.recordDate ?? garmin?.date(RecordMesg.timestampFieldNum)
 	}
 
 	var latitude: Measurement<UnitAngle>? {
-		record.position?.latitude
+		record?.position?.latitude ?? garmin?.measurement(RecordMesg.positionLatFieldNum)
 	}
 
 	var longitude: Measurement<UnitAngle>? {
-		record.position?.longitude
+		record?.position?.longitude ?? garmin?.measurement(RecordMesg.positionLongFieldNum)
 	}
 
 	var distance: Measurement<UnitLength>? {
-		record.distance
+		record?.distance ?? garmin?.measurement(RecordMesg.distanceFieldNum)
 	}
 
 	var altitude: Measurement<UnitLength>? {
-		record.altitude
+		record?.altitude ?? garmin?.measurement(first: [RecordMesg.enhancedAltitudeFieldNum, RecordMesg.altitudeFieldNum])
 	}
 
 	var speed: Measurement<UnitSpeed>? {
-		record.speed
+		record?.speed ?? garmin?.measurement(first: [RecordMesg.enhancedSpeedFieldNum, RecordMesg.speedFieldNum])
 	}
 
 	var power: Measurement<UnitPower>? {
-		record.power
+		record?.power ?? garmin?.measurement(RecordMesg.powerFieldNum)
 	}
 
 	var grade: Measurement<UnitPercent>? {
-		record.grade
+		record?.grade ?? garmin?.measurement(RecordMesg.gradeFieldNum)
 	}
 
 	var gpsAccuracy: Measurement<UnitLength>? {
-		record.gpsAccuracy
+		record?.gpsAccuracy ?? garmin?.measurement(RecordMesg.gpsAccuracyFieldNum)
 	}
 
 	var verticalSpeed: Measurement<UnitSpeed>? {
-		record.verticalSpeed
+		record?.verticalSpeed ?? garmin?.measurement(RecordMesg.verticalSpeedFieldNum)
 	}
 
 	var heartRate: Measurement<UnitCadence>? {
-		record.heartRate
+		record?.heartRate ?? garmin?.measurement(RecordMesg.heartRateFieldNum)
 	}
 
 	var cadence: Measurement<UnitCadence>? {
-		record.cadence
+		record?.cadence ?? garmin?.measurement(RecordMesg.cadenceFieldNum)
 	}
 
 	var temperature: Measurement<UnitTemperature>? {
-		record.temperature
+		record?.temperature ?? garmin?.measurement(RecordMesg.temperatureFieldNum)
 	}
 
 	var leftRightBalancePercent: UInt8? {
-		record.leftRightBalance?.percentContribution
+		record?.leftRightBalance?.percentContribution ?? garmin?.integer(RecordMesg.leftRightBalanceFieldNum, as: UInt8.self).map { $0 & 0x7F }
 	}
 
 	var activity: AGFitEnumValue? {
-		record.activity.map { AGFitEnumValue(rawValue: Int($0.rawValue)) }
+		record?.activity.map { AGFitEnumValue(rawValue: Int($0.rawValue)) } ?? garmin?.enumValue(RecordMesg.activityTypeFieldNum)
 	}
 
 	var torqueEffectivenessLeft: Measurement<UnitPercent>? {
-		record.torqueEffectiveness?.left
+		record?.torqueEffectiveness?.left ?? garmin?.measurement(RecordMesg.leftTorqueEffectivenessFieldNum)
 	}
 
 	var torqueEffectivenessRight: Measurement<UnitPercent>? {
-		record.torqueEffectiveness?.right
+		record?.torqueEffectiveness?.right ?? garmin?.measurement(RecordMesg.rightTorqueEffectivenessFieldNum)
 	}
 
 	var pedalSmoothnessCombined: Measurement<UnitPercent>? {
-		record.pedalSmoothness?.combined
+		record?.pedalSmoothness?.combined ?? garmin?.measurement(RecordMesg.combinedPedalSmoothnessFieldNum)
 	}
 
 	var zone: UInt8? {
-		record.zone
+		record?.zone ?? garmin?.integer(RecordMesg.zoneFieldNum, as: UInt8.self)
 	}
 }
 
@@ -116,14 +121,14 @@ extension AGFitRecord {
 		self.record = record
 	}
 
-	/// A new Record (20) with the fields of this Paused Record.
-	func convertedToRecord() -> AGFitRecord {
-		AGFitRecord(RecordMessage(converting: record))
+	/// A new Record (20) with the fields of this Paused Record. Nil for a Garmin message, which is read-only.
+	func convertedToRecord() -> AGFitRecord? {
+		record.map { AGFitRecord(RecordMessage(converting: $0)) }
 	}
 
 	/// Sets the distance. The change is in the message that `message` holds.
 	func setDistance(_ distance: Measurement<UnitLength>?) {
-		record.setDistance(distance)
+		record?.setDistance(distance)
 	}
 }
 

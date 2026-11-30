@@ -7,18 +7,20 @@
 
 import Foundation
 import FitDataProtocol
+import FITSwiftSDK
 import FitnessUnits
 
 /// The typed message for a Power Zone message (9).
-public struct AGFitPowerZone {
+public struct AGFitPowerZone: AGFitTypedMessage {
 	public let message: AGFitMessage
-	let powerZone: PowerZoneMessage
+	/// The fork message, or nil when the Garmin backend decoded the message.
+	let powerZone: PowerZoneMessage?
 
 	/// The typed message for `message`, or nil when it is not a Power Zone message.
 	public init?(_ message: AGFitMessage) {
-		guard let powerZone = message.fitMessage as? PowerZoneMessage else { return nil }
+		guard message.kind == .powerZone else { return nil }
 		self.message = message
-		self.powerZone = powerZone
+		self.powerZone = message.fitMessage as? PowerZoneMessage
 	}
 }
 
@@ -27,14 +29,14 @@ public struct AGFitPowerZone {
 extension AGFitPowerZone {
 
 	var name: String? {
-		powerZone.name
+		powerZone?.name ?? garmin?.string(PowerZoneMesg.nameFieldNum)
 	}
 
 	var messageIndex: UInt16? {
-		powerZone.messageIndex?.index
+		powerZone?.messageIndex?.index ?? garmin?.integer(PowerZoneMesg.messageIndexFieldNum, as: UInt16.self)
 	}
 
 	var highLevel: Measurement<UnitPower>? {
-		powerZone.highLevel
+		powerZone?.highLevel ?? garmin?.measurement(PowerZoneMesg.highValueFieldNum)
 	}
 }

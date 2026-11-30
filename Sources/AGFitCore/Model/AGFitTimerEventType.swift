@@ -26,6 +26,16 @@ public enum AGFitTimerEventType: Sendable {
 		}
 	}
 
+	/// The timer event type of a stored `event_type` value, or nil when it is not start (0), stop (1) or stop_all (4).
+	init?(rawValue: UInt8) {
+		switch rawValue {
+		case 0: self = .start
+		case 1: self = .stop
+		case 4: self = .stopAll
+		default: return nil
+		}
+	}
+
 	var eventType: EventType {
 		switch self {
 		case .start: .start

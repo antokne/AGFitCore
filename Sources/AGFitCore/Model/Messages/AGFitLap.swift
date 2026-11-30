@@ -7,18 +7,20 @@
 
 import Foundation
 import FitDataProtocol
+import FITSwiftSDK
 import FitnessUnits
 
 /// The typed message for a Lap message (19).
-public struct AGFitLap {
+public struct AGFitLap: AGFitTypedMessage {
 	public let message: AGFitMessage
-	let lap: LapMessage
+	/// The fork message, or nil when the Garmin backend decoded the message.
+	let lap: LapMessage?
 
 	/// The typed message for `message`, or nil when it is not a Lap message.
 	public init?(_ message: AGFitMessage) {
-		guard let lap = message.fitMessage as? LapMessage else { return nil }
+		guard message.kind == .lap else { return nil }
 		self.message = message
-		self.lap = lap
+		self.lap = message.fitMessage as? LapMessage
 	}
 
 	/// Makes a new Lap message.
@@ -54,7 +56,7 @@ public struct AGFitLap {
 
 	/// The total distance of the lap.
 	public var totalDistance: Measurement<UnitLength>? {
-		lap.totalDistance
+		lap?.totalDistance ?? garmin?.measurement(LapMesg.totalDistanceFieldNum)
 	}
 }
 
@@ -64,16 +66,16 @@ extension AGFitLap {
 
 	/// The sport, or nil when the message has no sport.
 	var sportType: AGFitSport? {
-		lap.sport.map { AGFitSport(rawValue: $0.rawValue) }
+		lap?.sport.map { AGFitSport(rawValue: $0.rawValue) } ?? garmin?.integer(LapMesg.sportFieldNum, as: UInt8.self).map(AGFitSport.init(rawValue:))
 	}
 
 	/// The sub sport, or nil when the message has no sub sport.
 	var subSportType: AGFitSubSport? {
-		lap.subSport.map { AGFitSubSport(rawValue: $0.rawValue) }
+		lap?.subSport.map { AGFitSubSport(rawValue: $0.rawValue) } ?? garmin?.integer(LapMesg.subSportFieldNum, as: UInt8.self).map(AGFitSubSport.init(rawValue:))
 	}
 
 	/// Moves the speed values from the enhanced fields (110, 111) to the standard fields (13, 14).
 	func moveSpeedToStandardFields() {
-		lap.moveSpeedToStandardFields()
+		lap?.moveSpeedToStandardFields()
 	}
 }

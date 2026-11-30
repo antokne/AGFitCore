@@ -19,6 +19,11 @@ public struct AGFitCopiedFields: Equatable {
 		fieldNumbers.isEmpty && developerFields.isEmpty
 	}
 
+	init(fieldNumbers: [UInt8], developerFields: [AGFitDeveloperFieldKey]) {
+		self.fieldNumbers = fieldNumbers
+		self.developerFields = developerFields
+	}
+
 	init(_ copied: FitMessageCopiedFields) {
 		fieldNumbers = copied.fieldNumbers
 		developerFields = copied.developerFields.map { AGFitDeveloperFieldKey(dataIndex: $0.dataIndex, fieldNumber: $0.fieldNumber) }

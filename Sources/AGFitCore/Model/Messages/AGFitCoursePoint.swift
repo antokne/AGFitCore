@@ -7,17 +7,19 @@
 
 import Foundation
 import FitDataProtocol
+import FITSwiftSDK
 
 /// The typed message for a Course Point message (32).
-public struct AGFitCoursePoint {
+public struct AGFitCoursePoint: AGFitTypedMessage {
 	public let message: AGFitMessage
-	let coursePoint: CoursePointMessage
+	/// The fork message, or nil when the Garmin backend decoded the message.
+	let coursePoint: CoursePointMessage?
 
 	/// The typed message for `message`, or nil when it is not a Course Point message.
 	public init?(_ message: AGFitMessage) {
-		guard let coursePoint = message.fitMessage as? CoursePointMessage else { return nil }
+		guard message.kind == .coursePoint else { return nil }
 		self.message = message
-		self.coursePoint = coursePoint
+		self.coursePoint = message.fitMessage as? CoursePointMessage
 	}
 
 	/// Makes a new Course Point message.
@@ -34,16 +36,16 @@ public struct AGFitCoursePoint {
 
 	/// The name of the course point, for example "Turn right at bakery".
 	public var name: String? {
-		coursePoint.name
+		coursePoint?.name ?? garmin?.string(CoursePointMesg.nameFieldNum)
 	}
 
 	/// The distance from the start of the course.
 	public var distance: Measurement<UnitLength>? {
-		coursePoint.distance
+		coursePoint?.distance ?? garmin?.measurement(CoursePointMesg.distanceFieldNum)
 	}
 
 	/// The type of the course point, for example `.summit`.
 	public var pointType: AGFitCoursePointType? {
-		coursePoint.pointType.map(AGFitCoursePointType.init)
+		coursePoint?.pointType.map(AGFitCoursePointType.init) ?? garmin?.integer(CoursePointMesg.typeFieldNum, as: UInt8.self).flatMap(AGFitCoursePointType.init(rawValue:))
 	}
 }

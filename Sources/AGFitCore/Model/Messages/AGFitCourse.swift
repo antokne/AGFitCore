@@ -7,17 +7,19 @@
 
 import Foundation
 import FitDataProtocol
+import FITSwiftSDK
 
 /// The typed message for a Course message (31).
-public struct AGFitCourse {
+public struct AGFitCourse: AGFitTypedMessage {
 	public let message: AGFitMessage
-	let course: CourseMessage
+	/// The fork message, or nil when the Garmin backend decoded the message.
+	let course: CourseMessage?
 
 	/// The typed message for `message`, or nil when it is not a Course message.
 	public init?(_ message: AGFitMessage) {
-		guard let course = message.fitMessage as? CourseMessage else { return nil }
+		guard message.kind == .course else { return nil }
 		self.message = message
-		self.course = course
+		self.course = message.fitMessage as? CourseMessage
 	}
 
 	/// Makes a new Course message.
@@ -34,6 +36,6 @@ public struct AGFitCourse {
 
 	/// The name of the course.
 	public var name: String? {
-		course.name
+		course?.name ?? garmin?.string(CourseMesg.nameFieldNum)
 	}
 }

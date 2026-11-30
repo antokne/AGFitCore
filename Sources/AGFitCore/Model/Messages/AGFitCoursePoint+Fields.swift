@@ -7,6 +7,7 @@
 
 import Foundation
 import FitDataProtocol
+import FITSwiftSDK
 import FitnessUnits
 
 // MARK: - Fields for the message text
@@ -14,18 +15,18 @@ import FitnessUnits
 extension AGFitCoursePoint {
 
 	var timestamp: Date? {
-		coursePoint.timeStamp?.recordDate
+		coursePoint?.timeStamp?.recordDate ?? garmin?.date(CoursePointMesg.timestampFieldNum)
 	}
 
 	var latitude: Measurement<UnitAngle>? {
-		coursePoint.position?.latitude
+		coursePoint?.position?.latitude ?? garmin?.measurement(CoursePointMesg.positionLatFieldNum)
 	}
 
 	var longitude: Measurement<UnitAngle>? {
-		coursePoint.position?.longitude
+		coursePoint?.position?.longitude ?? garmin?.measurement(CoursePointMesg.positionLongFieldNum)
 	}
 
 	var messageIndex: UInt16? {
-		coursePoint.messageIndex?.index
+		coursePoint?.messageIndex?.index ?? garmin?.integer(CoursePointMesg.messageIndexFieldNum, as: UInt16.self)
 	}
 }

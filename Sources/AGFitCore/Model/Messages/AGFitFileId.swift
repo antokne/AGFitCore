@@ -7,19 +7,21 @@
 
 import Foundation
 import FitDataProtocol
+import FITSwiftSDK
 import FitnessUnits
 import AntMessageProtocol
 
 /// The typed message for a File ID message (0).
-public struct AGFitFileId {
+public struct AGFitFileId: AGFitTypedMessage {
 	public let message: AGFitMessage
-	let fileId: FileIdMessage
+	/// The fork message, or nil when the Garmin backend decoded the message.
+	let fileId: FileIdMessage?
 
 	/// The typed message for `message`, or nil when it is not a File ID message.
 	public init?(_ message: AGFitMessage) {
-		guard let fileId = message.fitMessage as? FileIdMessage else { return nil }
+		guard message.kind == .fileId else { return nil }
 		self.message = message
-		self.fileId = fileId
+		self.fileId = message.fitMessage as? FileIdMessage
 	}
 }
 
@@ -28,31 +30,31 @@ public struct AGFitFileId {
 extension AGFitFileId {
 
 	var fileCreationDate: Date? {
-		fileId.fileCreationDate?.recordDate
+		fileId?.fileCreationDate?.recordDate ?? garmin?.date(FileIdMesg.timeCreatedFieldNum)
 	}
 
 	var deviceSerialNumber: UInt32? {
-		fileId.deviceSerialNumber
+		fileId?.deviceSerialNumber ?? garmin?.integer(FileIdMesg.serialNumberFieldNum, as: UInt32.self)
 	}
 
 	var productName: String? {
-		fileId.productName
+		fileId?.productName ?? garmin?.string(FileIdMesg.productNameFieldNum)
 	}
 
 	var product: UInt16? {
-		fileId.product
+		fileId?.product ?? garmin?.integer(FileIdMesg.productFieldNum, as: UInt16.self)
 	}
 
 	var manufacturer: AGFitManufacturer? {
-		fileId.manufacturer.map { AGFitManufacturer(id: $0.manufacturerID, name: $0.name) }
+		fileId?.manufacturer.map { AGFitManufacturer(id: $0.manufacturerID, name: $0.name) } ?? garmin?.manufacturer(FileIdMesg.manufacturerFieldNum)
 	}
 
 	var fileNumber: UInt16? {
-		fileId.fileNumber
+		fileId?.fileNumber ?? garmin?.integer(FileIdMesg.numberFieldNum, as: UInt16.self)
 	}
 
 	var fileType: AGFitEnumValue? {
-		fileId.fileType.map { AGFitEnumValue(rawValue: Int($0.rawValue)) }
+		fileId?.fileType.map { AGFitEnumValue(rawValue: Int($0.rawValue)) } ?? garmin?.enumValue(FileIdMesg.typeFieldNum)
 	}
 }
 

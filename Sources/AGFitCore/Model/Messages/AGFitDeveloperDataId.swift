@@ -7,18 +7,20 @@
 
 import Foundation
 import FitDataProtocol
+import FITSwiftSDK
 import FitnessUnits
 
 /// The typed message for a Developer Data ID message (207).
-public struct AGFitDeveloperDataId {
+public struct AGFitDeveloperDataId: AGFitTypedMessage {
 	public let message: AGFitMessage
-	let developerDataId: DeveloperDataIdMessage
+	/// The fork message, or nil when the Garmin backend decoded the message.
+	let developerDataId: DeveloperDataIdMessage?
 
 	/// The typed message for `message`, or nil when it is not a Developer Data ID message.
 	public init?(_ message: AGFitMessage) {
-		guard let developerDataId = message.fitMessage as? DeveloperDataIdMessage else { return nil }
+		guard message.kind == .developerDataId else { return nil }
 		self.message = message
-		self.developerDataId = developerDataId
+		self.developerDataId = message.fitMessage as? DeveloperDataIdMessage
 	}
 }
 
@@ -27,23 +29,23 @@ public struct AGFitDeveloperDataId {
 extension AGFitDeveloperDataId {
 
 	var developerId: Data? {
-		developerDataId.developerId
+		developerDataId?.developerId ?? garmin?.bytes(DeveloperDataIdMesg.developerIdFieldNum)
 	}
 
 	var applicationId: Data? {
-		developerDataId.applicationId
+		developerDataId?.applicationId ?? garmin?.bytes(DeveloperDataIdMesg.applicationIdFieldNum)
 	}
 
 	var applicationVersion: UInt32? {
-		developerDataId.applicationVersion
+		developerDataId?.applicationVersion ?? garmin?.integer(DeveloperDataIdMesg.applicationVersionFieldNum, as: UInt32.self)
 	}
 
 	var manufacturer: AGFitManufacturer? {
-		developerDataId.manufacturer.map { AGFitManufacturer(id: $0.manufacturerID, name: $0.name) }
+		developerDataId?.manufacturer.map { AGFitManufacturer(id: $0.manufacturerID, name: $0.name) } ?? garmin?.manufacturer(DeveloperDataIdMesg.manufacturerIdFieldNum)
 	}
 
 	var dataIndex: UInt8? {
-		developerDataId.dataIndex
+		developerDataId?.dataIndex ?? garmin?.integer(DeveloperDataIdMesg.developerDataIndexFieldNum, as: UInt8.self)
 	}
 }
 

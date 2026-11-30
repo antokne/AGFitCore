@@ -1,0 +1,281 @@
+Garmin backend differences from the fork snapshot 2022-01-05-12-09-29.json: 93
+
+messages[1]:
+  expected {"devDataFields":"","index":1,"invalidReason":"","isValid":true,"name":"FileCreatorMessage","number":49,"summary":"Sorry, not implemented yet."}
+  actual   {"devDataFields":"","index":1,"invalidReason":"","isValid":true,"name":"FileCreatorMessage","number":49,"summary":"software_version:1310"}
+messages[3]:
+  expected {"devDataFields":"","index":3,"invalidReason":"","isValid":true,"name":"Unknown 327","number":327,"summary":"f0:7 f1:1 f2:2 f3:12 f4:8356 f5:2 f6:0x00 f253:1010340569"}
+  actual   {"devDataFields":"","index":3,"invalidReason":"","isValid":true,"name":"Unknown 327","number":327,"summary":"f0:7 f1:1 f2:2 f3:12 f4:8356 f5:2 f6:0 f253:1010340569"}
+messages[13]:
+  expected {"devDataFields":"","index":13,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010340569"}
+  actual   {"devDataFields":"","index":13,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010340569"}
+messages[15]:
+  expected {"devDataFields":"","index":15,"invalidReason":"","isValid":true,"name":"UserProfileMessage","number":3,"summary":"Sorry, not implemented yet."}
+  actual   {"devDataFields":"","index":15,"invalidReason":"","isValid":true,"name":"UserProfileMessage","number":3,"summary":"friendly_name:edge1010 gender:1 age:44years height:1.75m weight:68.9kg language:0 elev_setting:1 weight_setting:1 resting_heart_rate:0bpm default_max_biking_heart_rate:185bpm default_max_heart_rate:185bpm hr_setting:1 speed_setting:1 dist_setting:1 power_setting:1 activity_class:228 position_setting:1 temperature_setting:1 f24:76 wake_time:21600 sleep_time:79200 f36:0 f40:2.382207389352189e-44 f42:947702244 f44:10 f45:8 f57:0"}
+messages[16]:
+  expected {"devDataFields":"","index":16,"invalidReason":"","isValid":true,"name":"Unknown 147","number":147,"summary":"f0:4113058108 f1:0 f2:0x31303031373838000000000000000000 f3:0x01 f4:0xFF f5:0xFF f6:0xFF f7:0xFF f8:0xFF f9:0xFF f10:0xFFFF f11:0xFFFF f12:0xFF f13:0xFFFFFFFF f14:0xFF f15:0xFF f16:0xFF f17:0x00 f18:0x00000000 f19:0x00 f20:0x000000000000000000000000 f21:0xFFFF f25:0xFFFF f26:0xFFFF f27:0xFF f28:0xFFFFFFFF f29:0xFFFFFFFF f30:0xFFFFFFFF f31:0xFF f32:3592 f33:0xFFFF f34:332 f35:0xFFFF f36:0xFF f37:0xFFFFFFFFFFFFFF f38:0xFFFFFFFFFFFFFF f39:0xFFFFFFFFFFFFFF f40:0x0000 f41:0xFFFFFFFFFFFFFF f42:0xFF f43:0xFF f44:0x00 f47:0xFF f48:0xFF f50:0xFFFFFFFFFFFF f51:0x00 f52:0x0E f53:0xFF f54:0xFF f55:0xFFFF f56:0xFFFF f57:0xFFFF f59:0xFF f60:0xFF f61:0xFF f62:0xFF f70:0xFFFFFFFF f71:0xFF f72:0xFF f73:1 f254:0"}
+  actual   {"devDataFields":"","index":16,"invalidReason":"","isValid":true,"name":"Unknown 147","number":147,"summary":"f0:4113058108 f1:0 f2:0x31303031373838000000000000000000 f3:1 f4:0xFF f5:0xFF f6:0xFF f7:0xFF f8:0xFF f9:0xFF f10:0xFFFF f11:0xFFFF f12:0xFF f13:0xFFFFFFFF f14:0xFF f15:0xFF f16:0xFF f17:0x00 f18:0x00000000 f19:0x00 f20:0x000000000000000000000000 f21:0xFFFF f25:0xFFFF f26:0xFFFF f27:0xFF f28:0xFFFFFFFF f29:0xFFFFFFFF f30:0xFFFFFFFF f31:0xFF f32:3592 f33:0xFFFF f34:332 f35:0xFFFF f36:0xFF f37:0xFFFFFFFFFFFFFF f38:0xFFFFFFFFFFFFFF f39:0xFFFFFFFFFFFFFF f40:0x0000 f41:0xFFFFFFFFFFFFFF f42:0xFF f43:0xFF f44:0x00 f47:0xFF f48:0xFF f50:0xFFFFFFFFFFFF f51:0 f52:14 f53:0xFF f54:0xFF f55:0xFFFF f56:0xFFFF f57:0xFFFF f59:0xFF f60:0xFF f61:0xFF f62:0xFF f70:0xFFFFFFFF f71:0xFF f72:0xFF f73:1 f254:0"}
+messages[17]:
+  expected {"devDataFields":"","index":17,"invalidReason":"","isValid":true,"name":"Unknown 147","number":147,"summary":"f0:1434068678 f1:0 f2:0x33333736303600000000000000000000 f3:0x01 f4:0xFF f5:0xFF f6:0xFF f7:0xFF f8:0xFF f9:0xFF f10:0xFFFF f11:0xFFFF f12:0xFF f13:0xFFFFFFFF f14:0xFF f15:0xFF f16:0xFF f17:0x00 f18:0x00000000 f19:0x00 f20:0x000000000000000000000000 f21:0xFFFF f25:0xFFFF f26:0xFFFF f27:0xFF f28:0xFFFFFFFF f29:0xFFFFFFFF f30:0xFFFFFFFF f31:0xFF f32:10 f33:0xFFFF f34:230 f35:0xFFFF f36:0xFF f37:0xFFFFFFFFFFFFFF f38:0xFFFFFFFFFFFFFF f39:0xFFFFFFFFFFFFFF f40:0x0000 f41:0xFFFFFFFFFFFFFF f42:0xFF f43:0xFF f44:0x00 f47:0xFF f48:0xFF f50:0xFFFFFFFFFFFF f51:0x00 f52:0x01 f53:0xFF f54:0xFF f55:0xFFFF f56:0xFFFF f57:0xFFFF f59:0xFF f60:0xFF f61:0xFF f62:0xFF f70:0xFFFFFFFF f71:0xFF f72:0xFF f73:1 f254:1"}
+  actual   {"devDataFields":"","index":17,"invalidReason":"","isValid":true,"name":"Unknown 147","number":147,"summary":"f0:1434068678 f1:0 f2:0x33333736303600000000000000000000 f3:1 f4:0xFF f5:0xFF f6:0xFF f7:0xFF f8:0xFF f9:0xFF f10:0xFFFF f11:0xFFFF f12:0xFF f13:0xFFFFFFFF f14:0xFF f15:0xFF f16:0xFF f17:0x00 f18:0x00000000 f19:0x00 f20:0x000000000000000000000000 f21:0xFFFF f25:0xFFFF f26:0xFFFF f27:0xFF f28:0xFFFFFFFF f29:0xFFFFFFFF f30:0xFFFFFFFF f31:0xFF f32:10 f33:0xFFFF f34:230 f35:0xFFFF f36:0xFF f37:0xFFFFFFFFFFFFFF f38:0xFFFFFFFFFFFFFF f39:0xFFFFFFFFFFFFFF f40:0x0000 f41:0xFFFFFFFFFFFFFF f42:0xFF f43:0xFF f44:0x00 f47:0xFF f48:0xFF f50:0xFFFFFFFFFFFF f51:0 f52:1 f53:0xFF f54:0xFF f55:0xFFFF f56:0xFFFF f57:0xFFFF f59:0xFF f60:0xFF f61:0xFF f62:0xFF f70:0xFFFFFFFF f71:0xFF f72:0xFF f73:1 f254:1"}
+messages[18]:
+  expected {"devDataFields":"","index":18,"invalidReason":"","isValid":true,"name":"Unknown 147","number":147,"summary":"f0:2440591319 f1:0 f2:0x36323035303300000000000000000000 f3:0x01 f4:0xFF f5:0xFF f6:0xFF f7:0xFF f8:0xFF f9:0xFF f10:0xFFFF f11:0xFFFF f12:0xFF f13:0xFFFFFFFF f14:0xFF f15:0xFF f16:0xFF f17:0x00 f18:0x00000000 f19:0x00 f20:0x000000000000000000000000 f21:0xFFFF f25:0xFFFF f26:0xFFFF f27:0xFF f28:0xFFFFFFFF f29:0xFFFFFFFF f30:0xFFFFFFFF f31:0xFF f32:3299 f33:1 f34:250 f35:0xFFFF f36:0xFF f37:0xFFFFFFFFFFFFFF f38:0xFFFFFFFFFFFFFF f39:0xFFFFFFFFFFFFFF f40:0x0000 f41:0xFFFFFFFFFFFFFF f42:0xFF f43:0xFF f44:0x00 f47:0xFF f48:0xFF f50:0xFFFFFFFFFFFF f51:0x00 f52:0x00 f53:0xFF f54:0xFF f55:0xFFFF f56:0xFFFF f57:0xFFFF f59:0xFF f60:0xFF f61:0xFF f62:0 f70:0xFFFFFFFF f71:0xFF f72:0xFF f73:1 f254:2"}
+  actual   {"devDataFields":"","index":18,"invalidReason":"","isValid":true,"name":"Unknown 147","number":147,"summary":"f0:2440591319 f1:0 f2:0x36323035303300000000000000000000 f3:1 f4:0xFF f5:0xFF f6:0xFF f7:0xFF f8:0xFF f9:0xFF f10:0xFFFF f11:0xFFFF f12:0xFF f13:0xFFFFFFFF f14:0xFF f15:0xFF f16:0xFF f17:0x00 f18:0x00000000 f19:0x00 f20:0x000000000000000000000000 f21:0xFFFF f25:0xFFFF f26:0xFFFF f27:0xFF f28:0xFFFFFFFF f29:0xFFFFFFFF f30:0xFFFFFFFF f31:0xFF f32:3299 f33:1 f34:250 f35:0xFFFF f36:0xFF f37:0xFFFFFFFFFFFFFF f38:0xFFFFFFFFFFFFFF f39:0xFFFFFFFFFFFFFF f40:0x0000 f41:0xFFFFFFFFFFFFFF f42:0xFF f43:0xFF f44:0x00 f47:0xFF f48:0xFF f50:0xFFFFFFFFFFFF f51:0 f52:0 f53:0xFF f54:0xFF f55:0xFFFF f56:0xFFFF f57:0xFFFF f59:0xFF f60:0xFF f61:0xFF f62:0 f70:0xFFFFFFFF f71:0xFF f72:0xFF f73:1 f254:2"}
+messages[19]:
+  expected {"devDataFields":"","index":19,"invalidReason":"","isValid":true,"name":"Unknown 147","number":147,"summary":"f0:1434136531 f1:0 f2:0x33333939323300000000000000000000 f3:0x01 f4:0xFF f5:0x00 f6:0x01 f7:0xFF f8:0xFF f9:125 f10:2096 f11:0xFFFF f12:0xFF f13:0xFFFFFFFF f14:0xFF f15:0xFF f16:0xFF f17:0x00 f18:0x00000000 f19:0x00 f20:0x000000000000000000000000 f21:2263 f25:0xFFFF f26:0xFFFF f27:0xFF f28:0xFFFFFFFF f29:0xFFFFFFFF f30:0xFFFFFFFF f31:0xFF f32:9 f33:0xFFFF f34:2500 f35:0xFFFF f36:0xFF f37:0xFFFFFFFFFFFFFF f38:0xFFFFFFFFFFFFFF f39:0xFFFFFFFFFFFFFF f40:0x0000 f41:0xFFFFFFFFFFFFFF f42:0xFF f43:0xFF f44:0x00 f47:0xFF f48:0xFF f50:0xFFFFFFFFFFFF f51:0x00 f52:0x04 f53:0xFF f54:0xFF f55:0xFFFF f56:0xFFFF f57:0xFFFF f59:0xFF f60:0xFF f61:0xFF f62:0xFF f70:0xFFFFFFFF f71:0xFF f72:0xFF f73:1 f254:3"}
+  actual   {"devDataFields":"","index":19,"invalidReason":"","isValid":true,"name":"Unknown 147","number":147,"summary":"f0:1434136531 f1:0 f2:0x33333939323300000000000000000000 f3:1 f4:0xFF f5:0 f6:1 f7:0xFF f8:0xFF f9:125 f10:2096 f11:0xFFFF f12:0xFF f13:0xFFFFFFFF f14:0xFF f15:0xFF f16:0xFF f17:0x00 f18:0x00000000 f19:0x00 f20:0x000000000000000000000000 f21:2263 f25:0xFFFF f26:0xFFFF f27:0xFF f28:0xFFFFFFFF f29:0xFFFFFFFF f30:0xFFFFFFFF f31:0xFF f32:9 f33:0xFFFF f34:2500 f35:0xFFFF f36:0xFF f37:0xFFFFFFFFFFFFFF f38:0xFFFFFFFFFFFFFF f39:0xFFFFFFFFFFFFFF f40:0x0000 f41:0xFFFFFFFFFFFFFF f42:0xFF f43:0xFF f44:0x00 f47:0xFF f48:0xFF f50:0xFFFFFFFFFFFF f51:0 f52:4 f53:0xFF f54:0xFF f55:0xFFFF f56:0xFFFF f57:0xFFFF f59:0xFF f60:0xFF f61:0xFF f62:0xFF f70:0xFFFFFFFF f71:0xFF f72:0xFF f73:1 f254:3"}
+messages[20]:
+  expected {"devDataFields":"","index":20,"invalidReason":"","isValid":true,"name":"Unknown 147","number":147,"summary":"f0:84646534 f1:0 f2:0x33393535380000000000000000000000 f3:0x01 f4:0xFF f5:0x00 f6:0x01 f7:0x01 f8:0xFF f9:125 f10:2096 f11:500 f12:0xFF f13:0xFFFFFFFF f14:0xFF f15:0xFF f16:0xFF f17:0x00 f18:0x00000000 f19:0x00 f20:0x000000000000000000000000 f21:0xFFFF f25:0xFFFF f26:0xFFFF f27:0xFF f28:0xFFFFFFFF f29:0xFFFFFFFF f30:0xFFFFFFFF f31:50 f32:4868 f33:7 f34:240 f35:0xFFFF f36:0xFF f37:0xFFFFFFFFFFFFFF f38:0xFFFFFFFFFFFFFF f39:0xFFFFFFFFFFFFFF f40:0x0000 f41:0xFFFFFFFFFFFFFF f42:0x00 f43:0x01 f44:0x00 f47:0xFF f48:0x00 f50:0xFFFFFFFFFFFF f51:0x00 f52:0x03 f53:0xFF f54:0xFF f55:0xFFFF f56:0xFFFF f57:0xFFFF f59:0xFF f60:0xFF f61:0xFF f62:0xFF f70:0xFFFFFFFF f71:0xFF f72:5 f73:1 f254:4"}
+  actual   {"devDataFields":"","index":20,"invalidReason":"","isValid":true,"name":"Unknown 147","number":147,"summary":"f0:84646534 f1:0 f2:0x33393535380000000000000000000000 f3:1 f4:0xFF f5:0 f6:1 f7:1 f8:0xFF f9:125 f10:2096 f11:500 f12:0xFF f13:0xFFFFFFFF f14:0xFF f15:0xFF f16:0xFF f17:0x00 f18:0x00000000 f19:0x00 f20:0x000000000000000000000000 f21:0xFFFF f25:0xFFFF f26:0xFFFF f27:0xFF f28:0xFFFFFFFF f29:0xFFFFFFFF f30:0xFFFFFFFF f31:50 f32:4868 f33:7 f34:240 f35:0xFFFF f36:0xFF f37:0xFFFFFFFFFFFFFF f38:0xFFFFFFFFFFFFFF f39:0xFFFFFFFFFFFFFF f40:0x0000 f41:0xFFFFFFFFFFFFFF f42:0 f43:1 f44:0x00 f47:0xFF f48:0 f50:0xFFFFFFFFFFFF f51:0 f52:3 f53:0xFF f54:0xFF f55:0xFFFF f56:0xFFFF f57:0xFFFF f59:0xFF f60:0xFF f61:0xFF f62:0xFF f70:0xFFFFFFFF f71:0xFF f72:5 f73:1 f254:4"}
+messages[21]:
+  expected {"devDataFields":"","index":21,"invalidReason":"","isValid":true,"name":"Unknown 147","number":147,"summary":"f0:3039330100 f1:0 f2:0x37353334363000000000000000000000 f3:0x01 f4:0xFF f5:0xFF f6:0xFF f7:0xFF f8:0xFF f9:0xFF f10:0xFFFF f11:0xFFFF f12:0xFF f13:0xFFFFFFFF f14:0xFF f15:0xFF f16:0xFF f17:0x00 f18:0x00000000 f19:0x00 f20:0x000000000000000000000000 f21:0xFFFF f25:0xFFFF f26:0xFFFF f27:0xFF f28:0xFFFFFFFF f29:0xFFFFFFFF f30:0xFFFFFFFF f31:0xFF f32:3592 f33:0xFFFF f34:330 f35:0xFFFF f36:0xFF f37:0xFFFFFFFFFFFFFF f38:0xFFFFFFFFFFFFFF f39:0xFFFFFFFFFFFFFF f40:0x0000 f41:0xFFFFFFFFFFFFFF f42:0xFF f43:0xFF f44:0x00 f47:0xFF f48:0xFF f50:0xFFFFFFFFFFFF f51:0x00 f52:0x0E f53:0xFF f54:0xFF f55:0xFFFF f56:0xFFFF f57:0xFFFF f59:0xFF f60:0xFF f61:0xFF f62:0xFF f70:0xFFFFFFFF f71:0xFF f72:0xFF f73:1 f254:5"}
+  actual   {"devDataFields":"","index":21,"invalidReason":"","isValid":true,"name":"Unknown 147","number":147,"summary":"f0:3039330100 f1:0 f2:0x37353334363000000000000000000000 f3:1 f4:0xFF f5:0xFF f6:0xFF f7:0xFF f8:0xFF f9:0xFF f10:0xFFFF f11:0xFFFF f12:0xFF f13:0xFFFFFFFF f14:0xFF f15:0xFF f16:0xFF f17:0x00 f18:0x00000000 f19:0x00 f20:0x000000000000000000000000 f21:0xFFFF f25:0xFFFF f26:0xFFFF f27:0xFF f28:0xFFFFFFFF f29:0xFFFFFFFF f30:0xFFFFFFFF f31:0xFF f32:3592 f33:0xFFFF f34:330 f35:0xFFFF f36:0xFF f37:0xFFFFFFFFFFFFFF f38:0xFFFFFFFFFFFFFF f39:0xFFFFFFFFFFFFFF f40:0x0000 f41:0xFFFFFFFFFFFFFF f42:0xFF f43:0xFF f44:0x00 f47:0xFF f48:0xFF f50:0xFFFFFFFFFFFF f51:0 f52:14 f53:0xFF f54:0xFF f55:0xFFFF f56:0xFFFF f57:0xFFFF f59:0xFF f60:0xFF f61:0xFF f62:0xFF f70:0xFFFFFFFF f71:0xFF f72:0xFF f73:1 f254:5"}
+messages[22]:
+  expected {"devDataFields":"","index":22,"invalidReason":"","isValid":true,"name":"Unknown 147","number":147,"summary":"f0:86529850 f1:0 f2:0x32323333300000000000000000000000 f3:0x01 f4:0xFF f5:0xFF f6:0xFF f7:0xFF f8:0xFF f9:0xFF f10:0xFFFF f11:0xFFFF f12:0xFF f13:0xFFFFFFFF f14:0xFF f15:0xFF f16:0xFF f17:0x00 f18:0x00000000 f19:0x00 f20:0x000000000000000000000000 f21:0xFFFF f25:0xFFFF f26:0xFFFF f27:0xFF f28:0xFFFFFFFF f29:0xFFFFFFFF f30:0xFFFFFFFF f31:0xFF f32:3592 f33:0xFFFF f34:332 f35:0xFFFF f36:0xFF f37:0xFFFFFFFFFFFFFF f38:0xFFFFFFFFFFFFFF f39:0xFFFFFFFFFFFFFF f40:0x0000 f41:0xFFFFFFFFFFFFFF f42:0xFF f43:0xFF f44:0x00 f47:0xFF f48:0xFF f50:0xFFFFFFFFFFFF f51:0x00 f52:0x0E f53:0xFF f54:0xFF f55:0xFFFF f56:0xFFFF f57:0xFFFF f59:0xFF f60:0xFF f61:0xFF f62:0xFF f70:0xFFFFFFFF f71:0xFF f72:0xFF f73:1 f254:6"}
+  actual   {"devDataFields":"","index":22,"invalidReason":"","isValid":true,"name":"Unknown 147","number":147,"summary":"f0:86529850 f1:0 f2:0x32323333300000000000000000000000 f3:1 f4:0xFF f5:0xFF f6:0xFF f7:0xFF f8:0xFF f9:0xFF f10:0xFFFF f11:0xFFFF f12:0xFF f13:0xFFFFFFFF f14:0xFF f15:0xFF f16:0xFF f17:0x00 f18:0x00000000 f19:0x00 f20:0x000000000000000000000000 f21:0xFFFF f25:0xFFFF f26:0xFFFF f27:0xFF f28:0xFFFFFFFF f29:0xFFFFFFFF f30:0xFFFFFFFF f31:0xFF f32:3592 f33:0xFFFF f34:332 f35:0xFFFF f36:0xFF f37:0xFFFFFFFFFFFFFF f38:0xFFFFFFFFFFFFFF f39:0xFFFFFFFFFFFFFF f40:0x0000 f41:0xFFFFFFFFFFFFFF f42:0xFF f43:0xFF f44:0x00 f47:0xFF f48:0xFF f50:0xFFFFFFFFFFFF f51:0 f52:14 f53:0xFF f54:0xFF f55:0xFFFF f56:0xFFFF f57:0xFFFF f59:0xFF f60:0xFF f61:0xFF f62:0xFF f70:0xFFFFFFFF f71:0xFF f72:0xFF f73:1 f254:6"}
+messages[23]:
+  expected {"devDataFields":"","index":23,"invalidReason":"","isValid":true,"name":"Unknown 79","number":79,"summary":"f0:17144 f1:45 f2:175 f3:680 f4:0x01 f5:0x46 f6:209 f7:1 f8:1 f9:288 f10:60 f11:168 f12:200 f13:0 f14:0 f16:3904897753 f17:1097265 f18:1097265 f19:1096782 f20:0 f253:1010340569"}
+  actual   {"devDataFields":"","index":23,"invalidReason":"","isValid":true,"name":"Unknown 79","number":79,"summary":"f0:17144 f1:45 f2:175 f3:680 f4:1 f5:70 f6:209 f7:1 f8:1 f9:288 f10:60 f11:168 f12:200 f13:0 f14:0 f16:3904897753 f17:1097265 f18:1097265 f19:1096782 f20:0 f253:1010340569"}
+messages[25]:
+  expected {"devDataFields":"","index":25,"invalidReason":"","isValid":true,"name":"Unknown 13","number":13,"summary":"f1:0x00 f2:6706 f3:0x06 f4:804672 f5:0xFFFFFF7F f6:0xFFFFFF7F f7:0x00 f8:1341 f9:0xFF f10:0xFFFF f12:0x00 f13:0x01 f14:0x00 f15:0x00 f18:0x02 f19:60 f25:0x01 f27:0x02 f30:0x00 f31:0xFFFFFFFF f32:0xFFFF f33:0xFFFFFFFF f34:0xFF f50:0x01 f51:0x01 f52:2682 f53:0x01 f54:1200000 f58:0x01 f61:0x02 f62:0x00 f63:0x01 f64:368 f67:0x01 f69:750 f70:0x01 f73:0xFFFFFF7F f74:0xFFFFFF7F f75:0x00 f76:0x01 f78:0x01 f80:5400 f83:0x01 f84:0x00 f89:0x01 f90:18000 f254:0"}
+  actual   {"devDataFields":"","index":25,"invalidReason":"","isValid":true,"name":"TrainingSettingsMessage","number":13,"summary":"f1:0 f2:6706 f3:6 f4:804672 f7:0 f8:1341 f12:0 f13:1 f14:0 f15:0 f18:2 f19:60 f25:1 f27:2 f30:0 f50:1 f51:1 f52:2682 f53:1 f54:1200000 f58:1 f61:2 f62:0 f63:1 f64:368 f67:1 f69:750 f70:1 f75:0 f76:1 f78:1 f80:5400 f83:1 f84:0 f89:1 f90:18000 f254:0"}
+messages[26]:
+  expected {"devDataFields":"","index":26,"invalidReason":"","isValid":true,"name":"ZonesTargetMessage","number":7,"summary":"Sorry, not implemented yet."}
+  actual   {"devDataFields":"","index":26,"invalidReason":"","isValid":true,"name":"ZonesTargetMessage","number":7,"summary":"max_heart_rate:209 threshold_heart_rate:168 functional_threshold_power:200 hr_calc_type:1 pwr_calc_type:1 f9:0 f10:1 f11:0 f12:1 f13:7 f254:2"}
+messages[159]:
+  expected {"devDataFields":"","index":159,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010340707"}
+  actual   {"devDataFields":"","index":159,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010340707"}
+messages[162]:
+  expected {"devDataFields":"","index":162,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010340708"}
+  actual   {"devDataFields":"","index":162,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010340708"}
+messages[193]:
+  expected {"devDataFields":"","index":193,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4185 f1:-125 f2:92 f3:56 f253:1010340740"}
+  actual   {"devDataFields":"","index":193,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4185 f1:-125 capacity:92% f3:56 timestamp:1010340740"}
+messages[251]:
+  expected {"devDataFields":"radar_ranges:[31, 62, 0, 0, 0, 0, 0, 0] radar_speeds:[6, 3, 0, 0, 0, 0, 0, 0] radar_current:3.0 passing_speed:13.0 passing_speedabs:37.0 ","index":251,"invalidReason":"","isValid":true,"name":"Record","number":20,"summary":"timestamp:1641406411s lat:33.4195º lon:-86.7726º dist:1746 m Alt:156 m Spd:10.5 m/s HR:154 BPM Cad:85 RPM Tmp:16°C"}
+  actual   {"devDataFields":"radar_ranges:[31, 62, 0, 0, 0, 0, 0, 0] radar_speeds:[6, 3, 0, 0, 0, 0, 0, 0] radar_current:3.0 passing_speed:13.0 passing_speedabs:37.0 ","index":251,"invalidReason":"","isValid":true,"name":"Record","number":20,"summary":"timestamp:1641406411s lat:33.4195º lon:-86.7726º dist:1746 m Alt:156 m Spd:10.4 m/s HR:154 BPM Cad:85 RPM Tmp:16°C"}
+messages[370]:
+  expected {"devDataFields":"","index":370,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010340951"}
+  actual   {"devDataFields":"","index":370,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010340951"}
+messages[373]:
+  expected {"devDataFields":"","index":373,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010340952"}
+  actual   {"devDataFields":"","index":373,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010340952"}
+messages[451]:
+  expected {"devDataFields":"","index":451,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4182 f1:-124 f2:91 f3:56 f253:1010341040"}
+  actual   {"devDataFields":"","index":451,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4182 f1:-124 capacity:91% f3:56 timestamp:1010341040"}
+messages[709]:
+  expected {"devDataFields":"","index":709,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4178 f1:-125 f2:91 f3:55 f253:1010341340"}
+  actual   {"devDataFields":"","index":709,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4178 f1:-125 capacity:91% f3:55 timestamp:1010341340"}
+messages[973]:
+  expected {"devDataFields":"","index":973,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4155 f1:-124 f2:90 f3:56 f253:1010341640"}
+  actual   {"devDataFields":"","index":973,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4155 f1:-124 capacity:90% f3:56 timestamp:1010341640"}
+messages[1168]:
+  expected {"devDataFields":"radar_ranges:[0, 0, 0, 0, 0, 0, 0, 0] radar_speeds:[0, 0, 0, 0, 0, 0, 0, 0] radar_current:20.0 passing_speed:0.0 passing_speedabs:0.0 ","index":1168,"invalidReason":"","isValid":true,"name":"Record","number":20,"summary":"timestamp:1641407449s lat:33.4265º lon:-86.7879º dist:7287 m Alt:180 m Spd:10.5 m/s HR:132 BPM Cad:82 RPM Tmp:13°C"}
+  actual   {"devDataFields":"radar_ranges:[0, 0, 0, 0, 0, 0, 0, 0] radar_speeds:[0, 0, 0, 0, 0, 0, 0, 0] radar_current:20.0 passing_speed:0.0 passing_speedabs:0.0 ","index":1168,"invalidReason":"","isValid":true,"name":"Record","number":20,"summary":"timestamp:1641407449s lat:33.4265º lon:-86.7879º dist:7287 m Alt:180 m Spd:10.4 m/s HR:132 BPM Cad:82 RPM Tmp:13°C"}
+messages[1183]:
+  expected {"devDataFields":"radar_ranges:[0, 0, 0, 0, 0, 0, 0, 0] radar_speeds:[0, 0, 0, 0, 0, 0, 0, 0] radar_current:20.0 passing_speed:0.0 passing_speedabs:0.0 ","index":1183,"invalidReason":"","isValid":true,"name":"Record","number":20,"summary":"timestamp:1641407466s lat:33.4257º lon:-86.7896º dist:7471 m Alt:176 m Spd:10.5 m/s HR:138 BPM Cad:82 RPM Tmp:13°C"}
+  actual   {"devDataFields":"radar_ranges:[0, 0, 0, 0, 0, 0, 0, 0] radar_speeds:[0, 0, 0, 0, 0, 0, 0, 0] radar_current:20.0 passing_speed:0.0 passing_speedabs:0.0 ","index":1183,"invalidReason":"","isValid":true,"name":"Record","number":20,"summary":"timestamp:1641407466s lat:33.4257º lon:-86.7896º dist:7471 m Alt:176 m Spd:10.4 m/s HR:138 BPM Cad:82 RPM Tmp:13°C"}
+messages[1251]:
+  expected {"devDataFields":"","index":1251,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4162 f1:-121 f2:90 f3:58 f253:1010341940"}
+  actual   {"devDataFields":"","index":1251,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4162 f1:-121 capacity:90% f3:58 timestamp:1010341940"}
+messages[1509]:
+  expected {"devDataFields":"","index":1509,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4133 f1:-122 f2:89 f3:58 f253:1010342240"}
+  actual   {"devDataFields":"","index":1509,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4133 f1:-122 capacity:89% f3:58 timestamp:1010342240"}
+messages[1595]:
+  expected {"devDataFields":"","index":1595,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010342337"}
+  actual   {"devDataFields":"","index":1595,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010342337"}
+messages[1607]:
+  expected {"devDataFields":"","index":1607,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010342348"}
+  actual   {"devDataFields":"","index":1607,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010342348"}
+messages[1776]:
+  expected {"devDataFields":"","index":1776,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4140 f1:-120 f2:89 f3:58 f253:1010342540"}
+  actual   {"devDataFields":"","index":1776,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4140 f1:-120 capacity:89% f3:58 timestamp:1010342540"}
+messages[2032]:
+  expected {"devDataFields":"","index":2032,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4115 f1:-121 f2:88 f3:58 f253:1010342840"}
+  actual   {"devDataFields":"","index":2032,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4115 f1:-121 capacity:88% f3:58 timestamp:1010342840"}
+messages[2300]:
+  expected {"devDataFields":"","index":2300,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4115 f1:-124 f2:87 f3:58 f253:1010343140"}
+  actual   {"devDataFields":"","index":2300,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4115 f1:-124 capacity:87% f3:58 timestamp:1010343140"}
+messages[2565]:
+  expected {"devDataFields":"","index":2565,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4125 f1:-124 f2:87 f3:58 f253:1010343440"}
+  actual   {"devDataFields":"","index":2565,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4125 f1:-124 capacity:87% f3:58 timestamp:1010343440"}
+messages[2812]:
+  expected {"devDataFields":"","index":2812,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4088 f1:-141 f2:86 f3:58 f253:1010343740"}
+  actual   {"devDataFields":"","index":2812,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4088 f1:-141 capacity:86% f3:58 timestamp:1010343740"}
+messages[2967]:
+  expected {"devDataFields":"","index":2967,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4081 f1:-141 f2:86 f3:57 f253:1010344040"}
+  actual   {"devDataFields":"","index":2967,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4081 f1:-141 capacity:86% f3:57 timestamp:1010344040"}
+messages[3108]:
+  expected {"devDataFields":"","index":3108,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0x00 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010344202"}
+  actual   {"devDataFields":"","index":3108,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010344202"}
+messages[3111]:
+  expected {"devDataFields":"","index":3111,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010344205"}
+  actual   {"devDataFields":"","index":3111,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010344205"}
+messages[3128]:
+  expected {"devDataFields":"","index":3128,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0x00 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010344224"}
+  actual   {"devDataFields":"","index":3128,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010344224"}
+messages[3230]:
+  expected {"devDataFields":"","index":3230,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4087 f1:-116 f2:85 f3:57 f253:1010344340"}
+  actual   {"devDataFields":"","index":3230,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4087 f1:-116 capacity:85% f3:57 timestamp:1010344340"}
+messages[3309]:
+  expected {"devDataFields":"","index":3309,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010344433"}
+  actual   {"devDataFields":"","index":3309,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010344433"}
+messages[3486]:
+  expected {"devDataFields":"","index":3486,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4069 f1:-122 f2:85 f3:55 f253:1010344640"}
+  actual   {"devDataFields":"","index":3486,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4069 f1:-122 capacity:85% f3:55 timestamp:1010344640"}
+messages[3751]:
+  expected {"devDataFields":"","index":3751,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4074 f1:-137 f2:84 f3:55 f253:1010344940"}
+  actual   {"devDataFields":"","index":3751,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4074 f1:-137 capacity:84% f3:55 timestamp:1010344940"}
+messages[3764]:
+  expected {"devDataFields":"","index":3764,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010344954"}
+  actual   {"devDataFields":"","index":3764,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010344954"}
+messages[3781]:
+  expected {"devDataFields":"","index":3781,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0x00 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010344971"}
+  actual   {"devDataFields":"","index":3781,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010344971"}
+messages[3785]:
+  expected {"devDataFields":"","index":3785,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010344975"}
+  actual   {"devDataFields":"","index":3785,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010344975"}
+messages[4001]:
+  expected {"devDataFields":"","index":4001,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4080 f1:-136 f2:84 f3:54 f253:1010345240"}
+  actual   {"devDataFields":"","index":4001,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4080 f1:-136 capacity:84% f3:54 timestamp:1010345240"}
+messages[4026]:
+  expected {"devDataFields":"","index":4026,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0x00 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010345267"}
+  actual   {"devDataFields":"","index":4026,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010345267"}
+messages[4030]:
+  expected {"devDataFields":"","index":4030,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010345271"}
+  actual   {"devDataFields":"","index":4030,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010345271"}
+messages[4049]:
+  expected {"devDataFields":"","index":4049,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010345290"}
+  actual   {"devDataFields":"","index":4049,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010345290"}
+messages[4264]:
+  expected {"devDataFields":"","index":4264,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0x00 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010345540"}
+  actual   {"devDataFields":"","index":4264,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010345540"}
+messages[4266]:
+  expected {"devDataFields":"","index":4266,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4064 f1:-138 f2:83 f3:53 f253:1010345540"}
+  actual   {"devDataFields":"","index":4266,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4064 f1:-138 capacity:83% f3:53 timestamp:1010345540"}
+messages[4267]:
+  expected {"devDataFields":"","index":4267,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010345541"}
+  actual   {"devDataFields":"","index":4267,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010345541"}
+messages[4399]:
+  expected {"devDataFields":"","index":4399,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:0xFF f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010345691"}
+  actual   {"devDataFields":"","index":4399,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:0xFF f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010345691"}
+messages[4401]:
+  expected {"devDataFields":"","index":4401,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010345692"}
+  actual   {"devDataFields":"","index":4401,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010345692"}
+messages[4456]:
+  expected {"devDataFields":"","index":4456,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0x00 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010345753"}
+  actual   {"devDataFields":"","index":4456,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010345753"}
+messages[4457]:
+  expected {"devDataFields":"","index":4457,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010345754"}
+  actual   {"devDataFields":"","index":4457,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010345754"}
+messages[4526]:
+  expected {"devDataFields":"","index":4526,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0x00 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010345829"}
+  actual   {"devDataFields":"","index":4526,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010345829"}
+messages[4528]:
+  expected {"devDataFields":"","index":4528,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010345831"}
+  actual   {"devDataFields":"","index":4528,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010345831"}
+messages[4537]:
+  expected {"devDataFields":"","index":4537,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4058 f1:-136 f2:83 f3:55 f253:1010345840"}
+  actual   {"devDataFields":"","index":4537,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4058 f1:-136 capacity:83% f3:55 timestamp:1010345840"}
+messages[4690]:
+  expected {"devDataFields":"","index":4690,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:0xFF f1:0xFF f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010346010"}
+  actual   {"devDataFields":"","index":4690,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:0xFF f1:0xFF f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010346010"}
+messages[4692]:
+  expected {"devDataFields":"","index":4692,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:3 f1:3 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010346011"}
+  actual   {"devDataFields":"","index":4692,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:3 f1:3 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010346011"}
+messages[4695]:
+  expected {"devDataFields":"","index":4695,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010346013"}
+  actual   {"devDataFields":"","index":4695,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010346013"}
+messages[4793]:
+  expected {"devDataFields":"radar_ranges:[0, 0, 0, 0, 0, 0, 0, 0] radar_speeds:[0, 0, 0, 0, 0, 0, 0, 0] radar_current:173.0 passing_speed:0.0 passing_speedabs:0.0 ","index":4793,"invalidReason":"","isValid":true,"name":"Record","number":20,"summary":"timestamp:1641411719s lat:33.4551º lon:-86.8059º dist:20515 m Alt:196 m Spd:5.9 m/s HR:103 BPM Cad:88 RPM Tmp:13°C"}
+  actual   {"devDataFields":"radar_ranges:[0, 0, 0, 0, 0, 0, 0, 0] radar_speeds:[0, 0, 0, 0, 0, 0, 0, 0] radar_current:173.0 passing_speed:0.0 passing_speedabs:0.0 ","index":4793,"invalidReason":"","isValid":true,"name":"Record","number":20,"summary":"timestamp:1641411719s lat:33.4551º lon:-86.8059º dist:20515 m Alt:196 m Spd:5.8 m/s HR:103 BPM Cad:88 RPM Tmp:13°C"}
+messages[4813]:
+  expected {"devDataFields":"","index":4813,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4058 f1:-128 f2:82 f3:57 f253:1010346140"}
+  actual   {"devDataFields":"","index":4813,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4058 f1:-128 capacity:82% f3:57 timestamp:1010346140"}
+messages[5066]:
+  expected {"devDataFields":"","index":5066,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4047 f1:-128 f2:82 f3:57 f253:1010346440"}
+  actual   {"devDataFields":"","index":5066,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4047 f1:-128 capacity:82% f3:57 timestamp:1010346440"}
+messages[5322]:
+  expected {"devDataFields":"","index":5322,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4053 f1:-123 f2:81 f3:56 f253:1010346740"}
+  actual   {"devDataFields":"","index":5322,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4053 f1:-123 capacity:81% f3:56 timestamp:1010346740"}
+messages[5589]:
+  expected {"devDataFields":"","index":5589,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4031 f1:-123 f2:81 f3:57 f253:1010347040"}
+  actual   {"devDataFields":"","index":5589,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4031 f1:-123 capacity:81% f3:57 timestamp:1010347040"}
+messages[5625]:
+  expected {"devDataFields":"","index":5625,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0x00 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010347083"}
+  actual   {"devDataFields":"","index":5625,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010347083"}
+messages[5627]:
+  expected {"devDataFields":"","index":5627,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010347084"}
+  actual   {"devDataFields":"","index":5627,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010347084"}
+messages[5759]:
+  expected {"devDataFields":"","index":5759,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0x00 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010347229"}
+  actual   {"devDataFields":"","index":5759,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010347229"}
+messages[5762]:
+  expected {"devDataFields":"","index":5762,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010347231"}
+  actual   {"devDataFields":"","index":5762,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010347231"}
+messages[5863]:
+  expected {"devDataFields":"","index":5863,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4030 f1:-129 f2:80 f3:56 f253:1010347340"}
+  actual   {"devDataFields":"","index":5863,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4030 f1:-129 capacity:80% f3:56 timestamp:1010347340"}
+messages[5881]:
+  expected {"devDataFields":"","index":5881,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0x00 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010347361"}
+  actual   {"devDataFields":"","index":5881,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010347361"}
+messages[5883]:
+  expected {"devDataFields":"","index":5883,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010347362"}
+  actual   {"devDataFields":"","index":5883,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010347362"}
+messages[5901]:
+  expected {"devDataFields":"","index":5901,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0x00 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010347380"}
+  actual   {"devDataFields":"","index":5901,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010347380"}
+messages[5975]:
+  expected {"devDataFields":"","index":5975,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010347462"}
+  actual   {"devDataFields":"","index":5975,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010347462"}
+messages[5994]:
+  expected {"devDataFields":"","index":5994,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0x00 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010347482"}
+  actual   {"devDataFields":"","index":5994,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010347482"}
+messages[5998]:
+  expected {"devDataFields":"","index":5998,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010347485"}
+  actual   {"devDataFields":"","index":5998,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010347485"}
+messages[6132]:
+  expected {"devDataFields":"","index":6132,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4035 f1:-129 f2:80 f3:56 f253:1010347640"}
+  actual   {"devDataFields":"","index":6132,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4035 f1:-129 capacity:80% f3:56 timestamp:1010347640"}
+messages[6389]:
+  expected {"devDataFields":"","index":6389,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4017 f1:-119 f2:79 f3:56 f253:1010347940"}
+  actual   {"devDataFields":"","index":6389,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4017 f1:-119 capacity:79% f3:56 timestamp:1010347940"}
+messages[6650]:
+  expected {"devDataFields":"","index":6650,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0x00 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010348218"}
+  actual   {"devDataFields":"","index":6650,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010348218"}
+messages[6655]:
+  expected {"devDataFields":"","index":6655,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010348222"}
+  actual   {"devDataFields":"","index":6655,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010348222"}
+messages[6674]:
+  expected {"devDataFields":"","index":6674,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4009 f1:-120 f2:79 f3:57 f253:1010348240"}
+  actual   {"devDataFields":"","index":6674,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4009 f1:-120 capacity:79% f3:57 timestamp:1010348240"}
+messages[6937]:
+  expected {"devDataFields":"","index":6937,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4004 f1:-128 f2:78 f3:57 f253:1010348540"}
+  actual   {"devDataFields":"","index":6937,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4004 f1:-128 capacity:78% f3:57 timestamp:1010348540"}
+messages[6942]:
+  expected {"devDataFields":"","index":6942,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0x00 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010348546"}
+  actual   {"devDataFields":"","index":6942,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010348546"}
+messages[6946]:
+  expected {"devDataFields":"","index":6946,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010348549"}
+  actual   {"devDataFields":"","index":6946,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010348549"}
+messages[7201]:
+  expected {"devDataFields":"","index":7201,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4017 f1:-127 f2:77 f3:57 f253:1010348840"}
+  actual   {"devDataFields":"","index":7201,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4017 f1:-127 capacity:77% f3:57 timestamp:1010348840"}
+messages[7384]:
+  expected {"devDataFields":"","index":7384,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0x00 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010349050"}
+  actual   {"devDataFields":"","index":7384,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:0xFF f5:0 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010349050"}
+messages[7390]:
+  expected {"devDataFields":"","index":7390,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:0x03 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010349055"}
+  actual   {"devDataFields":"","index":7390,"invalidReason":"","isValid":true,"name":"Unknown 22","number":22,"summary":"f0:5 f1:5 f2:2 f3:1 f4:4 f5:3 f6:0xFF f7:0xFF f8:0xFF f9:0xFF f253:1010349055"}
+messages[7467]:
+  expected {"devDataFields":"","index":7467,"invalidReason":"","isValid":true,"name":"Unknown 104","number":104,"summary":"f0:4012 f1:-120 f2:77 f3:57 f253:1010349140"}
+  actual   {"devDataFields":"","index":7467,"invalidReason":"","isValid":true,"name":"BatteryMessage","number":104,"summary":"f0:4012 f1:-120 capacity:77% f3:57 timestamp:1010349140"}
+messages[7545]:
+  expected {"devDataFields":"","index":7545,"invalidReason":"","isValid":true,"name":"Unknown 216","number":216,"summary":"f0:19 f1:0 f2:0x576821005FD727001A0B2D00C0B20800000000000000000000000000 f5:0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF f6:0x697D92A7B8D1 f9:0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF f10:0x01 f11:209 f12:0 f13:168 f14:0xFF f15:0xFFFF f253:1010349242"}
+  actual   {"devDataFields":"","index":7545,"invalidReason":"","isValid":true,"name":"TimeInZoneMessage","number":216,"summary":"reference_mesg:19 reference_index:0 time_in_hr_zone:[2189.399, 2611.039, 2951.962, 570.048, 0, 0, 0]s hr_zone_high_boundary:[105, 125, 146, 167, 184, 209]bpm hr_calc_type:1 max_heart_rate:209 resting_heart_rate:0 threshold_heart_rate:168 timestamp:1010349242s"}
+messages[7546]:
+  expected {"devDataFields":"","index":7546,"invalidReason":"","isValid":true,"name":"Unknown 140","number":140,"summary":"f0:108 f1:0 f2:261047 f3:2213779 f4:23 f5:257382 f6:50734560 f7:1096782 f8:0 f9:799 f10:61102 f11:0x02 f12:0x07 f13:0 f14:0 f15:0 f16:0 f17:0 f18:74 f19:0 f20:2 f22:7 f23:0 f24:0xFFFFFF7F f26:2213779 f27:0 f28:0 f29:0 f30:9 f31:76 f32:14746839 f33:0 f34:0x01 f35:8647507 f36:3576500 f37:2374145 f38:160366 f39:2374145 f40:160366 f41:0x02 f42:0 f43:0 f44:0 f45:0 f46:1 f47:0xFF f48:1010327642 f51:0x01 f52:0x00 f253:1010349242"}
+  actual   {"devDataFields":"","index":7546,"invalidReason":"","isValid":true,"name":"Unknown 140","number":140,"summary":"f0:108 f1:0 f2:261047 f3:2213779 f4:23 f5:257382 f6:50734560 f7:1096782 f8:0 f9:799 f10:61102 f11:2 f12:7 f13:0 f14:0 f15:0 f16:0 f17:0 f18:74 f19:0 f20:2 f22:7 f23:0 f24:0xFFFFFF7F f26:2213779 f27:0 f28:0 f29:0 f30:9 f31:76 f32:14746839 f33:0 f34:1 f35:8647507 f36:3576500 f37:2374145 f38:160366 f39:2374145 f40:160366 f41:2 f42:0 f43:0 f44:0 f45:0 f46:1 f47:0xFF f48:1010327642 f51:1 f52:0 f253:1010349242"}
+messages[7548]:
+  expected {"devDataFields":"","index":7548,"invalidReason":"","isValid":true,"name":"Unknown 216","number":216,"summary":"f0:18 f1:0 f2:0x576821005FD727001A0B2D00C0B20800000000000000000000000000 f5:0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF f6:0x697D92A7B8D1 f9:0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF f10:0x01 f11:209 f12:0 f13:168 f14:0xFF f15:0xFFFF f253:1010349242"}
+  actual   {"devDataFields":"","index":7548,"invalidReason":"","isValid":true,"name":"TimeInZoneMessage","number":216,"summary":"reference_mesg:18 reference_index:0 time_in_hr_zone:[2189.399, 2611.039, 2951.962, 570.048, 0, 0, 0]s hr_zone_high_boundary:[105, 125, 146, 167, 184, 209]bpm hr_calc_type:1 max_heart_rate:209 resting_heart_rate:0 threshold_heart_rate:168 timestamp:1010349242s"}

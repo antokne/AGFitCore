@@ -23,6 +23,8 @@ public enum AGFitPausedRecordSelectionError: Error, Equatable {
 	case notContiguous(index: Int)
 	/// The selection covers more than one pause run.
 	case moreThanOneRun
+	/// The Garmin backend read the file. Its messages are read-only until Phase 4 of the migration plan.
+	case readOnlyBackend
 
 	/// A short text for the status bar.
 	public var reason: String {
@@ -41,6 +43,8 @@ public enum AGFitPausedRecordSelectionError: Error, Equatable {
 			return "Select Paused Records that are next to each other."
 		case .moreThanOneRun:
 			return "Select Paused Records from one pause only."
+		case .readOnlyBackend:
+			return "The Garmin FIT SDK read this file. It cannot convert Paused Records yet."
 		}
 	}
 }
@@ -96,6 +100,9 @@ public struct AGFitPausedRecordConverter {
 	public func validate(messages: [AGFitMessage], selection: IndexSet) -> Result<[Int], AGFitPausedRecordSelectionError> {
 		guard selection.isEmpty == false else {
 			return .failure(.empty)
+		}
+		guard messages.allSatisfy(\.backend.supportsEditing) else {
+			return .failure(.readOnlyBackend)
 		}
 
 		for index in selection where messages.indices.contains(index) {
@@ -170,7 +177,7 @@ public struct AGFitPausedRecordConverter {
 
 		for index in pausedIndices {
 			guard messages[index].kind == .pausedRecord, let paused = AGFitRecord(messages[index]) else { continue }
-			let record = paused.convertedToRecord()
+			guard let record = paused.convertedToRecord() else { continue }
 			distance += distanceDelta(from: previous, to: record)
 			record.setDistance(Measurement(value: distance, unit: UnitLength.meters))
 			output[index] = record.message
