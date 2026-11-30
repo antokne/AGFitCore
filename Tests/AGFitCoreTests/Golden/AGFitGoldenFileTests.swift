@@ -29,6 +29,7 @@ final class AGFitGoldenFileTests: XCTestCase {
 	func testVeloscope() throws { try assertGolden(.veloscope) }
 	func testElemntRoam() throws { try assertGolden(.elemntRoam) }
 	func testRadarDisconnected() throws { try assertGolden(.radarDisconnected) }
+	func testRoute() throws { try assertGolden(.route) }
 
 	/// The snapshot does not change when you make it two times from the same file.
 	func testSnapshotIsRepeatable() throws {
