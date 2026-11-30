@@ -17,6 +17,8 @@ enum AGFitFixture: String, CaseIterable {
 	case veloscope = "2023-06-23-164718-Veloscope"
 	case elemntRoam = "2026-11-27-033717-ELEMNT-ROAM-2373-556-0"
 	case radarDisconnected = "radar-disconnected"
+	/// A Wahoo route (course) with 46 course points: Edition Zero Mains 2022.
+	case route = "edition-zero-mains-2022-route"
 
 	var url: URL {
 		get throws { try XCTUnwrap(URL.fitURL(name: rawValue, ext: "fit"), "No resource \(rawValue).fit") }
