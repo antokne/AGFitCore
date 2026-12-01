@@ -51,6 +51,36 @@ final class AGFitWriterTests: XCTestCase {
 		}
 	}
 
+	/// A new Session keeps its values after a save, also the training stress score and the intensity factor.
+	func testNewSessionSavesAndReadsBack() throws {
+		let start = Date(timeIntervalSince1970: 1_700_000_000)
+		let session = AGFitSession(startTime: start,
+								   sport: .cycling,
+								   totalTimerTime: 3_600,
+								   totalDistance: Measurement(value: 30_000, unit: .meters),
+								   averagePower: 200,
+								   normalizedPower: 210,
+								   thresholdPower: 250,
+								   trainingStressScore: 70.5,
+								   intensityFactor: 0.84)
+
+		let url = try temporaryURL()
+		let fitWriter = AGFitWriter(fileURL: url)
+		fitWriter.append(AGFitFileId(productName: "Test", creationDate: start).message)
+		fitWriter.append(session.message)
+		XCTAssertNil(fitWriter.write())
+
+		let reader = AGFitReader(fileUrl: url)
+		reader.read()
+		let saved = try XCTUnwrap(reader.messages.lazy.compactMap(AGFitSession.init).first)
+		XCTAssertEqual(saved.startTime, start)
+		XCTAssertEqual(saved.sportType, .cycling)
+		XCTAssertEqual(try XCTUnwrap(saved.totalTimerTime?.value), 3_600, accuracy: 0.001)
+		XCTAssertEqual(try XCTUnwrap(saved.totalDistance?.value), 30_000, accuracy: 0.01)
+		XCTAssertEqual(try XCTUnwrap(saved.trainingStressScore?.value), 70.5, accuracy: 0.05)
+		XCTAssertEqual(try XCTUnwrap(saved.intensityFactor?.value), 0.84, accuracy: 0.0005)
+	}
+
 	func testWriteDevDataFields() throws {
 		let fieldDescription = AGFitFieldDescription(name: "Test field 1",
 													 developerDataIndex: 0,

@@ -41,7 +41,9 @@ public struct AGFitSession: AGFitTypedMessage {
 		totalDescent: Measurement<UnitLength>? = nil,
 		normalizedPower: Double? = nil,
 		thresholdPower: Double? = nil,
-		totalWork: Measurement<UnitEnergy>? = nil
+		totalWork: Measurement<UnitEnergy>? = nil,
+		trainingStressScore: Double? = nil,
+		intensityFactor: Double? = nil
 	) {
 		let session = AGFitGarminMessage.new(.session)
 		session.setDate(SessionMesg.startTimeFieldNum, startTime)
@@ -67,6 +69,8 @@ public struct AGFitSession: AGFitTypedMessage {
 		session.setValue(SessionMesg.normalizedPowerFieldNum, normalizedPower)
 		session.setValue(SessionMesg.thresholdPowerFieldNum, thresholdPower)
 		session.setValue(SessionMesg.totalWorkFieldNum, totalWork?.converted(to: .joules).value)
+		session.setValue(SessionMesg.trainingStressScoreFieldNum, trainingStressScore)
+		session.setValue(SessionMesg.intensityFactorFieldNum, intensityFactor)
 		self.message = AGFitMessage(session)
 	}
 
