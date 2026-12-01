@@ -1,5 +1,0 @@
-Garmin backend differences from the fork snapshot 2023-06-23-164718-Veloscope.json: 1
-
-messages[383]:
-  expected {"devDataFields":"radar_ranges:[0, 0, 0, 0, 0, 0, 0, 0] radar_speeds:[0, 0, 0, 0, 0, 0, 0, 0] passing_speed:0.0 passing_speedabs:0.0 radar_current:12.0 ","index":383,"invalidReason":"","isValid":true,"name":"Record","number":20,"summary":"timestamp:1687496265s lat:-37.7878º lon:175.2902º dist:1923 m Alt:41 m Spd:1.7 m/s gpsAcc:3 m"}
-  actual   {"devDataFields":"radar_ranges:[0, 0, 0, 0, 0, 0, 0, 0] radar_speeds:[0, 0, 0, 0, 0, 0, 0, 0] passing_speed:0.0 passing_speedabs:0.0 radar_current:12.0 ","index":383,"invalidReason":"","isValid":true,"name":"Record","number":20,"summary":"timestamp:1687496265s lat:-37.7878º lon:175.2902º dist:1923 m Alt:41 m Spd:1.6 m/s gpsAcc:3 m"}

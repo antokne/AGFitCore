@@ -223,6 +223,28 @@ final class AGFitPausedRecordConverterTests: XCTestCase {
 	}
 
 	/// Finds each pause run. A run ends at a normal Record, a timer Event or a summary message.
+	/// The runs of Paused Records: each run ends at a Record, Lap, Session, Activity or timer Event message.
+	static func pauseRuns(in messages: [AGFitMessage]) -> [(start: Int, end: Int)] {
+		var runs: [(start: Int, end: Int)] = []
+		var current: (start: Int, end: Int)?
+		for (index, message) in messages.enumerated() {
+			switch message.kind {
+			case .pausedRecord:
+				current = (current?.start ?? index, index)
+			case .record, .lap, .session, .activity:
+				if let run = current { runs.append(run) }
+				current = nil
+			case .event where message.isTimerEvent:
+				if let run = current { runs.append(run) }
+				current = nil
+			default:
+				continue
+			}
+		}
+		if let run = current { runs.append(run) }
+		return runs
+	}
+
 	static func pauseRuns(in messages: [FitMessage]) -> [(start: Int, end: Int)] {
 		var runs: [(start: Int, end: Int)] = []
 		var current: (start: Int, end: Int)?

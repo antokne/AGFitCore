@@ -33,7 +33,7 @@ struct AGFitGoldenFileSnapshot: AGFitGoldenSnapshotProtocol {
 	///
 	/// The snapshot reads the message text after it makes the view models, as the app shows the timeline after the read.
 	/// This order is important: `AGFitActivityViewModel` sets the formatter time zone.
-	init(url: URL, backend: AGFitBackend = .fitDataProtocol) {
+	init(url: URL, backend: AGFitBackend = .garmin) {
 		let rawModel = AGRawFitViewModel()
 		let models = AGFitFileContents(rawFitViewModel: rawModel)
 		models.read(from: url, backend: backend)

@@ -21,8 +21,8 @@ final class AGFitGoldenConversionTests: XCTestCase {
 
 	override func setUpWithError() throws {
 		savedEnvironment = AGFitGoldenEnvironment.pin()
-		reader = try AGFitFixture.elemntRoam.read()
-		let runs = AGFitPausedRecordConverterTests.pauseRuns(in: reader.fitMessages)
+		reader = try AGFitFixture.elemntRoam.read(backend: .garmin)
+		let runs = AGFitPausedRecordConverterTests.pauseRuns(in: reader.messages)
 		let paused = runs.map { run in (run.start...run.end).filter { reader.messages[$0].kind == .pausedRecord } }
 		pausedInRun = try XCTUnwrap(paused.max { $0.count < $1.count })
 		XCTAssertEqual(pausedInRun.count, 1_522)
