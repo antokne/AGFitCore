@@ -10,7 +10,7 @@ import FITSwiftSDK
 
 /// One message that the Garmin FIT SDK decoded, with the definition message that the decoder used for it.
 ///
-/// `AGFitMessage` holds this type when the Garmin backend reads the file. The typed messages read
+/// `AGFitMessage` holds this type. The typed messages read
 /// their field values through the functions here. All values are the profile values: scale and offset are applied.
 ///
 /// `AGFitGarminMessage+Editing` changes the fields and makes the message for the encoder.
@@ -155,7 +155,7 @@ final class AGFitGarminMessage {
 
 	/// A `date_time` or `local_date_time` field.
 	///
-	/// A local time is also counted from the FIT epoch, with no change for the time zone. The fork does the same.
+	/// A local time is also counted from the FIT epoch, with no change for the time zone. FitDataProtocol did the same.
 	func date(_ fieldNumber: UInt8) -> Date? {
 		double(fieldNumber).map(AGFitGarminValue.date)
 	}
@@ -209,7 +209,7 @@ final class AGFitGarminMessage {
 
 	/// The stored value of an integer field, with no scale and no offset.
 	///
-	/// Use it where the fork gives the stored value, for example `software_version` (the profile scale is 100).
+	/// Use it where AGFitCore 1.x (FitDataProtocol) gave the stored value, for example `software_version` (the profile scale is 100).
 	func rawInteger(_ fieldNumber: UInt8) -> Int? {
 		guard let field = profileMesg.getField(fieldNum: fieldNumber),
 			  let raw = field.getRawValue(index: 0),
@@ -225,7 +225,7 @@ final class AGFitGarminMessage {
 	}
 
 	/// The stored bytes of a `byte` array field, or nil when the file does not have the field.
-	/// All bytes can be the invalid value 0xFF, as the fork gives them.
+	/// All bytes can be the invalid value 0xFF, as FitDataProtocol gave them.
 	func bytes(_ fieldNumber: UInt8) -> Data? {
 		rawData(for: fieldNumber)
 	}

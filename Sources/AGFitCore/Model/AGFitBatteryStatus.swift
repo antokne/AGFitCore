@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import AntMessageProtocol
 
 /// The FIT `battery_status` value of a Device Info message.
 public struct AGFitBatteryStatus: RawRepresentable, Hashable, Sendable {
@@ -25,9 +24,4 @@ public struct AGFitBatteryStatus: RawRepresentable, Hashable, Sendable {
 	public static let critical = AGFitBatteryStatus(rawValue: 5)
 	public static let charging = AGFitBatteryStatus(rawValue: 6)
 	public static let unknown = AGFitBatteryStatus(rawValue: 7)
-
-	/// The value for the fork, or nil for a value that the fork does not know.
-	var batteryStatus: BatteryStatus? {
-		BatteryStatus(rawValue: rawValue)
-	}
 }

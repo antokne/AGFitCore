@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import FitDataProtocol
 
 /// The event type of a timer event.
 public enum AGFitTimerEventType: Sendable {
@@ -15,16 +14,6 @@ public enum AGFitTimerEventType: Sendable {
 	case stop
 	/// Stops the timer. For example, Garmin devices use it.
 	case stopAll
-
-	/// The timer event type of a fork event type, or nil when it is not start, stop or stop_all.
-	init?(_ eventType: EventType) {
-		switch eventType {
-		case .start: self = .start
-		case .stop: self = .stop
-		case .stopAll: self = .stopAll
-		default: return nil
-		}
-	}
 
 	/// The timer event type of a stored `event_type` value, or nil when it is not start (0), stop (1) or stop_all (4).
 	init?(rawValue: UInt8) {
@@ -42,14 +31,6 @@ public enum AGFitTimerEventType: Sendable {
 		case .start: 0
 		case .stop: 1
 		case .stopAll: 4
-		}
-	}
-
-	var eventType: EventType {
-		switch self {
-		case .start: .start
-		case .stop: .stop
-		case .stopAll: .stopAll
 		}
 	}
 }

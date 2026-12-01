@@ -7,7 +7,6 @@
 
 import Foundation
 import XCTest
-import FitDataProtocol
 @testable import AGFitCore
 
 /// The FIT files in `Resources`.
@@ -25,9 +24,8 @@ enum AGFitFixture: String, CaseIterable {
 	}
 
 	/// Reads the file as FitViewer does: with unknown messages and Paused Records.
-	/// Reads the fixture with all messages. The backend does not depend on `AGFIT_BACKEND`.
-	func read(backend: AGFitBackend = .fitDataProtocol) throws -> AGFitReader {
-		let reader = AGFitReader(fileUrl: try url, keepsUnknownMessages: true, backend: backend)
+	func read() throws -> AGFitReader {
+		let reader = AGFitReader(fileUrl: try url, keepsUnknownMessages: true)
 		reader.read()
 		XCTAssertFalse(reader.messages.isEmpty, "No messages in \(rawValue)")
 		return reader

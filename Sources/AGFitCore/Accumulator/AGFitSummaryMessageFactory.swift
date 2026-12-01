@@ -7,8 +7,6 @@
 
 import Foundation
 import AGCore
-import FitDataProtocol
-import AntMessageProtocol
 
 /// Values that replace the values the factory calculates from accumulator data.
 ///
@@ -60,27 +58,19 @@ public struct AGFitSummaryValues {
 /// `AGFitAccumulatorConverter` (new recordings) and `AGFitSummaryRebuilder` (changed files) both use this factory,
 /// so both write the same summary fields.
 ///
-/// The factory is the part of the summary code that makes backend messages. The other summary code uses only the model types.
+/// The factory is the part of the summary code that makes Garmin messages. The other summary code uses only the model types.
 public struct AGFitSummaryMessageFactory {
 
 	public var sport: AGFitSport
 	public var subSport: AGFitSubSport
 
 	/// Developer field descriptions. The factory adds the radar count developer fields when a description exists.
-	/// The Garmin backend does not add them: only a new recording has them, and a new recording uses the fork.
 	public var fieldDescriptions: [AGFitFieldDescription]
 
-	/// The backend of the new messages. The summary rebuilder uses the backend of the file.
-	public var backend: AGFitBackend
-
-	public init(sport: AGFitSport,
-				subSport: AGFitSubSport,
-				fieldDescriptions: [AGFitFieldDescription] = [],
-				backend: AGFitBackend = .fitDataProtocol) {
+	public init(sport: AGFitSport, subSport: AGFitSubSport, fieldDescriptions: [AGFitFieldDescription] = []) {
 		self.sport = sport
 		self.subSport = subSport
 		self.fieldDescriptions = fieldDescriptions
-		self.backend = backend
 	}
 
 	// MARK: - Lap
@@ -92,47 +82,10 @@ public struct AGFitSummaryMessageFactory {
 	///   - values: Values that replace the accumulator values.
 	/// - Returns: The Lap message.
 	public func lap(date: Date, lapData: AGAccumulatorData, values: AGFitSummaryValues = AGFitSummaryValues()) -> AGFitLap {
-		let totals = Totals(data: lapData, values: values)
-		if backend == .garmin {
-			return garminLap(date: date, data: lapData, totals: totals)
-		}
-
-		let lapMessage = LapMessage(timeStamp: FitTime(date: date),
-									event: Event.lap,
-									eventType: EventType.stop,
-									startTime: FitTime(date: lapData.startDate),
-									startPosition: Self.startPosition(data: lapData),
-									totalElapsedTime: totals.elapsedTime,
-									totalTimerTime: totals.timerTime,
-									totalDistance: totals.distance,
-									totalCalories: totals.calories,
-									averageSpeed: totals.averageSpeed,
-									maximumSpeed: totals.maximumSpeed,
-									averageHeartRate: totals.averageHeartRate,
-									maximumHeartRate: totals.maximumHeartRate,
-									averageCadence: totals.averageCadence,
-									maximumCadence: totals.maximumCadence,
-									averagePower: totals.averagePower,
-									maximumPower: totals.maximumPower,
-									totalAscent: totals.ascent,
-									totalDescent: totals.descent,
-									normalizedPower: totals.normalizedPower,
-									totalWork: totals.work)
-
-		for field in fieldDescriptions.fields(for: LapMessage.globalMessageNumber()) {
-			switch field.definitionNumber {
-			case AGFitDeveloperData.RadarCountLapFieldId:
-				if let doubleValue = lapData.value(for: .radarTargetTotalCount, avgType: .last) {
-					if let description = field.fieldDescription {
-						lapMessage.addDeveloperData(value: UInt16(doubleValue), fieldDescription: description)
-					}
-				}
-			default:
-				break
-			}
-		}
-
-		return AGFitLap(lapMessage)
+		let lap = garminLap(date: date, data: lapData, totals: Totals(data: lapData, values: values))
+		addRadarCount(to: lap.message, data: lapData, messageNumber: AGFitMessageNumber.lap,
+					  fieldNumber: AGFitDeveloperData.RadarCountLapFieldId)
+		return lap
 	}
 
 	// MARK: - Session
@@ -148,54 +101,11 @@ public struct AGFitSummaryMessageFactory {
 						sessionData: AGAccumulatorData,
 						numberOfLaps: UInt16 = 1,
 						values: AGFitSummaryValues = AGFitSummaryValues()) -> AGFitSession {
-		let totals = Totals(data: sessionData, values: values)
-		if backend == .garmin {
-			return garminSession(date: date, data: sessionData, numberOfLaps: numberOfLaps, totals: totals, values: values)
-		}
-
-		let sessionMessage = SessionMessage(timeStamp: FitTime(date: date),
-											event: Event.session,
-											eventType: EventType.stop,
-											startTime: FitTime(date: sessionData.startDate),
-											startPosition: Self.startPosition(data: sessionData),
-											sport: sport.sport,
-											subSport: subSport.subSport,
-											totalElapsedTime: totals.elapsedTime,
-											totalTimerTime: totals.timerTime,
-											totalDistance: totals.distance,
-											totalCalories: totals.calories,
-											averageSpeed: totals.averageSpeed,
-											maximumSpeed: totals.maximumSpeed,
-											averageHeartRate: totals.averageHeartRate,
-											maximumHeartRate: totals.maximumHeartRate,
-											averageCadence: totals.averageCadence,
-											maximumCadence: totals.maximumCadence,
-											averagePower: totals.averagePower,
-											maximumPower: totals.maximumPower,
-											totalAscent: totals.ascent,
-											totalDescent: totals.descent,
-											numberOfLaps: numberOfLaps,
-											normalizedPower: totals.normalizedPower,
-											thresholdPower: values.thresholdPower.map { Measurement(value: $0, unit: UnitPower.watts) },
-											totalWork: totals.work)
-
-		sessionMessage.setTrainingStressScore(values.trainingStressScore)
-		sessionMessage.setIntensityFactor(values.intensityFactor)
-
-		for field in fieldDescriptions.fields(for: SessionMessage.globalMessageNumber()) {
-			switch field.definitionNumber {
-			case AGFitDeveloperData.RadarCountSessionFieldId:
-				if let doubleValue = sessionData.value(for: .radarTargetTotalCount, avgType: .last) {
-					if let description = field.fieldDescription {
-						sessionMessage.addDeveloperData(value: UInt16(doubleValue), fieldDescription: description)
-					}
-				}
-			default:
-				break
-			}
-		}
-
-		return AGFitSession(sessionMessage)
+		let session = garminSession(date: date, data: sessionData, numberOfLaps: numberOfLaps,
+									totals: Totals(data: sessionData, values: values), values: values)
+		addRadarCount(to: session.message, data: sessionData, messageNumber: AGFitMessageNumber.session,
+					  fieldNumber: AGFitDeveloperData.RadarCountSessionFieldId)
+		return session
 	}
 
 	// MARK: - Activity
@@ -208,17 +118,16 @@ public struct AGFitSummaryMessageFactory {
 	/// - Returns: The Activity message.
 	public func activity(date: Date, totalTimerTime: TimeInterval, numberOfSessions: UInt16 = 1) -> AGFitActivity {
 		let startDateLocal = Calendar.gmt.dateBySettingTimeFrom(timeZone: TimeZone.current, of: date) ?? date
-		if backend == .garmin {
-			return garminActivity(date: date, localDate: startDateLocal, totalTimerTime: totalTimerTime, numberOfSessions: numberOfSessions)
-		}
+		return garminActivity(date: date, localDate: startDateLocal, totalTimerTime: totalTimerTime, numberOfSessions: numberOfSessions)
+	}
 
-		return AGFitActivity(ActivityMessage(timeStamp: FitTime(date: date),
-							   totalTimerTime: Measurement(value: totalTimerTime, unit: UnitDuration.seconds),
-							   localTimeStamp: FitTime(date: startDateLocal, isLocal: false),
-							   numberOfSessions: numberOfSessions,
-							   activity: Activity.manual,
-							   event: Event.activity,
-							   eventType: EventType.stop))
+	/// Adds the radar count developer field (the last radar target count of `data`), when `fieldDescriptions` describes it.
+	private func addRadarCount(to message: AGFitMessage, data: AGAccumulatorData, messageNumber: UInt16, fieldNumber: UInt8) {
+		guard let field = fieldDescriptions.fields(for: messageNumber).first(where: { $0.definitionNumber == fieldNumber }),
+			  let count = data.value(for: .radarTargetTotalCount, avgType: .last) else {
+			return
+		}
+		message.addDeveloperData(UInt16(count), field: field)
 	}
 
 	// MARK: - Helpers
@@ -230,15 +139,6 @@ public struct AGFitSummaryMessageFactory {
 			return nil
 		}
 		return (lat, lng)
-	}
-
-	private static func startPosition(data: AGAccumulatorData) -> Position? {
-		guard let lat = data.value(for: .latitude, avgType: .first),
-			  let lng = data.value(for: .longitude, avgType: .first) else {
-			return nil
-		}
-		return Position(latitude: Measurement(value: lat, unit: UnitAngle.degrees),
-						longitude: Measurement(value: lng, unit: UnitAngle.degrees))
 	}
 
 	/// The summary values of a lap or a session, as FIT measurements.

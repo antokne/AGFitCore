@@ -46,10 +46,9 @@ public final class AGFitFileContents {
 	///   - url: The FIT file.
 	///   - sampleRate: Makes a chart sample from each `sampleRate`-th Record. 0 or 1 uses all Records.
 	///   - filter: The messages to read.
-	///   - backend: The library that decodes the file. Defaults to `AGFitBackend.defaultBackend`.
-	public func read(from url: URL, sampleRate: Int = 0, filter: AGFitReadFilter = .all, backend: AGFitBackend = AGFitBackend.defaultBackend) {
+	public func read(from url: URL, sampleRate: Int = 0, filter: AGFitReadFilter = .all) {
 		self.sampleRate = sampleRate
-		let reader = AGFitReader(fileUrl: url, keepsUnknownMessages: true, backend: backend)
+		let reader = AGFitReader(fileUrl: url, keepsUnknownMessages: true)
 		reader.read(filter: filter)
 		add(reader.messages)
 		rawFitViewModel?.keepFieldDescriptions(of: reader)

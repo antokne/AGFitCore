@@ -7,7 +7,6 @@
 
 import XCTest
 @testable import AGFitCore
-import FitDataProtocol
 
 final class AGFitReaderTests: XCTestCase {
 	
@@ -31,7 +30,9 @@ final class AGFitReaderTests: XCTestCase {
 		
 		fitFileReader.read()
 
-		XCTAssertEqual(fitFileReader.fitMessages.count, 7435)
+		// The reader drops the messages that are not in the FIT profile. (The fork read 7435: it also dropped
+		// 32 profile messages that it had no decoder for.)
+		XCTAssertEqual(fitFileReader.messages.count, 7467)
 		
 	}
 	
@@ -65,10 +66,10 @@ final class AGFitReaderTests: XCTestCase {
 		
 		fitFileReader.read()
 		
-		let devDataMessages = fitFileReader.fitMessages.filter { $0.developerValues.count > 0 }
+		let devDataMessages = fitFileReader.messages.filter { $0.developerValues.count > 0 }
 		XCTAssertTrue(!devDataMessages.isEmpty)
 
-		let recordMessages = devDataMessages.filter { $0 as? RecordMessage != nil }
+		let recordMessages = devDataMessages.filter { $0.kind == .record }
 		XCTAssertTrue(!recordMessages.isEmpty)
 
 		let firstMessage = try XCTUnwrap(recordMessages.first)
@@ -132,11 +133,11 @@ final class AGFitReaderTests: XCTestCase {
 		
 		fitFileReader.read()
 		
-		let devDataMessages = fitFileReader.fitMessages.filter { $0.developerValues.count > 0 }
+		let devDataMessages = fitFileReader.messages.filter { $0.developerValues.count > 0 }
 		XCTAssertTrue(!devDataMessages.isEmpty)
 		
 		// Lap Message
-		let lapMessages = devDataMessages.filter { $0 as? LapMessage != nil }
+		let lapMessages = devDataMessages.filter { $0.kind == .lap }
 		XCTAssertTrue(!lapMessages.isEmpty)
 		
 		let lapMessage = try XCTUnwrap(lapMessages.first)
@@ -161,11 +162,11 @@ final class AGFitReaderTests: XCTestCase {
 		
 		fitFileReader.read()
 		
-		let devDataMessages = fitFileReader.fitMessages.filter { $0.developerValues.count > 0 }
+		let devDataMessages = fitFileReader.messages.filter { $0.developerValues.count > 0 }
 		XCTAssertTrue(!devDataMessages.isEmpty)
 		
 		// Session Message
-		let sessionMessages = devDataMessages.filter { $0 as? SessionMessage != nil }
+		let sessionMessages = devDataMessages.filter { $0.kind == .session }
 		XCTAssertTrue(!sessionMessages.isEmpty)
 		
 		let sessionMessage = try XCTUnwrap(sessionMessages.first)
@@ -190,10 +191,10 @@ final class AGFitReaderTests: XCTestCase {
 		
 		fitFileReader.read()
 
-		let devDataMessages = fitFileReader.fitMessages.filter { $0.developerValues.count > 0 }
+		let devDataMessages = fitFileReader.messages.filter { $0.developerValues.count > 0 }
 		XCTAssertTrue(!devDataMessages.isEmpty)
 		
-		let recordMessages = devDataMessages.filter { $0 as? RecordMessage != nil }
+		let recordMessages = devDataMessages.filter { $0.kind == .record }
 		XCTAssertTrue(!recordMessages.isEmpty)
 		
 		// this is just a record I know has some data...
@@ -221,10 +222,10 @@ final class AGFitReaderTests: XCTestCase {
 		
 		fitFileReader.read()
 		
-		let devDataMessages = fitFileReader.fitMessages.filter { $0.developerValues.count > 0 }
+		let devDataMessages = fitFileReader.messages.filter { $0.developerValues.count > 0 }
 		XCTAssertTrue(!devDataMessages.isEmpty)
 		
-		let recordMessages = devDataMessages.filter { $0 as? RecordMessage != nil }
+		let recordMessages = devDataMessages.filter { $0.kind == .record }
 		XCTAssertTrue(!recordMessages.isEmpty)
 		
 		
@@ -284,10 +285,10 @@ final class AGFitReaderTests: XCTestCase {
 		
 		fitFileReader.read()
 		
-		let devDataMessages = fitFileReader.fitMessages.filter { $0.developerValues.count > 0 }
+		let devDataMessages = fitFileReader.messages.filter { $0.developerValues.count > 0 }
 		XCTAssertTrue(!devDataMessages.isEmpty)
 		
-		let recordMessages = try XCTUnwrap(devDataMessages.filter { $0 as? RecordMessage != nil } as? [RecordMessage])
+		let recordMessages = devDataMessages.filter { $0.kind == .record }
 		XCTAssertTrue(!recordMessages.isEmpty)
 		
 		

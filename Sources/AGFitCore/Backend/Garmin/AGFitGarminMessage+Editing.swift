@@ -8,9 +8,9 @@
 import Foundation
 import FITSwiftSDK
 
-/// Changes to a Garmin message, and the message that the encoder writes (migration plan, Phase 4).
+/// Changes to a Garmin message, and the message that the encoder writes.
 ///
-/// The rules are the same as the fork:
+/// The rules are the same as in AGFitCore 1.x, which used FitDataProtocol:
 /// - A copied value is the stored value of the source. It is not calculated again.
 /// - `copyFields` copies each developer field that this message does not have.
 extension AGFitGarminMessage {
@@ -90,6 +90,32 @@ extension AGFitGarminMessage {
 		return AGFitCopiedFields(fieldNumbers: copied, developerFields: copiedDeveloperFields)
 	}
 
+	/// Adds a developer field value, as the field description `description` describes.
+	///
+	/// - Parameter value: A number, a string or an array, in the type of the field (for example `[Int16]` for `sint16` values).
+	/// - Returns: True when the value was added.
+	@discardableResult
+	func addDeveloperData(_ value: Any, description: Mesg) -> Bool {
+		let fieldDescription = FieldDescriptionMesg(mesg: description)
+		guard let dataIndex = fieldDescription.getDeveloperDataIndex() else { return false }
+		let developerDataId = DeveloperDataIdMesg()
+		try? developerDataId.setDeveloperDataIndex(dataIndex)
+		let field = DeveloperField(fieldDescription: fieldDescription, developerDataIdMesg: developerDataId)
+		let values: [Any] = value is String ? [value] : (value as? [Any] ?? [value])
+		for (index, item) in values.enumerated() {
+			do {
+				try field.setValue(index: index, value: item)
+			} catch {
+				return false
+			}
+		}
+		profileMesg.setDeveloperField(field)
+		if let decoded = AGFitGarminReader.developerValue(field) {
+			developerValues.append(decoded)
+		}
+		return true
+	}
+
 	private func markChanged(_ fieldNumber: UInt8) {
 		removedFields.remove(fieldNumber)
 		if definition?.fieldDefinitions.contains(where: { $0.num == fieldNumber }) == true {
@@ -105,6 +131,17 @@ extension AGFitGarminMessage {
 	}
 
 	// MARK: - New messages
+
+	/// A new message with no fields, of the profile message type `number`, for example `.session`.
+	static func new(_ number: MesgNum) -> AGFitGarminMessage {
+		let name = Factory.createMesg(mesgNum: number.rawValue).name
+		return AGFitGarminMessage(newMessage: Factory.createDefaultMesg(mesgName: name, mesgNum: number.rawValue))
+	}
+
+	/// Sets a date field. Nil removes the field.
+	func setDate(_ fieldNumber: UInt8, _ date: Date?) {
+		setValue(fieldNumber, date.map(AGFitGarminValue.fitTime))
+	}
 
 	/// A new message with copies of the stored fields and the developer fields of this message.
 	///

@@ -6,7 +6,6 @@
 //
 
 import XCTest
-import FitDataProtocol
 @testable import AGFitCore
 
 /// Tests that a FIT file keeps all its messages and values after a load and a save.
@@ -54,9 +53,9 @@ final class AGFitRoundTripTests: XCTestCase {
 
 			// The writer moves messages 206 and 207 to the start of the file. Compare those without their position.
 			let unordered = FitMessageComparison.unorderedMessageNumbers
-			func text(_ messages: [FitMessage], ordered: Bool) -> [AGFitGoldenMessage] {
+			func text(_ messages: [AGFitMessage], ordered: Bool) -> [AGFitGoldenMessage] {
 				let list = messages.filter { unordered.contains($0.globalNumber) != ordered }
-				let text = AGFitGoldenMessage.list(list.map(AGFitMessage.init))
+				let text = AGFitGoldenMessage.list(list)
 				return ordered ? text : text.sorted { $0.summary < $1.summary }
 			}
 			let textDifferences = AGFitGoldenJSON.differences("messages", expected: text(original.messages, ordered: true),
@@ -72,7 +71,7 @@ final class AGFitRoundTripTests: XCTestCase {
 	/// The ELEMNT file has messages without a decoder. The reader must keep them.
 	func testReaderKeepsUnknownWahooMessages() throws {
 		let original = try read(try XCTUnwrap(URL.fitURL(name: Self.elemntFileName, ext: "fit")))
-		let unknownNumbers = Set(original.messages.compactMap { ($0 as? UnknownMessage)?.messageNumber })
+		let unknownNumbers = Set(original.messages.filter { $0.kind == .unknown }.map(\.globalNumber))
 		XCTAssertTrue(unknownNumbers.isSuperset(of: [65_281, 65_284, 65_285]), "\(unknownNumbers.sorted())")
 	}
 
@@ -103,8 +102,8 @@ final class AGFitRoundTripTests: XCTestCase {
 	func testRebuildSummaryMatchesOriginal() throws {
 		let original = try read(try XCTUnwrap(URL.fitURL(name: Self.elemntFileName, ext: "fit")))
 
-		let rebuild = AGFitSummaryRebuilder().rebuild(messages: original.messages.map(AGFitMessage.init))
-		let savedURL = try write(rebuild.messages.fitMessages, fieldDescriptions: original.fieldDescriptions)
+		let rebuild = AGFitSummaryRebuilder().rebuild(messages: original.messages)
+		let savedURL = try write(rebuild.messages, fieldDescriptions: original.fieldDescriptions)
 		let saved = try read(savedURL)
 
 		let otherDifferences = FitMessageComparison.differences(original: original.messages,
@@ -132,18 +131,18 @@ final class AGFitRoundTripTests: XCTestCase {
 	// MARK: - Helpers
 
 	struct ReadResult {
-		let messages: [FitMessage]
-		let fieldDescriptions: [FieldDescriptionMessage]
+		let messages: [AGFitMessage]
+		let fieldDescriptions: [AGFitFieldDescription]
 	}
 
 	func read(_ url: URL) throws -> ReadResult {
 		let reader = AGFitReader(fileUrl: url, keepsUnknownMessages: true)
 		reader.read()
-		XCTAssertFalse(reader.fitMessages.isEmpty, "No messages in \(url.lastPathComponent)")
-		return ReadResult(messages: reader.fitMessages, fieldDescriptions: reader.fieldDescriptions)
+		XCTAssertFalse(reader.messages.isEmpty, "No messages in \(url.lastPathComponent)")
+		return ReadResult(messages: reader.messages, fieldDescriptions: reader.fieldDescriptions)
 	}
 
-	func write(_ messages: [FitMessage], fieldDescriptions: [FieldDescriptionMessage]) throws -> URL {
+	func write(_ messages: [AGFitMessage], fieldDescriptions: [AGFitFieldDescription]) throws -> URL {
 		let url = try XCTUnwrap(URL.tempFitFile())
 		tempURLs.append(url)
 		let writer = AGFitWriter(fileURL: url)

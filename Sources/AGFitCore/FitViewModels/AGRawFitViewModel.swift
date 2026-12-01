@@ -26,7 +26,7 @@ public class AGRawFitViewModel: NSObject {
 
 	/// Keeps the developer field descriptions of the file that `reader` read, so that a save can write the developer data.
 	public func keepFieldDescriptions(of reader: AGFitReader) {
-		fieldDescriptions = reader.descriptions
+		fieldDescriptions = reader.fieldDescriptions
 	}
 
 	// MARK: - Paused Record conversion

@@ -8,81 +8,62 @@
 import XCTest
 @testable import AGFitCore
 
-/// Tests the Garmin backend of `AGFitReader` (migration plan, Phase 3).
+/// Tests `AGFitReader` and `AGFitGarminReader`, the Garmin FIT SDK decoder.
 final class AGFitGarminReaderTests: XCTestCase {
 
 	private func read(_ fixture: AGFitFixture,
-					  backend: AGFitBackend,
 					  keepsUnknownMessages: Bool = true,
 					  filter: AGFitReadFilter = .all) throws -> [AGFitMessage] {
-		let reader = AGFitReader(fileUrl: try fixture.url, keepsUnknownMessages: keepsUnknownMessages, backend: backend)
+		let reader = AGFitReader(fileUrl: try fixture.url, keepsUnknownMessages: keepsUnknownMessages)
 		reader.read(filter: filter)
 		return reader.messages
 	}
 
-	func testBothBackendsGiveTheSameMessagesInTheSameOrder() throws {
-		for fixture in AGFitFixture.allCases {
-			let fork = try read(fixture, backend: .fitDataProtocol)
-			let garmin = try read(fixture, backend: .garmin)
-			XCTAssertEqual(garmin.map(\.globalNumber), fork.map(\.globalNumber), fixture.rawValue)
-			XCTAssertTrue(garmin.allSatisfy { $0.backend == .garmin })
-		}
-	}
-
 	func testFieldDescriptionsAreNotMessages() throws {
-		let garmin = try read(.veloscope, backend: .garmin)
-		XCTAssertFalse(garmin.contains { $0.globalNumber == 206 })
-		XCTAssertTrue(garmin.contains { $0.globalNumber == 207 })
+		let reader = AGFitReader(fileUrl: try AGFitFixture.veloscope.url, keepsUnknownMessages: true)
+		reader.read()
+		XCTAssertFalse(reader.messages.contains { $0.globalNumber == 206 })
+		XCTAssertTrue(reader.messages.contains { $0.globalNumber == 207 })
+		XCTAssertFalse(reader.fieldDescriptions.isEmpty)
 	}
 
 	/// The decoder does not set the local message number. The reader reads it from the record header,
 	/// so each message gets its own definition.
 	func testEachMessageHasItsOwnDefinition() throws {
-		let garmin = try read(.wahoo2022, backend: .garmin)
-		for message in garmin.prefix(200) {
-			let definition = try XCTUnwrap(message.garminMessage?.definition)
+		let messages = try read(.wahoo2022)
+		for message in messages.prefix(200) {
+			let definition = try XCTUnwrap(message.garminMessage.definition)
 			XCTAssertEqual(definition.globalMessageNumber, message.globalNumber)
 		}
 	}
 
-	func testRawFieldsAreTheSameAsTheFork() throws {
-		let fork = try read(.wahoo2022, backend: .fitDataProtocol)
-		let garmin = try read(.wahoo2022, backend: .garmin)
-		for (forkMessage, garminMessage) in zip(fork, garmin) {
-			XCTAssertEqual(garminMessage.fieldNumbers, forkMessage.fieldNumbers, "message \(forkMessage.globalNumber)")
-			for field in forkMessage.fieldNumbers {
-				XCTAssertEqual(garminMessage.rawData(for: field), forkMessage.rawData(for: field), "message \(forkMessage.globalNumber) field \(field)")
-			}
-		}
-	}
-
+	/// A Paused Record (65280) has the Record fields and the developer fields.
 	func testPausedRecordsHaveTheRecordFields() throws {
-		let fork = try read(.elemntRoam, backend: .fitDataProtocol).compactMap(AGFitRecord.init).filter(\.isPaused)
-		let garmin = try read(.elemntRoam, backend: .garmin).compactMap(AGFitRecord.init).filter(\.isPaused)
-		XCTAssertGreaterThan(garmin.count, 0)
-		XCTAssertEqual(garmin.count, fork.count)
-		for (forkRecord, garminRecord) in zip(fork, garmin) {
-			XCTAssertEqual(garminRecord.message.kind, .pausedRecord)
-			XCTAssertEqual(garminRecord.timestamp, forkRecord.timestamp)
-			XCTAssertEqual(garminRecord.distance?.value ?? -1, forkRecord.distance?.value ?? -1, accuracy: 0.011)
-			XCTAssertEqual(garminRecord.heartRate?.value, forkRecord.heartRate?.value)
-			XCTAssertEqual(garminRecord.power?.value, forkRecord.power?.value)
-			XCTAssertEqual(garminRecord.message.devDataFields, forkRecord.message.devDataFields)
-		}
+		let paused = try read(.elemntRoam).compactMap(AGFitRecord.init).filter(\.isPaused)
+		XCTAssertEqual(paused.count, 1_722)
+		XCTAssertTrue(paused.allSatisfy { $0.message.kind == .pausedRecord && $0.timestamp != nil })
+		XCTAssertTrue(paused.contains { $0.distance != nil })
+		XCTAssertTrue(paused.contains { $0.heartRate != nil })
 	}
 
 	func testUnknownMessagesAreKeptOnlyWhenAsked() throws {
-		let all = try read(.elemntRoam, backend: .garmin, keepsUnknownMessages: true)
-		let known = try read(.elemntRoam, backend: .garmin, keepsUnknownMessages: false)
+		let all = try read(.elemntRoam, keepsUnknownMessages: true)
+		let known = try read(.elemntRoam, keepsUnknownMessages: false)
 		XCTAssertTrue(all.contains { $0.kind == .unknown })
 		XCTAssertFalse(known.contains { $0.kind == .unknown })
 		XCTAssertEqual(known.filter { $0.kind == .pausedRecord }.count, all.filter { $0.kind == .pausedRecord }.count)
 	}
 
 	func testSummaryFilter() throws {
-		let summary = try read(.elemntRoam, backend: .garmin, filter: .summary)
+		let summary = try read(.elemntRoam, filter: .summary)
 		XCTAssertFalse(summary.isEmpty)
 		XCTAssertTrue(summary.allSatisfy { [18, 19, 23].contains($0.globalNumber) })
+	}
+
+	func testRecordsFilter() throws {
+		let records = try read(.elemntRoam, filter: .records)
+		XCTAssertFalse(records.isEmpty)
+		XCTAssertTrue(records.allSatisfy { $0.globalNumber == 20 })
 	}
 
 	func testBadCrcDoesNotStopTheRead() throws {
@@ -92,19 +73,9 @@ final class AGFitGarminReaderTests: XCTestCase {
 		try data.write(to: url)
 		defer { try? FileManager.default.removeItem(at: url) }
 
-		let reader = AGFitReader(fileUrl: url, keepsUnknownMessages: true, backend: .garmin)
+		let reader = AGFitReader(fileUrl: url, keepsUnknownMessages: true)
 		reader.read()
-		XCTAssertEqual(reader.messages.count, try read(.stradale, backend: .garmin).count)
-	}
-
-	func testWriterRefusesMessagesFromTwoBackends() throws {
-		let garmin = try read(.stradale, backend: .garmin)
-		let fork = try read(.stradale, backend: .fitDataProtocol)
-		let url = FileManager.default.temporaryDirectory.appending(path: "mixed-\(UUID().uuidString).fit")
-		let error = AGFitWriter(fileURL: url).write(messages: garmin + fork.suffix(1), fieldDescriptions: [])
-		guard case .MixedBackends? = error else {
-			return XCTFail("Expected MixedBackends, got \(String(describing: error))")
-		}
-		XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+		XCTAssertNil(reader.error)
+		XCTAssertEqual(reader.messages.count, try read(.stradale).count)
 	}
 }

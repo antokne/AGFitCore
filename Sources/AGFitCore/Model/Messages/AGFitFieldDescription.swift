@@ -6,37 +6,35 @@
 //
 
 import Foundation
-import FitDataProtocol
 import FITSwiftSDK
 
 /// A developer field description (message 206).
 ///
 /// The reader does not put field descriptions in the message list. A writer needs them to write developer data.
 public struct AGFitFieldDescription {
-	/// The fork message, or nil when the Garmin backend decoded the field description.
-	let fieldDescription: FieldDescriptionMessage?
 
-	/// The Garmin message (206), or nil when the fork decoded the field description.
-	let garminMessage: Mesg?
-
-	init(_ fieldDescription: FieldDescriptionMessage) {
-		self.fieldDescription = fieldDescription
-		self.garminMessage = nil
-	}
+	/// The Garmin message (206).
+	let garminMessage: Mesg
 
 	init(garminMessage: Mesg) {
-		self.fieldDescription = nil
 		self.garminMessage = garminMessage
+	}
+
+	/// The developer data index.
+	var developerDataIndex: UInt8? {
+		FieldDescriptionMesg(mesg: garminMessage).getDeveloperDataIndex()
 	}
 
 	/// The developer field number.
 	var definitionNumber: UInt8? {
-		fieldDescription?.definitionNumber ?? garminMessage.flatMap { FieldDescriptionMesg(mesg: $0).getFieldDefinitionNumber() }
+		FieldDescriptionMesg(mesg: garminMessage).getFieldDefinitionNumber()
 	}
 
 	/// The global number of the message that has this developer field.
 	var nativeMessageNumber: UInt16? {
-		fieldDescription?.messageNumber ?? garminMessage.flatMap { FieldDescriptionMesg(mesg: $0).getNativeMesgNum()?.rawValue }
+		garminMessage.getField(fieldNum: FieldDescriptionMesg.nativeMesgNumFieldNum)?.getValue(index: 0)
+			.flatMap(AGFitGarminValue.double)
+			.map { UInt16($0) }
 	}
 }
 
@@ -64,13 +62,35 @@ extension AGFitFieldDescription {
 		 messageNumber: UInt16? = nil,
 		 units: String? = nil,
 		 baseType: AGFitBaseType) {
-		self.init(FieldDescriptionMessage(dataIndex: developerDataIndex,
-										  definitionNumber: fieldDefinitionNumber,
-										  fieldName: name,
-										  baseInfo: BaseTypeData(type: baseType.baseType),
-										  units: units,
-										  baseUnits: nil,
-										  messageNumber: messageNumber,
-										  fieldNumber: nil))
+		let description = FieldDescriptionMesg()
+		try? description.setDeveloperDataIndex(developerDataIndex)
+		try? description.setFieldDefinitionNumber(fieldDefinitionNumber)
+		try? description.setFitBaseTypeId(baseType.fitBaseType)
+		try? description.setFieldName(index: 0, value: name)
+		if let units {
+			try? description.setUnits(index: 0, value: units)
+		}
+		if let messageNumber {
+			try? description.setFieldValue(fieldNum: FieldDescriptionMesg.nativeMesgNumFieldNum, value: messageNumber)
+		}
+		self.init(garminMessage: description)
+	}
+}
+
+private extension AGFitBaseType {
+	/// The FIT `fit_base_type` value, with the endian bit for multi-byte types.
+	var fitBaseType: FitBaseType {
+		switch self {
+		case .enumType: .enum
+		case .sint8: .sint8
+		case .uint8: .uint8
+		case .sint16: .sint16
+		case .uint16: .uint16
+		case .sint32: .sint32
+		case .uint32: .uint32
+		case .string: .string
+		case .float32: .float32
+		case .float64: .float64
+		}
 	}
 }

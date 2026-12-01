@@ -10,8 +10,8 @@ import FITSwiftSDK
 
 /// Makes the stored bytes of a field again from the raw values that the Garmin SDK decoded.
 ///
-/// The SDK does not keep the bytes of a message. The timeline detail shows the bytes, and the
-/// fork gives them, so this type makes them from the raw values, the size and the byte order.
+/// The SDK does not keep the bytes of a message. The timeline detail shows the bytes, as in
+/// AGFitCore 1.x (FitDataProtocol), so this type makes them from the raw values, the size and the byte order.
 enum AGFitGarminRawBytes {
 
 	/// - Parameter field: The decoded field, or nil when the SDK removed it because all its values are invalid.

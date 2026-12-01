@@ -6,22 +6,17 @@
 //
 
 import Foundation
-import FitDataProtocol
 import FITSwiftSDK
 import FitnessUnits
-import AntMessageProtocol
 
 /// The typed message for a File ID message (0).
 public struct AGFitFileId: AGFitTypedMessage {
 	public let message: AGFitMessage
-	/// The fork message, or nil when the Garmin backend decoded the message.
-	let fileId: FileIdMessage?
 
 	/// The typed message for `message`, or nil when it is not a File ID message.
 	public init?(_ message: AGFitMessage) {
 		guard message.kind == .fileId else { return nil }
 		self.message = message
-		self.fileId = message.fitMessage as? FileIdMessage
 	}
 }
 
@@ -30,31 +25,31 @@ public struct AGFitFileId: AGFitTypedMessage {
 extension AGFitFileId {
 
 	var fileCreationDate: Date? {
-		fileId?.fileCreationDate?.recordDate ?? garmin?.date(FileIdMesg.timeCreatedFieldNum)
+		garmin.date(FileIdMesg.timeCreatedFieldNum)
 	}
 
 	var deviceSerialNumber: UInt32? {
-		fileId?.deviceSerialNumber ?? garmin?.integer(FileIdMesg.serialNumberFieldNum, as: UInt32.self)
+		garmin.integer(FileIdMesg.serialNumberFieldNum, as: UInt32.self)
 	}
 
 	var productName: String? {
-		fileId?.productName ?? garmin?.string(FileIdMesg.productNameFieldNum)
+		garmin.string(FileIdMesg.productNameFieldNum)
 	}
 
 	var product: UInt16? {
-		fileId?.product ?? garmin?.integer(FileIdMesg.productFieldNum, as: UInt16.self)
+		garmin.integer(FileIdMesg.productFieldNum, as: UInt16.self)
 	}
 
 	var manufacturer: AGFitManufacturer? {
-		fileId?.manufacturer.map { AGFitManufacturer(id: $0.manufacturerID, name: $0.name) } ?? garmin?.manufacturer(FileIdMesg.manufacturerFieldNum)
+		garmin.manufacturer(FileIdMesg.manufacturerFieldNum)
 	}
 
 	var fileNumber: UInt16? {
-		fileId?.fileNumber ?? garmin?.integer(FileIdMesg.numberFieldNum, as: UInt16.self)
+		garmin.integer(FileIdMesg.numberFieldNum, as: UInt16.self)
 	}
 
 	var fileType: AGFitEnumValue? {
-		fileId?.fileType.map { AGFitEnumValue(rawValue: Int($0.rawValue)) } ?? garmin?.enumValue(FileIdMesg.typeFieldNum)
+		garmin.enumValue(FileIdMesg.typeFieldNum)
 	}
 }
 
@@ -69,12 +64,14 @@ extension AGFitFileId {
 	///   - creationDate: The time the file was created.
 	///   - manufacturerId: The FIT manufacturer. An unknown value gives the manufacturer "unknown".
 	init(productName: String?, creationDate: Date, manufacturerId: Int = 0) {
-		let manufacturer = Manufacturer.supportedManufacturers.first { $0.manufacturerID == manufacturerId } ?? Manufacturer.unknown
-		let fileId = FileIdMessage(fileCreationDate: FitTime(date: creationDate),
-								   manufacturer: manufacturer,
-								   fileType: .activity,
-								   productName: productName)
+		let fileId = AGFitGarminMessage.new(.fileId)
+		fileId.setDate(FileIdMesg.timeCreatedFieldNum, creationDate)
+		// An unknown manufacturer is 0, as before.
+		let isKnown = AGFitEnumNames.manufacturer[manufacturerId] != nil
+		fileId.setValue(FileIdMesg.manufacturerFieldNum, isKnown ? UInt16(manufacturerId) : 0)
+		fileId.setValue(FileIdMesg.typeFieldNum, FITSwiftSDK.File.activity.rawValue)
+		fileId.setValue(FileIdMesg.productNameFieldNum, productName)
 		self.message = AGFitMessage(fileId)
-		self.fileId = fileId
 	}
+
 }

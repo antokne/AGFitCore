@@ -20,8 +20,9 @@ let package = Package(
         // Dependencies declare other packages that this package depends on.
         // .package(url: /* package url */, from: "1.0.0"),
 		.package(url: "https://github.com/antokne/AGCore", branch: "develop"),
-		.package(url: "https://github.com/antokne/FitDataProtocol", branch: "master"),
-		// The Garmin FIT Swift SDK. The version is the FIT profile version. Phase 3 of the migration plan reads files with it.
+		// The unit types of the public API, for example UnitCadence and UnitPercent.
+		.package(url: "https://github.com/FitnessKit/FitnessUnits", from: "3.1.0"),
+		// The Garmin FIT Swift SDK. The version is the FIT profile version.
 		.package(url: "https://github.com/garmin/fit-swift-sdk.git", exact: "21.222.0"),
     ],
     targets: [
@@ -30,7 +31,7 @@ let package = Package(
         .target(
             name: "AGFitCore",
 			dependencies: [.product(name: "AGCore", package: "AGCore"),
-						   .product(name: "FitDataProtocol", package: "FitDataProtocol"),
+						   .product(name: "FitnessUnits", package: "FitnessUnits"),
 						   .product(name: "FITSwiftSDK", package: "fit-swift-sdk")]),
         .testTarget(
             name: "AGFitCoreTests",

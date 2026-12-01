@@ -162,8 +162,6 @@ public struct AGFitPausedRecordConverter {
 		}
 
 		var output = messages
-		// New timer events use the backend of the file.
-		let backend = messages[firstConverted].backend
 
 		// 1 and 2: convert and calculate the distance.
 		var previous = previousRecord(in: messages, before: firstConverted)
@@ -210,7 +208,7 @@ public struct AGFitPausedRecordConverter {
 			}
 		} else if let date = AGFitRecord(messages[firstConverted])?.timestamp {
 			let template = startAfter.flatMap { AGFitEvent(messages[$0]) }
-			insertions.append((firstConverted, AGFitEvent.timer(type: .start, date: date, template: template, backend: backend).message))
+			insertions.append((firstConverted, AGFitEvent.timer(type: .start, date: date, template: template).message))
 		}
 
 		if lastConverted == runEnd {
@@ -220,7 +218,7 @@ public struct AGFitPausedRecordConverter {
 		} else if let nextPaused = nextPausedRecord(in: messages, after: lastConverted),
 				  let date = AGFitRecord(messages[nextPaused])?.timestamp {
 			let template = stopBefore.flatMap { AGFitEvent(messages[$0]) }
-			insertions.append((nextPaused, AGFitEvent.timer(type: stopType, date: date, template: template, backend: backend).message))
+			insertions.append((nextPaused, AGFitEvent.timer(type: stopType, date: date, template: template).message))
 		}
 
 		// Apply the insertions and removals from the end, so the indices stay correct.
