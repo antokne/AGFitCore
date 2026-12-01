@@ -161,14 +161,14 @@ public class AGFitSessionViewModel: NSObject {
 		guard let value = self.powerMetrics[.TSS] else {
 			return "?"
 		}
-		return formatter.formatValue(value: value, using: AGUnitNone.none, usingProvidedUnit: false, withDecimalPoints: 0)
+		return Self.formatNumber(value, fractionDigits: 0)
 	}
 	
 	public var ifFormatted: String {
 		guard let value = self.powerMetrics[.IF] else {
 			return "?"
 		}
-		return formatter.formatValue(value: value, using: AGUnitNone.none, usingProvidedUnit: false, withDecimalPoints: 2)
+		return Self.formatNumber(value, fractionDigits: 2)
 	}
 	
 	public var npFormatted: String {
@@ -189,7 +189,15 @@ public class AGFitSessionViewModel: NSObject {
 		guard let vi = self.powerMetrics[.VI] else {
 			return "?"
 		}
-		return formatter.formatValue(value: vi, using: AGUnitNone.none, usingProvidedUnit: false, withDecimalPoints: 2)
+		return Self.formatNumber(vi, fractionDigits: 2)
+	}
+
+	/// A number with no unit, for example TSS "54" or IF "0.76".
+	///
+	/// `AGFormatter.formatValue` with `AGUnitNone` gives an empty string: `MeasurementFormatter` has no natural scale
+	/// for a custom unit. So these values use a number format.
+	static func formatNumber(_ value: Double, fractionDigits: Int) -> String {
+		value.formatted(.number.precision(.fractionLength(fractionDigits)))
 	}
 	
 	public var ascentFormatted: String {
