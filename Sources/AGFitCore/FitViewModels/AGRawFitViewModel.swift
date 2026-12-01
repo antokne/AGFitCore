@@ -17,8 +17,14 @@ public class AGRawFitViewModel: NSObject {
 	/// The developer field descriptions of the file. A save needs them to write developer data.
 	var fieldDescriptions: [AGFitFieldDescription] = []
 
-	/// True after a conversion changed the messages. The original file does not change.
-	private(set) public var hasConvertedChanges = false
+	/// True after a conversion or a trim changed the messages. The original file does not change.
+	private(set) public var hasEditedChanges = false
+
+	/// The old name of `hasEditedChanges`.
+	@available(*, deprecated, renamed: "hasEditedChanges")
+	public var hasConvertedChanges: Bool {
+		hasEditedChanges
+	}
 
 	public func handleFitMessage(message: AGFitMessage) {
 		allFitMessages.append(message)
@@ -52,7 +58,7 @@ public class AGRawFitViewModel: NSObject {
 	/// Converts the selected Paused Records to Records, then rebuilds the Lap, Session and Activity messages.
 	///
 	/// After a successful conversion, `allFitMessages` holds the new messages,
-	/// and `hasConvertedChanges` is true. The original file does not change.
+	/// and `hasEditedChanges` is true. The original file does not change.
 	///
 	/// - Parameters:
 	///   - rows: The selected rows of the unfiltered table.
@@ -64,7 +70,46 @@ public class AGRawFitViewModel: NSObject {
 		if case .success(let conversion) = result {
 			let rebuild = AGFitSummaryRebuilder(profile: profile, ftp: ftp).rebuild(messages: conversion.messages)
 			allFitMessages = rebuild.messages
-			hasConvertedChanges = true
+			hasEditedChanges = true
+		}
+		return result
+	}
+
+	// MARK: - Trim
+
+	/// Checks the trim points. See `AGFitTrimmer.validate(messages:keepStart:keepEnd:)`.
+	///
+	/// - Parameters:
+	///   - keepStart: The index in `allFitMessages` of the first Record to keep. Nil keeps from the first Record.
+	///   - keepEnd: The index in `allFitMessages` of the last Record to keep. Nil keeps to the last Record.
+	public func validateTrim(keepStart: Int?, keepEnd: Int?) -> Result<ClosedRange<Int>, AGFitTrimSelectionError> {
+		AGFitTrimmer().validate(messages: allFitMessages, keepStart: keepStart, keepEnd: keepEnd)
+	}
+
+	/// Deletes the start or the end of the activity, then rebuilds the Lap, Session and Activity messages.
+	///
+	/// The rebuild recalculates the maximum fields, so a maximum can go down.
+	/// After a successful trim, `allFitMessages` holds the new messages,
+	/// and `hasEditedChanges` is true. The original file does not change.
+	///
+	/// - Parameters:
+	///   - keepStart: The index in `allFitMessages` of the first Record to keep. Nil keeps from the first Record.
+	///   - keepEnd: The index in `allFitMessages` of the last Record to keep. Nil keeps to the last Record.
+	///   - profile: Age, weight and sex for calories. Nil uses the User Profile message of the file, if any.
+	///   - ftp: FTP in watts for IF and TSS. Nil uses the Session threshold power, if any.
+	/// - Returns: The trim, or the reason why the trim is not possible.
+	public func trim(
+		keepStart: Int?,
+		keepEnd: Int?,
+		profile: AGFitProfile?,
+		ftp: Double?
+	) -> Result<AGFitTrim, AGFitTrimSelectionError> {
+		let result = AGFitTrimmer().trim(messages: allFitMessages, keepStart: keepStart, keepEnd: keepEnd)
+		if case .success(let trim) = result {
+			let rebuilder = AGFitSummaryRebuilder(profile: profile, ftp: ftp, maximumRule: .recalculate)
+			let rebuild = rebuilder.rebuild(messages: trim.messages)
+			allFitMessages = rebuild.messages
+			hasEditedChanges = true
 		}
 		return result
 	}
