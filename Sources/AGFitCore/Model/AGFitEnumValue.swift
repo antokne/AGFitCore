@@ -9,7 +9,7 @@ import Foundation
 
 /// A FIT enum value and its display name, for example sport 2 "Cycling".
 ///
-/// The message text uses it. The backend gives the name.
+/// The message text uses it. `AGFitGarminNames` gives the name.
 struct AGFitEnumValue: Equatable {
 	let rawValue: Int
 	let name: String

@@ -7,7 +7,6 @@
 
 import Foundation
 import AGCore
-import AntMessageProtocol
 
 public enum AGFitConverterError: Error {
 	case failedToSaveFit

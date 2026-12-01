@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import FitDataProtocol
 
 /// The fields that `AGFitMessage.copyFields(from:excluding:)` copied.
 public struct AGFitCopiedFields: Equatable {
@@ -24,10 +23,6 @@ public struct AGFitCopiedFields: Equatable {
 		self.developerFields = developerFields
 	}
 
-	init(_ copied: FitMessageCopiedFields) {
-		fieldNumbers = copied.fieldNumbers
-		developerFields = copied.developerFields.map { AGFitDeveloperFieldKey(dataIndex: $0.dataIndex, fieldNumber: $0.fieldNumber) }
-	}
 }
 
 /// Identifies one developer field: the developer data index and the field number.

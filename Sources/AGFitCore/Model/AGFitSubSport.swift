@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import AntMessageProtocol
 
 /// The FIT `sub_sport` value of a message.
 ///
@@ -34,9 +33,4 @@ public struct AGFitSubSport: RawRepresentable, Hashable, Sendable {
 	public static let trackCycling = AGFitSubSport(rawValue: 13)
 	public static let virtualActivity = AGFitSubSport(rawValue: 58)
 	public static let gravelCycling = AGFitSubSport(rawValue: 46)
-
-	/// The fork value, or nil for a value that the fork does not know.
-	var subSport: SubSport? {
-		SubSport(rawValue: rawValue)
-	}
 }

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import FitDataProtocol
 @testable import AGFitCore
 
 /// Compares rebuilt Lap, Session and Activity messages with the original messages, field by field.
@@ -47,7 +46,7 @@ struct AGFitSummaryComparison {
 	private(set) var copied: [FieldResult] = []
 	private(set) var resolvedKnownGaps: [FieldResult] = []
 
-	init(original: [FitMessage], saved: [FitMessage], reports: [AGFitRebuiltMessageReport], knownGaps gapList: [UInt16: Set<UInt8>]) {
+	init(original: [AGFitMessage], saved: [AGFitMessage], reports: [AGFitRebuiltMessageReport], knownGaps gapList: [UInt16: Set<UInt8>]) {
 		let originalSummaries = Self.summaries(in: original)
 		let savedSummaries = Self.summaries(in: saved)
 
@@ -104,11 +103,11 @@ struct AGFitSummaryComparison {
 
 	// MARK: - Helpers
 
-	private static func summaries(in messages: [FitMessage]) -> [FitMessage] {
+	private static func summaries(in messages: [AGFitMessage]) -> [AGFitMessage] {
 		messages.filter { summaryMessageNumbers.contains($0.globalNumber) }
 	}
 
-	private static func matches(_ lhs: FitMessage, _ rhs: FitMessage, field: UInt8, messageNumber: UInt16) -> Bool {
+	private static func matches(_ lhs: AGFitMessage, _ rhs: AGFitMessage, field: UInt8, messageNumber: UInt16) -> Bool {
 		if let left = lhs.rawNumericValue(for: field), let right = rhs.rawNumericValue(for: field) {
 			return abs(left - right) <= tolerance(messageNumber: messageNumber, field: field, original: left)
 		}
@@ -130,7 +129,7 @@ struct AGFitSummaryComparison {
 		}
 	}
 
-	private static func text(_ message: FitMessage, _ field: UInt8) -> String {
+	private static func text(_ message: AGFitMessage, _ field: UInt8) -> String {
 		if let value = message.rawNumericValue(for: field) {
 			return value == value.rounded() ? String(Int64(value)) : String(value)
 		}

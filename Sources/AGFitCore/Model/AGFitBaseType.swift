@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import FitDataProtocol
 
 /// The FIT base type of a developer field, for example `sint16`.
 public enum AGFitBaseType: UInt8, Sendable {
@@ -20,9 +19,4 @@ public enum AGFitBaseType: UInt8, Sendable {
 	case string = 7
 	case float32 = 8
 	case float64 = 9
-
-	/// The fork value. The two types have the same raw values.
-	var baseType: BaseType {
-		BaseType(rawValue: rawValue) ?? .uint8
-	}
 }

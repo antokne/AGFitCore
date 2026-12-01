@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import AntMessageProtocol
 
 /// The manufacturer of a device: the FIT `manufacturer` value and its name.
 public struct AGFitManufacturer: Hashable, Sendable {
@@ -17,10 +16,5 @@ public struct AGFitManufacturer: Hashable, Sendable {
 	public init(id: UInt16, name: String) {
 		self.id = id
 		self.name = name
-	}
-
-	/// The value for the fork.
-	var manufacturer: Manufacturer {
-		Manufacturer(id: id, name: name)
 	}
 }

@@ -1,5 +1,5 @@
 {
-  "originHash" : "52f51d0ef61a38854481b65e9ad59ea7ab1c594435bf5a6f3da5da5f4a4038b7",
+  "originHash" : "3e4462165a1c9ec676f268b63f77662f92d022573ca7d9858e59cac87e479f44",
   "pins" : [
     {
       "identity" : "agcore",
@@ -20,24 +20,6 @@
       }
     },
     {
-      "identity" : "antmessageprotocol",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/FitnessKit/AntMessageProtocol",
-      "state" : {
-        "revision" : "f0350ce0eea3057af8a34b85c0fda25c2052b094",
-        "version" : "1.1.1"
-      }
-    },
-    {
-      "identity" : "datadecoder",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/FitnessKit/DataDecoder",
-      "state" : {
-        "revision" : "8ca8aefc505833d3ca67e6070169472a7103594e",
-        "version" : "5.0.0"
-      }
-    },
-    {
       "identity" : "datebuilder",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/dreymonde/DateBuilder",
@@ -53,15 +35,6 @@
       "state" : {
         "revision" : "0cf6330bdc3bbda1fcb478529a85156361c880cc",
         "version" : "21.222.0"
-      }
-    },
-    {
-      "identity" : "fitdataprotocol",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/antokne/FitDataProtocol",
-      "state" : {
-        "branch" : "master",
-        "revision" : "51caa40786b79ed6bd626351777abdb1ef2d0cc6"
       }
     },
     {

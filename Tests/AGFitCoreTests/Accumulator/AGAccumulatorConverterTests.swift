@@ -8,8 +8,6 @@
 import XCTest
 @testable import AGFitCore
 import AGCore
-import FitDataProtocol
-import AntMessageProtocol
 
 final class AGAccumulatorConverterTests: XCTestCase {
 	
@@ -77,63 +75,63 @@ final class AGAccumulatorConverterTests: XCTestCase {
 		let date = try XCTUnwrap(Calendar.gmt.dateBySettingTimeFrom(timeZone: TimeZone.current, of: dateGmt))
 		
 		// File Id message
-		let fileIdMessage = try XCTUnwrap(fitWriter.messages.first(where: { ($0 as? FileIdMessage) != nil }) as? FileIdMessage)
-		var timeInterval = try XCTUnwrap(fileIdMessage.fileCreationDate?.recordDate?.timeIntervalSinceReferenceDate)
+		let fileIdMessage = try XCTUnwrap(fitWriter.messages.lazy.compactMap(AGFitFileId.init).first)
+		var timeInterval = try XCTUnwrap(fileIdMessage.fileCreationDate?.timeIntervalSinceReferenceDate)
 		XCTAssertEqual(dateGmt.timeIntervalSinceReferenceDate, timeInterval, accuracy: 1)
 		
 		XCTAssertEqual("Road Cycling", fileIdMessage.productName)
-		XCTAssertEqual(FileType.activity, fileIdMessage.fileType)
-		XCTAssertEqual(Manufacturer.unknown, fileIdMessage.manufacturer)
+		XCTAssertEqual(fileIdMessage.fileType?.rawValue, 4) // activity
+		XCTAssertEqual(fileIdMessage.manufacturer?.id, 0) // unknown
 
 		// Sport Message
-		let sportMessage = try XCTUnwrap(fitWriter.messages.first(where: { ($0 as? SportMessage) != nil }) as? SportMessage)
-		XCTAssertEqual(sportMessage.sport?.rawValue, AGFitSport.cycling.rawValue)
-		XCTAssertEqual(sportMessage.subSport?.rawValue, AGFitSubSport.road.rawValue)
+		let sportMessage = try XCTUnwrap(fitWriter.messages.lazy.compactMap(AGFitSportMessage.init).first)
+		XCTAssertEqual(sportMessage.sport?.rawValue, Int(AGFitSport.cycling.rawValue))
+		XCTAssertEqual(sportMessage.subSport?.rawValue, Int(AGFitSubSport.road.rawValue))
 
 		// Event messages
-		let eventMessages = try XCTUnwrap(fitWriter.messages.filter { ($0 as? EventMessage) != nil } as? [EventMessage])
+		let eventMessages = fitWriter.messages.compactMap(AGFitEvent.init)
 		XCTAssertEqual(eventMessages.count, 2)
 
 		// Event Message start
 		var eventMessage = try XCTUnwrap(eventMessages.first)
-		timeInterval = try XCTUnwrap(eventMessage.timeStamp?.recordDate?.timeIntervalSinceReferenceDate)
+		timeInterval = try XCTUnwrap(eventMessage.timestamp?.timeIntervalSinceReferenceDate)
 		XCTAssertEqual(dateGmt.timeIntervalSinceReferenceDate, timeInterval, accuracy: 1)
-		XCTAssertEqual(eventMessage.eventType, EventType.start)
+		XCTAssertEqual(eventMessage.timerEventType, .start)
 
 		// Event Message stopall
 		eventMessage = try XCTUnwrap(eventMessages.last)
-		timeInterval = try XCTUnwrap(eventMessage.timeStamp?.recordDate?.timeIntervalSinceReferenceDate)
+		timeInterval = try XCTUnwrap(eventMessage.timestamp?.timeIntervalSinceReferenceDate)
 		XCTAssertEqual(dateGmt.timeIntervalSinceReferenceDate, timeInterval, accuracy: 1)
-		XCTAssertEqual(eventMessage.eventType, EventType.stopAll)
+		XCTAssertEqual(eventMessage.timerEventType, .stopAll)
 		
 		// Lap message
-		let lapMessage = try XCTUnwrap(fitWriter.messages.first(where: { ($0 as? LapMessage) != nil }) as? LapMessage)
-		timeInterval = try XCTUnwrap(lapMessage.timeStamp?.recordDate?.timeIntervalSinceReferenceDate)
+		let lapMessage = try XCTUnwrap(fitWriter.messages.lazy.compactMap(AGFitLap.init).first)
+		timeInterval = try XCTUnwrap(lapMessage.timestamp?.timeIntervalSinceReferenceDate)
 		XCTAssertEqual(dateGmt.timeIntervalSinceReferenceDate, timeInterval, accuracy: 1)
 		XCTAssertEqual(lapMessage.totalTimerTime?.value, 0)
 		XCTAssertEqual(lapMessage.totalElapsedTime?.value, 0)
-		XCTAssertEqual(lapMessage.eventType, EventType.stop)
+		XCTAssertEqual(lapMessage.eventType?.rawValue, 1) // stop
 		
 
 		// session message
-		let sessionMessage = try XCTUnwrap(fitWriter.messages.first(where: { ($0 as? SessionMessage) != nil }) as? SessionMessage)
-		timeInterval = try XCTUnwrap(sessionMessage.timeStamp?.recordDate?.timeIntervalSinceReferenceDate)
+		let sessionMessage = try XCTUnwrap(fitWriter.messages.lazy.compactMap(AGFitSession.init).first)
+		timeInterval = try XCTUnwrap(sessionMessage.timestamp?.timeIntervalSinceReferenceDate)
 		XCTAssertEqual(dateGmt.timeIntervalSinceReferenceDate, timeInterval, accuracy: 1)
 		XCTAssertEqual(sessionMessage.totalTimerTime?.value, 0)
 		XCTAssertEqual(sessionMessage.totalElapsedTime?.value, 0)
-		XCTAssertEqual(sessionMessage.sport?.rawValue, AGFitSport.cycling.rawValue)
-		XCTAssertEqual(sessionMessage.subSport?.rawValue, AGFitSubSport.road.rawValue)
-		XCTAssertEqual(sessionMessage.eventType, EventType.stop)
+		XCTAssertEqual(sessionMessage.sport?.rawValue, Int(AGFitSport.cycling.rawValue))
+		XCTAssertEqual(sessionMessage.subSport?.rawValue, Int(AGFitSubSport.road.rawValue))
+		XCTAssertEqual(sessionMessage.eventType?.rawValue, 1) // stop
 
 		// activity message
-		let activityMessage = try XCTUnwrap(fitWriter.messages.first(where: { ($0 as? ActivityMessage) != nil }) as? ActivityMessage)
-		timeInterval = try XCTUnwrap(activityMessage.timeStamp?.recordDate?.timeIntervalSinceReferenceDate)
-		let localTimeInterval = try XCTUnwrap(activityMessage.localTimeStamp?.recordDate?.timeIntervalSinceReferenceDate)
+		let activityMessage = try XCTUnwrap(fitWriter.messages.lazy.compactMap(AGFitActivity.init).first)
+		timeInterval = try XCTUnwrap(activityMessage.timestamp?.timeIntervalSinceReferenceDate)
+		let localTimeInterval = try XCTUnwrap(activityMessage.localTimestamp?.timeIntervalSinceReferenceDate)
 		XCTAssertEqual(dateGmt.timeIntervalSinceReferenceDate, timeInterval, accuracy: 1)
-		XCTAssertEqual(activityMessage.event, Event.activity)
+		XCTAssertEqual(activityMessage.event?.rawValue, 26) // activity
 		XCTAssertEqual(activityMessage.numberOfSessions, 1)
-		XCTAssertEqual(activityMessage.activity, Activity.manual)
-		XCTAssertEqual(activityMessage.eventType, EventType.stop)
+		XCTAssertEqual(activityMessage.activity?.rawValue, 0) // manual
+		XCTAssertEqual(activityMessage.eventType?.rawValue, 1) // stop
 		let diff = -TimeInterval(TimeZone.current.secondsFromGMT())
 		XCTAssertEqual(timeInterval - localTimeInterval, diff, accuracy: 1)
 	}
@@ -199,76 +197,76 @@ final class AGAccumulatorConverterTests: XCTestCase {
 		XCTAssertEqual(fitWriter.messages.count, 19)
 		
 		// File Id message
-		let fileIdMessage = try XCTUnwrap(fitWriter.messages.first(where: { ($0 as? FileIdMessage) != nil }) as? FileIdMessage)
-		var timeInterval = try XCTUnwrap(fileIdMessage.fileCreationDate?.recordDate?.timeIntervalSinceReferenceDate)
+		let fileIdMessage = try XCTUnwrap(fitWriter.messages.lazy.compactMap(AGFitFileId.init).first)
+		var timeInterval = try XCTUnwrap(fileIdMessage.fileCreationDate?.timeIntervalSinceReferenceDate)
 		XCTAssertEqual(dateGmt.timeIntervalSinceReferenceDate, timeInterval, accuracy: 1)
 		
 		XCTAssertEqual("Road Cycling", fileIdMessage.productName)
-		XCTAssertEqual(FileType.activity, fileIdMessage.fileType)
-		XCTAssertEqual(Manufacturer.unknown, fileIdMessage.manufacturer)
+		XCTAssertEqual(fileIdMessage.fileType?.rawValue, 4) // activity
+		XCTAssertEqual(fileIdMessage.manufacturer?.id, 0) // unknown
 		
 		// Sport Message
-		let sportMessage = try XCTUnwrap(fitWriter.messages.first(where: { ($0 as? SportMessage) != nil }) as? SportMessage)
-		XCTAssertEqual(sportMessage.sport?.rawValue, AGFitSport.cycling.rawValue)
-		XCTAssertEqual(sportMessage.subSport?.rawValue, AGFitSubSport.road.rawValue)
+		let sportMessage = try XCTUnwrap(fitWriter.messages.lazy.compactMap(AGFitSportMessage.init).first)
+		XCTAssertEqual(sportMessage.sport?.rawValue, Int(AGFitSport.cycling.rawValue))
+		XCTAssertEqual(sportMessage.subSport?.rawValue, Int(AGFitSubSport.road.rawValue))
 		
 		// Event messages
-		let eventMessages = try XCTUnwrap(fitWriter.messages.filter { ($0 as? EventMessage) != nil } as? [EventMessage])
+		let eventMessages = fitWriter.messages.compactMap(AGFitEvent.init)
 		XCTAssertEqual(eventMessages.count, 4)
 		
 		// Event Message start
 		var eventMessage = try XCTUnwrap(eventMessages.first)
-		timeInterval = try XCTUnwrap(eventMessage.timeStamp?.recordDate?.timeIntervalSinceReferenceDate)
+		timeInterval = try XCTUnwrap(eventMessage.timestamp?.timeIntervalSinceReferenceDate)
 		XCTAssertEqual(dateGmt.timeIntervalSinceReferenceDate, timeInterval, accuracy: 1)
-		XCTAssertEqual(eventMessage.eventType, EventType.start)
+		XCTAssertEqual(eventMessage.timerEventType, .start)
 		
 		// record messages
-		let recordMessages = try XCTUnwrap(fitWriter.messages.filter { ($0 as? RecordMessage) != nil } as? [RecordMessage])
+		let recordMessages = fitWriter.messages.compactMap(AGFitRecord.init)
 		XCTAssertEqual(recordMessages.count, 10)
 		
 		let lastRecordMessage = try XCTUnwrap(recordMessages.last)
 		
-		let lastRecordMessageDate = try XCTUnwrap(lastRecordMessage.timeStamp?.recordDate)
+		let lastRecordMessageDate = try XCTUnwrap(lastRecordMessage.timestamp)
 
 		// Event Message stopall
 		eventMessage = try XCTUnwrap(eventMessages.last)
-		timeInterval = try XCTUnwrap(eventMessage.timeStamp?.recordDate?.timeIntervalSinceReferenceDate)
+		timeInterval = try XCTUnwrap(eventMessage.timestamp?.timeIntervalSinceReferenceDate)
 		XCTAssertEqual(lastRecordMessageDate.timeIntervalSinceReferenceDate, timeInterval, accuracy: 1)
-		XCTAssertEqual(eventMessage.eventType, EventType.stopAll)
+		XCTAssertEqual(eventMessage.timerEventType, .stopAll)
 		
 		// Lap message
-		let lapMessage = try XCTUnwrap(fitWriter.messages.first(where: { ($0 as? LapMessage) != nil }) as? LapMessage)
-		timeInterval = try XCTUnwrap(lapMessage.timeStamp?.recordDate?.timeIntervalSinceReferenceDate)
+		let lapMessage = try XCTUnwrap(fitWriter.messages.lazy.compactMap(AGFitLap.init).first)
+		timeInterval = try XCTUnwrap(lapMessage.timestamp?.timeIntervalSinceReferenceDate)
 		XCTAssertEqual(lastRecordMessageDate.timeIntervalSinceReferenceDate, timeInterval, accuracy: 1)
 		XCTAssertEqual(lapMessage.totalTimerTime?.value, 10)
 		XCTAssertEqual(lapMessage.totalElapsedTime?.value, 15)
 		XCTAssertEqual(lapMessage.totalDistance?.value, 10)
-		XCTAssertEqual(lapMessage.eventType, EventType.stop)
+		XCTAssertEqual(lapMessage.eventType?.rawValue, 1) // stop
 		XCTAssertEqual(lapMessage.averageSpeed?.value, 1)
 		XCTAssertEqual(lapMessage.maximumSpeed?.value, 1)
 
 		
 		// session message
-		let sessionMessage = try XCTUnwrap(fitWriter.messages.first(where: { ($0 as? SessionMessage) != nil }) as? SessionMessage)
-		timeInterval = try XCTUnwrap(sessionMessage.timeStamp?.recordDate?.timeIntervalSinceReferenceDate)
+		let sessionMessage = try XCTUnwrap(fitWriter.messages.lazy.compactMap(AGFitSession.init).first)
+		timeInterval = try XCTUnwrap(sessionMessage.timestamp?.timeIntervalSinceReferenceDate)
 		XCTAssertEqual(lastRecordMessageDate.timeIntervalSinceReferenceDate, timeInterval, accuracy: 1)
 		XCTAssertEqual(sessionMessage.totalTimerTime?.value, 10)
 		XCTAssertEqual(sessionMessage.totalElapsedTime?.value, 15)
 		XCTAssertEqual(sessionMessage.totalDistance?.value, 10)
-		XCTAssertEqual(sessionMessage.sport?.rawValue, AGFitSport.cycling.rawValue)
-		XCTAssertEqual(sessionMessage.subSport?.rawValue, AGFitSubSport.road.rawValue)
-		XCTAssertEqual(sessionMessage.eventType, EventType.stop)
+		XCTAssertEqual(sessionMessage.sport?.rawValue, Int(AGFitSport.cycling.rawValue))
+		XCTAssertEqual(sessionMessage.subSport?.rawValue, Int(AGFitSubSport.road.rawValue))
+		XCTAssertEqual(sessionMessage.eventType?.rawValue, 1) // stop
 		XCTAssertEqual(sessionMessage.averageSpeed?.value, 1)
 		XCTAssertEqual(sessionMessage.maximumSpeed?.value, 1)
 		
 		// activity message
-		let activityMessage = try XCTUnwrap(fitWriter.messages.first(where: { ($0 as? ActivityMessage) != nil }) as? ActivityMessage)
-		timeInterval = try XCTUnwrap(activityMessage.timeStamp?.recordDate?.timeIntervalSinceReferenceDate)
+		let activityMessage = try XCTUnwrap(fitWriter.messages.lazy.compactMap(AGFitActivity.init).first)
+		timeInterval = try XCTUnwrap(activityMessage.timestamp?.timeIntervalSinceReferenceDate)
 		XCTAssertEqual(lastRecordMessageDate.timeIntervalSinceReferenceDate, timeInterval, accuracy: 1)
-		XCTAssertEqual(activityMessage.event, Event.activity)
+		XCTAssertEqual(activityMessage.event?.rawValue, 26) // activity
 		XCTAssertEqual(activityMessage.numberOfSessions, 1)
-		XCTAssertEqual(activityMessage.activity, Activity.manual)
-		XCTAssertEqual(activityMessage.eventType, EventType.stop)
+		XCTAssertEqual(activityMessage.activity?.rawValue, 0) // manual
+		XCTAssertEqual(activityMessage.eventType?.rawValue, 1) // stop
 		XCTAssertEqual(activityMessage.totalTimerTime?.value, 10)
 	}
 	
@@ -332,9 +330,10 @@ final class AGAccumulatorConverterTests: XCTestCase {
 		let result = await converter.convertToFitMessages()
 		XCTAssertNil(result)
 		
-		XCTAssertEqual(fitWriter.messages.count, 12)
+		// 12 messages and the developer data ID message.
+		XCTAssertEqual(fitWriter.messages.count, 13)
 		
-		let recordMessages = fitWriter.messages.filter { $0 as? RecordMessage != nil }
+		let recordMessages = fitWriter.messages.filter { $0.kind == .record }
 		XCTAssertEqual(recordMessages.count, 5)
 		
 		_ = try XCTUnwrap(recordMessages.first)
@@ -396,7 +395,8 @@ final class AGAccumulatorConverterTests: XCTestCase {
 		let result = await converter.convertToFitMessages()
 		XCTAssertNil(result)
 		
-		XCTAssertEqual(fitWriter.messages.count, 12)
+		// 12 messages and the developer data ID message.
+		XCTAssertEqual(fitWriter.messages.count, 13)
 		
 		// Now actually write file
 		let writeResult = fitWriter.write()
@@ -404,12 +404,12 @@ final class AGAccumulatorConverterTests: XCTestCase {
 		
 		let fitFileReader2 = AGFitReader(fileUrl: url)
 		fitFileReader2.read()
-		let messageCount2 = fitFileReader2.fitMessages.count
+		let messageCount2 = fitFileReader2.messages.count
 		
 		XCTAssertEqual(messageCount2, 13)
 
 		
-		let recordMessages = fitFileReader2.fitMessages.filter { $0 as? RecordMessage != nil }
+		let recordMessages = fitFileReader2.messages.filter { $0.kind == .record }
 		XCTAssertEqual(recordMessages.count, 5)
 		
 		let firstRecordMessage = try XCTUnwrap(recordMessages.first)

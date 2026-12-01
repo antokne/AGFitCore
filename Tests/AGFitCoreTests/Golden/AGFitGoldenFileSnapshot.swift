@@ -11,7 +11,7 @@ import Foundation
 /// The golden snapshot of one FIT file: what the app shows for it.
 ///
 /// It has the message counts and order, the timeline text of each message, the summary card values,
-/// and the chart samples. The Garmin SDK backend must give the same snapshot (migration plan, Phase 1).
+/// and the chart samples.
 struct AGFitGoldenFileSnapshot: AGFitGoldenSnapshotProtocol {
 	var environment: AGFitGoldenEnvironment
 	/// Message count by global message number. The key is the number as text.
@@ -33,10 +33,10 @@ struct AGFitGoldenFileSnapshot: AGFitGoldenSnapshotProtocol {
 	///
 	/// The snapshot reads the message text after it makes the view models, as the app shows the timeline after the read.
 	/// This order is important: `AGFitActivityViewModel` sets the formatter time zone.
-	init(url: URL, backend: AGFitBackend = .garmin) {
+	init(url: URL) {
 		let rawModel = AGRawFitViewModel()
 		let models = AGFitFileContents(rawFitViewModel: rawModel)
-		models.read(from: url, backend: backend)
+		models.read(from: url)
 		let messages = rawModel.allFitMessages
 		environment = .current
 

@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import FitDataProtocol
+@testable import AGFitCore
 
-/// Compares two lists of FIT messages field by field, with the raw bytes.
+/// Compares two lists of FIT messages field by field, with the stored values.
 ///
 /// The FIT encoder moves all developer data ID messages (207) and field description messages (206) to the start of the file.
 /// Thus the comparison checks those messages without their position. It checks all other messages in order.
@@ -36,8 +36,8 @@ struct FitMessageComparison {
 	///   - skippedMessageNumbers: Message numbers to leave out of the field comparison, for example rebuilt Lap and Session messages.
 	///     The comparison still checks that these messages are at the same positions.
 	/// - Returns: All differences. An empty list means that the lists are the same.
-	static func differences(original: [FitMessage],
-							other: [FitMessage],
+	static func differences(original: [AGFitMessage],
+							other: [AGFitMessage],
 							skippedMessageNumbers: Set<UInt16> = []) -> [Difference] {
 		var differences: [Difference] = []
 
@@ -76,32 +76,14 @@ struct FitMessageComparison {
 	}
 
 	/// The differences between the fields of two messages of the same type.
-	static func fieldDifferences(_ lhs: FitMessage, _ rhs: FitMessage) -> [String] {
-		var result: [String] = []
-		if lhs.byteOrder != rhs.byteOrder {
-			result.append("byte order \(lhs.byteOrder) != \(rhs.byteOrder)")
-		}
-		if lhs.fieldNumbers != rhs.fieldNumbers {
-			result.append("fields \(lhs.fieldNumbers) != \(rhs.fieldNumbers)")
-		}
-		for field in Set(lhs.fieldNumbers).intersection(rhs.fieldNumbers).sorted() where lhs.rawData(for: field) != rhs.rawData(for: field) {
-			result.append("field \(field) bytes \(hex(lhs.rawData(for: field))) != \(hex(rhs.rawData(for: field)))")
-		}
-		if lhs.developerFieldKeys != rhs.developerFieldKeys {
-			result.append("developer fields \(lhs.developerFieldKeys.count) != \(rhs.developerFieldKeys.count)")
-		}
-		for key in lhs.developerFieldKeys where lhs.rawDeveloperData(for: key) != rhs.rawDeveloperData(for: key) {
-			result.append("developer field \(key.dataIndex)/\(key.fieldNumber) bytes \(hex(lhs.rawDeveloperData(for: key))) != \(hex(rhs.rawDeveloperData(for: key)))")
-		}
-		return result
+	static func fieldDifferences(_ lhs: AGFitMessage, _ rhs: AGFitMessage) -> [String] {
+		// The encoder writes little-endian messages, so the comparison uses the stored values, not the bytes.
+		AGFitGarminWriterTests.differences(lhs, rhs, label: "")
 	}
 
-	private static func signature(_ message: FitMessage) -> String {
-		message.fieldNumbers.map { "\($0)=\(hex(message.rawData(for: $0)))" }.joined(separator: ",")
+
+	private static func signature(_ message: AGFitMessage) -> String {
+		message.fieldNumbers.map { "\($0)=\(AGFitGarminWriterTests.rawValues(message.garminMessage, $0))" }.joined(separator: ",")
 	}
 
-	private static func hex(_ data: Data?) -> String {
-		guard let data else { return "nil" }
-		return data.map { String(format: "%02X", $0) }.joined()
-	}
 }

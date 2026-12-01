@@ -8,10 +8,10 @@
 import Foundation
 import FITSwiftSDK
 
-/// Display names of FIT enum values for the Garmin backend.
+/// Display names of FIT enum values.
 ///
-/// The name is the fork name from `AGFitEnumNames`, so both backends show the same text.
-/// For a value that the fork does not know, the name is the Swift case name of the Garmin profile type,
+/// The name is the name from `AGFitEnumNames`, so the text is the same as in AGFitCore 1.x (FitDataProtocol).
+/// For a value that is not in those tables, the name is the Swift case name of the Garmin profile type,
 /// for example "eBiking". For a value that neither knows, the result is nil, and the typed message has no value.
 enum AGFitGarminNames {
 
@@ -47,7 +47,7 @@ enum AGFitGarminNames {
 		AGFitEnumNames.displayMeasure[value] ?? UInt8(exactly: value).flatMap(DisplayMeasure.init(rawValue:)).map(caseName)
 	}
 
-	/// The manufacturer name. The fork gives "Unknown" for a manufacturer that it does not know.
+	/// The manufacturer name. A manufacturer that is not in the table is "Unknown", as in AGFitCore 1.x.
 	static func manufacturer(_ value: Int) -> String {
 		AGFitEnumNames.manufacturer[value] ?? "Unknown"
 	}

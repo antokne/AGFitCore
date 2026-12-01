@@ -9,10 +9,10 @@ import Foundation
 import AGCore
 import FITSwiftSDK
 
-/// The Lap, Session and Activity messages of the Garmin backend (migration plan, Phase 4).
+/// The Lap, Session and Activity messages that the factory makes.
 ///
-/// The messages have the same fields as the fork messages, with one change: the speed is in the standard fields
-/// and in the enhanced fields. The fork writes only the enhanced fields. The summary rebuilder removes each field
+/// The messages have the same fields as in AGFitCore 1.x, with one change: the speed is in the standard fields
+/// and in the enhanced fields. AGFitCore 1.x wrote only the enhanced fields. The summary rebuilder removes each field
 /// that the original message does not have.
 extension AGFitSummaryMessageFactory {
 
@@ -112,7 +112,7 @@ extension AGFitSummaryMessageFactory {
 		message.setValue(ActivityMesg.typeFieldNum, FITSwiftSDK.Activity.manual.rawValue)
 		message.setValue(ActivityMesg.eventFieldNum, FITSwiftSDK.Event.activity.rawValue)
 		message.setValue(ActivityMesg.eventTypeFieldNum, FITSwiftSDK.EventType.stop.rawValue)
-		// The local time is counted from the FIT epoch with no change for the time zone, as the fork writes it.
+		// The local time is counted from the FIT epoch with no change for the time zone, as AGFitCore 1.x wrote it.
 		message.setValue(ActivityMesg.localTimestampFieldNum, AGFitGarminValue.fitTime(localDate))
 		return AGFitActivity(newMessage: AGFitMessage(message))
 	}

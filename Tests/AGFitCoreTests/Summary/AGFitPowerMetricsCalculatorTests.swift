@@ -6,7 +6,6 @@
 //
 
 import XCTest
-import FitDataProtocol
 @testable import AGFitCore
 
 final class AGFitPowerMetricsCalculatorTests: XCTestCase {
@@ -32,12 +31,12 @@ final class AGFitPowerMetricsCalculatorTests: XCTestCase {
 	}
 
 	func testNormalizedPowerFromRecordsCountsMissingPowerAsZero() throws {
-		var records = (0..<60).map { _ in RecordMessage(power: Measurement(value: 200, unit: UnitPower.watts)) }
-		records.append(contentsOf: (0..<60).map { _ in RecordMessage() })
-		let withGaps = try XCTUnwrap(calculator.normalizedPower(records: records.map(AGFitRecord.init)))
+		var records = (0..<60).map { _ in record(power: 200) }
+		records.append(contentsOf: (0..<60).map { _ in record() })
+		let withGaps = try XCTUnwrap(calculator.normalizedPower(records: records))
 		let explicitZeros = try XCTUnwrap(calculator.normalizedPower(powers: Array(repeating: 200, count: 60) + Array(repeating: 0, count: 60)))
 		XCTAssertEqual(withGaps, explicitZeros, accuracy: 0.0001)
-		XCTAssertNil(calculator.normalizedPower(records: (0..<60).map { _ in AGFitRecord(RecordMessage()) }))
+		XCTAssertNil(calculator.normalizedPower(records: (0..<60).map { _ in record() }))
 	}
 
 	/// Page example: FTP 250 W, NP 225 W, 90 minutes. IF 0.90, TSS 121.5.
@@ -64,56 +63,56 @@ final class AGFitPowerMetricsCalculatorTests: XCTestCase {
 	}
 
 	func testTotalWorkIsSumOfPowerPerSecond() throws {
-		let records = [100.0, 200.0, 300.0].map { RecordMessage(power: Measurement(value: $0, unit: UnitPower.watts)) } + [RecordMessage()]
-		XCTAssertEqual(calculator.totalWork(records: records.map(AGFitRecord.init)), 600)
-		XCTAssertNil(calculator.totalWork(records: [AGFitRecord(RecordMessage())]))
+		let records = [100.0, 200.0, 300.0].map { record(power: $0) } + [record()]
+		XCTAssertEqual(calculator.totalWork(records: records), 600)
+		XCTAssertNil(calculator.totalWork(records: [record()]))
 	}
 
 	func testCaloriesNeedProfileAndHeartRate() {
-		let records = (0..<60).map { _ in RecordMessage(heartRate: 150) }
-		XCTAssertNil(calculator.calories(records: records.map(AGFitRecord.init), profile: nil))
+		let records = (0..<60).map { _ in record(heartRate: 150) }
+		XCTAssertNil(calculator.calories(records: records, profile: nil))
 		let profile = AGFitProfile(age: 40, weightKg: 75, sex: .male)
-		XCTAssertNil(calculator.calories(records: [AGFitRecord(RecordMessage())], profile: profile))
+		XCTAssertNil(calculator.calories(records: [record()], profile: profile))
 	}
 
 	func testKeytelCaloriesForOneMinute() throws {
-		let records = (0..<60).map { _ in RecordMessage(heartRate: 150) }
+		let records = (0..<60).map { _ in record(heartRate: 150) }
 
 		let male = AGFitProfile(age: 40, weightKg: 75, sex: .male)
 		let expectedMale = (-55.0969 + 0.6309 * 150 + 0.1988 * 75 + 0.2017 * 40) / 4.184
-		XCTAssertEqual(try XCTUnwrap(calculator.calories(records: records.map(AGFitRecord.init), profile: male)), expectedMale, accuracy: 0.0001)
+		XCTAssertEqual(try XCTUnwrap(calculator.calories(records: records, profile: male)), expectedMale, accuracy: 0.0001)
 
 		let female = AGFitProfile(age: 40, weightKg: 60, sex: .female)
 		let expectedFemale = (-20.4022 + 0.4472 * 150 - 0.1263 * 60 + 0.074 * 40) / 4.184
-		XCTAssertEqual(try XCTUnwrap(calculator.calories(records: records.map(AGFitRecord.init), profile: female)), expectedFemale, accuracy: 0.0001)
+		XCTAssertEqual(try XCTUnwrap(calculator.calories(records: records, profile: female)), expectedFemale, accuracy: 0.0001)
 	}
 
 	func testKeytelNegativeValueCountsAsZero() throws {
-		let records = (0..<60).map { _ in RecordMessage(heartRate: 40) }
+		let records = (0..<60).map { _ in record(heartRate: 40) }
 		let profile = AGFitProfile(age: 20, weightKg: 50, sex: .male)
-		XCTAssertEqual(calculator.calories(records: records.map(AGFitRecord.init), profile: profile), 0)
+		XCTAssertEqual(calculator.calories(records: records, profile: profile), 0)
 	}
 
 	func testAscentAndDescent() throws {
 		let altitudes = [100.0, 105.0, 103.0, 110.0, 108.0]
-		let records = altitudes.map { RecordMessage(altitude: Measurement(value: $0, unit: UnitLength.meters)) }
-		let result = try XCTUnwrap(calculator.ascentAndDescent(records: records.map(AGFitRecord.init)))
+		let records = altitudes.map { record(altitude: $0) }
+		let result = try XCTUnwrap(calculator.ascentAndDescent(records: records))
 		XCTAssertEqual(result.ascent, 12, accuracy: 0.001)
 		XCTAssertEqual(result.descent, 4, accuracy: 0.001)
-		XCTAssertNil(calculator.ascentAndDescent(records: [AGFitRecord(records[0])]))
+		XCTAssertNil(calculator.ascentAndDescent(records: [records[0]]))
 	}
 
 	func testAscentThresholdIgnoresSmallChanges() throws {
 		let altitudes = [100.0, 100.6, 100.2, 100.8, 101.6]
-		let records = altitudes.map { RecordMessage(altitude: Measurement(value: $0, unit: UnitLength.meters)) }
+		let records = altitudes.map { record(altitude: $0) }
 
 		// 1.4 m: only the change from 100 to 101.6 counts.
-		let filtered = try XCTUnwrap(calculator.ascentAndDescent(records: records.map(AGFitRecord.init), threshold: 1.4))
+		let filtered = try XCTUnwrap(calculator.ascentAndDescent(records: records, threshold: 1.4))
 		XCTAssertEqual(filtered.ascent, 1.6, accuracy: 0.001)
 		XCTAssertEqual(filtered.descent, 0, accuracy: 0.001)
 
 		// 0 m: every change counts.
-		let raw = try XCTUnwrap(calculator.ascentAndDescent(records: records.map(AGFitRecord.init), threshold: 0))
+		let raw = try XCTUnwrap(calculator.ascentAndDescent(records: records, threshold: 0))
 		XCTAssertEqual(raw.ascent, 2.0, accuracy: 0.001)
 		XCTAssertEqual(raw.descent, 0.4, accuracy: 0.001)
 
@@ -123,8 +122,17 @@ final class AGFitPowerMetricsCalculatorTests: XCTestCase {
 	func testAscentThresholdCountsAChangeEqualToTheThreshold() throws {
 		// 0.2 m steps, like a barometric altimeter. 555.8 -> 557.2 is a change of 1.4 m (it can be 1.3999999 as a Double).
 		let altitudes = [555.8, 556.0, 556.4, 556.8, 557.2]
-		let records = altitudes.map { RecordMessage(altitude: Measurement(value: $0, unit: UnitLength.meters)) }
-		let result = try XCTUnwrap(calculator.ascentAndDescent(records: records.map(AGFitRecord.init), threshold: 1.4))
+		let records = altitudes.map { record(altitude: $0) }
+		let result = try XCTUnwrap(calculator.ascentAndDescent(records: records, threshold: 1.4))
 		XCTAssertEqual(result.ascent, 1.4, accuracy: 0.001)
+	}
+
+	/// A Record with the values. FIT times start in 1989, so the record uses a modern date.
+	private func record(power: Double? = nil, heartRate: UInt8? = nil, altitude: Double? = nil) -> AGFitRecord {
+		let message = AGFitMessage.record(timestamp: Date(timeIntervalSince1970: 1_700_000_000),
+										  altitude: altitude.map { Measurement(value: $0, unit: UnitLength.meters) },
+										  power: power,
+										  heartRate: heartRate)
+		return AGFitRecord(message)!
 	}
 }

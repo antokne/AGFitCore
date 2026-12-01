@@ -9,9 +9,9 @@ import Foundation
 
 /// Display names of FIT enum values, by stored value.
 ///
-/// These are the names that the fork gives (`FitModelExtensions`, `FitDataProtocol` and `AntMessageProtocol`).
-/// A test made the tables from the fork values, so the Garmin backend shows the same text.
-/// `AGFitGarminNames` uses them. Phase 5 of the migration plan removes the fork tables, and these tables stay.
+/// These are the names that AGFitCore 1.x gave (`FitDataProtocol`, `AntMessageProtocol` and their extensions).
+/// A test made the tables from those values, so the text did not change when AGFitCore 2.0 removed FitDataProtocol.
+/// `AGFitGarminNames` uses them.
 enum AGFitEnumNames {
 
 	static let sport: [Int: String] = [

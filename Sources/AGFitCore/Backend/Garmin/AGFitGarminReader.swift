@@ -8,15 +8,15 @@
 import Foundation
 import FITSwiftSDK
 
-/// Decodes a FIT file with the Garmin FIT SDK. `AGFitReader` uses it for the Garmin backend.
+/// Decodes a FIT file with the Garmin FIT SDK. `AGFitReader` uses it.
 ///
-/// The rules are the same as the fork reader:
+/// The rules are the same as the reader of AGFitCore 1.x, which used FitDataProtocol:
 /// - A CRC error does not stop the decode. The decoder sends all messages, then throws `crcFailed`.
 /// - Field description messages (206) are not in `messages`.
 /// - Messages that are not in the profile are kept only when `keepsUnknownMessages` is true.
 ///   A Paused Record (65280) is always kept.
 /// - The SDK removes a field or a developer field when all its values are invalid. The reader adds it again,
-///   with invalid values, so the message has all the fields of the file. The fork keeps them too, and a save writes them.
+///   with invalid values, so the message has all the fields of the file. FitDataProtocol kept them too, and a save writes them.
 final class AGFitGarminReader: MesgListener, MesgDefinitionListener {
 
 	/// The decoded messages, in file order.
@@ -64,7 +64,7 @@ final class AGFitGarminReader: MesgListener, MesgDefinitionListener {
 		do {
 			try decoder.read()
 		} catch Decoder.DecoderError.crcFailed {
-			// The decoder checks the CRC after it sent all messages. The fork ignores a bad CRC too.
+			// The decoder checks the CRC after it sent all messages. FitDataProtocol ignored a bad CRC too.
 		} catch {
 			self.error = error
 		}
@@ -160,7 +160,7 @@ final class AGFitGarminReader: MesgListener, MesgDefinitionListener {
 		}
 	}
 
-	/// The developer values of `mesg`, in the order of the field descriptions, as the fork gives them.
+	/// The developer values of `mesg`, in the order of the field descriptions, as FitDataProtocol gave them.
 	private func developerValues(of mesg: Mesg, definition: MesgDefinition?) -> [AGFitDeveloperValue] {
 		let entries: [(order: Int, value: AGFitDeveloperValue)] = mesg.developerFields.compactMap { field in
 			let key = DeveloperKey(dataIndex: field.developerFieldDefinition.developerDataIndex,
@@ -174,9 +174,9 @@ final class AGFitGarminReader: MesgListener, MesgDefinitionListener {
 	}
 
 	/// One developer value. A number is a `Double`, an array of `uint8` or `sint16` is `[UInt8]` or `[Int16]`,
-	/// other arrays are `[Double]`, and text is a `String`. These are the types that the fork gives.
+	/// other arrays are `[Double]`, and text is a `String`. These are the types that FitDataProtocol gave.
 	///
-	/// Like the fork, an array of invalid `uint8` or `sint16` values is kept (the radar code checks for it),
+	/// As in AGFitCore 1.x, an array of invalid `uint8` or `sint16` values is kept (the radar code checks for it),
 	/// and an invalid single value is nil.
 	static func developerValue(_ field: DeveloperField) -> AGFitDeveloperValue? {
 		var rawValues: [Any] = []

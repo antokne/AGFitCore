@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import FitDataProtocol
 import FITSwiftSDK
 
 /// One decoded FIT message.
@@ -17,65 +16,26 @@ import FITSwiftSDK
 /// It gives the fields of that message type with Swift types, and it can make a new message.
 /// It does not keep data of its own.
 ///
-/// A `FitDataProtocol` message or a Garmin FIT SDK message backs it (see `AGFitBackend`).
-/// Exactly one of `fitMessage` and `garminMessage` is set.
+/// A Garmin FIT Swift SDK message backs it.
 public final class AGFitMessage {
 
-	/// The fork message that backs this message, or nil for a Garmin message. Only AGFitCore can use it.
-	let fitMessage: FitMessage?
-
-	/// The Garmin message that backs this message, or nil for a fork message. Only AGFitCore can use it.
-	let garminMessage: AGFitGarminMessage?
-
-	init(_ fitMessage: FitMessage) {
-		self.fitMessage = fitMessage
-		self.garminMessage = nil
-	}
+	/// The Garmin message that backs this message. Only AGFitCore can use it.
+	let garminMessage: AGFitGarminMessage
 
 	init(_ garminMessage: AGFitGarminMessage) {
-		self.fitMessage = nil
 		self.garminMessage = garminMessage
-	}
-
-	/// The backend that decoded or made the message.
-	public var backend: AGFitBackend {
-		garminMessage == nil ? .fitDataProtocol : .garmin
 	}
 
 	// MARK: - Identity
 
 	/// The global message number.
 	public var globalNumber: UInt16 {
-		fitMessage?.globalNumber ?? garminMessage?.globalNumber ?? 0
+		garminMessage.globalNumber
 	}
 
 	/// The kind of the message.
 	public var kind: AGFitMessageKind {
-		if let garminMessage {
-			return Self.kind(of: garminMessage)
-		}
-		return switch fitMessage {
-		case is PausedMessage: .pausedRecord
-		case is RecordMessage: .record
-		case is FileIdMessage: .fileId
-		case is EventMessage: .event
-		case is LapMessage: .lap
-		case is SessionMessage: .session
-		case is ActivityMessage: .activity
-		case is DeviceInfoMessage: .deviceInfo
-		case is CourseMessage: .course
-		case is CoursePointMessage: .coursePoint
-		case is SegmentLapMessage: .segmentLap
-		case is HeartRateZoneMessage: .heartRateZone
-		case is PowerZoneMessage: .powerZone
-		case is UserProfileMessage: .userProfile
-		case is DeveloperDataIdMessage: .developerDataId
-		case is SportMessage: .sport
-		case is WorkoutMessage: .workout
-		case is DeviceSettingsMessage: .deviceSettings
-		case is UnknownMessage: .unknown
-		default: .other
-		}
+		Self.kind(of: garminMessage)
 	}
 
 	/// The kind of a Garmin message, from its global message number.
@@ -106,15 +66,12 @@ public final class AGFitMessage {
 
 	/// True for an Event message with the timer event (event 0).
 	public var isTimerEvent: Bool {
-		if let garminMessage {
-			return kind == .event && garminMessage.integer(EventMesg.eventFieldNum, as: UInt8.self) == FITSwiftSDK.Event.timer.rawValue
-		}
-		return (fitMessage as? EventMessage)?.event == .timer
+		kind == .event && garminMessage.integer(EventMesg.eventFieldNum, as: UInt8.self) == FITSwiftSDK.Event.timer.rawValue
 	}
 
 	/// True when the message is in big-endian byte order.
 	public var isBigEndian: Bool {
-		garminMessage?.isBigEndian ?? (fitMessage?.byteOrder == .big)
+		garminMessage.isBigEndian
 	}
 
 	// MARK: - Text
@@ -150,31 +107,24 @@ public final class AGFitMessage {
 		if kind == .unknown {
 			return "Unknown \(globalNumber)"
 		}
-		// A message type without text: the class name, for example "FileCreatorMessage".
-		if let garminMessage {
-			return garminMessage.profileName + "Message"
-		}
-		return fitMessage.map { String(describing: $0).replacing("FitDataProtocol.", with: "") } ?? ""
+		// A message type without text: the profile name, for example "FileCreatorMessage".
+		return garminMessage.profileName + "Message"
 	}
 
 	/// All field values of the message as one line of text.
 	///
 	/// The text is made one time, when the timeline needs it.
 	public private(set) lazy var summary: String = {
-		guard hasNameValues else {
-			return "Sorry, not implemented yet."
-		}
-		return nameValues
+		nameValues
 			.map { "\($0.name):\($0.value)" + ($0.unit ?? "") }
 			.joined(separator: " ")
 	}()
 
 	/// True when the message type has a field list (`nameValues`).
-	/// For other message types, `summary` is "Sorry, not implemented yet."
 	///
-	/// A Garmin message always has a field list. A message type without typed message text uses the profile fields.
+	/// A message always has a field list. A message type without typed message text uses the profile fields.
 	public var hasNameValues: Bool {
-		display != nil || kind == .unknown || garminMessage != nil
+		true
 	}
 
 	/// The name, value and unit of each field, in display order.
@@ -185,7 +135,7 @@ public final class AGFitMessage {
 		if kind == .unknown {
 			return unknownNameValues
 		}
-		return garminMessage?.profileNameValues ?? []
+		return garminMessage.profileNameValues
 	}
 
 	/// The raw fields of an unknown message: the number when the field holds one number, or the bytes as hex.
@@ -240,31 +190,21 @@ public final class AGFitMessage {
 
 	/// The field numbers of the message, in the order of the definition message.
 	public var fieldNumbers: [UInt8] {
-		garminMessage?.fieldNumbers ?? fitMessage?.fieldNumbers ?? []
+		garminMessage.fieldNumbers
 	}
 
 	/// The stored bytes of a field, in the byte order of the message.
 	public func rawData(for fieldNumber: UInt8) -> Data? {
-		garminMessage?.rawData(for: fieldNumber) ?? fitMessage?.rawData(for: fieldNumber)
+		garminMessage.rawData(for: fieldNumber)
 	}
 
 	/// The stored value of a numeric field, with no scale and no offset.
 	public func rawNumericValue(for fieldNumber: UInt8) -> Double? {
-		garminMessage?.rawNumericValue(for: fieldNumber) ?? fitMessage?.rawNumericValue(for: fieldNumber)
+		garminMessage.rawNumericValue(for: fieldNumber)
 	}
 
 	/// The decoded developer field values.
 	public var developerValues: [AGFitDeveloperValue] {
-		if let garminMessage {
-			return garminMessage.developerValues
-		}
-		return fitMessage?.developerValues.map { AGFitDeveloperValue(fieldName: $0.fieldName, units: $0.units, value: $0.value) } ?? []
-	}
-}
-
-extension Array where Element == AGFitMessage {
-	/// The fork messages that back the messages. A Garmin message is not in the result.
-	var fitMessages: [FitMessage] {
-		compactMap(\.fitMessage)
+		garminMessage.developerValues
 	}
 }

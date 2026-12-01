@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import FitDataProtocol
 
 /// The FIT `course_point` type of a Course Point message.
 public enum AGFitCoursePointType: UInt8, CaseIterable, Sendable {
@@ -40,15 +39,6 @@ public enum AGFitCoursePointType: UInt8, CaseIterable, Sendable {
 
 	/// The display name, for example "summit".
 	public var name: String {
-		coursePoint.stringValue
-	}
-
-	/// The fork value. The two enums have the same raw values.
-	var coursePoint: CoursePoint {
-		CoursePoint(rawValue: rawValue) ?? .invalid
-	}
-
-	init(_ coursePoint: CoursePoint) {
-		self = AGFitCoursePointType(rawValue: coursePoint.rawValue) ?? .invalid
+		String(describing: self)
 	}
 }

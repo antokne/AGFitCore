@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import FitDataProtocol
+import FITSwiftSDK
 import FitnessUnits
 
 /// Makes new messages, for example for previews and tests.
@@ -28,24 +28,28 @@ extension AGFitMessage {
 		cadence: UInt8? = nil,
 		paused: Bool = false
 	) -> AGFitMessage {
-		let record = RecordMessage(timeStamp: FitTime(date: timestamp),
-								   distance: distance,
-								   altitude: altitude,
-								   speed: speed,
-								   power: power.map { Measurement(value: $0, unit: UnitPower.watts) },
-								   heartRate: heartRate,
-								   cadence: cadence)
-		return AGFitMessage(paused ? PausedMessage(converting: record) : record)
+		let record = AGFitGarminMessage.new(.record)
+		record.setDate(RecordMesg.timestampFieldNum, timestamp)
+		record.setValue(RecordMesg.distanceFieldNum, distance?.converted(to: .meters).value)
+		record.setValue(RecordMesg.altitudeFieldNum, altitude?.converted(to: .meters).value)
+		record.setValue(RecordMesg.speedFieldNum, speed?.converted(to: .metersPerSecond).value)
+		record.setValue(RecordMesg.powerFieldNum, power)
+		record.setValue(RecordMesg.heartRateFieldNum, heartRate)
+		record.setValue(RecordMesg.cadenceFieldNum, cadence)
+		guard paused else {
+			return AGFitMessage(record)
+		}
+		return AGFitMessage(record.copy(messageNumber: AGFitGarminMessage.pausedRecordNumber))
 	}
 
 	/// A timer event.
 	public static func timerEvent(timestamp: Date, type: AGFitTimerEventType) -> AGFitMessage {
-		AGFitMessage(EventMessage(timeStamp: FitTime(date: timestamp), event: .timer, eventType: type.eventType))
+		AGFitEvent.timer(type: type, date: timestamp, template: nil).message
 	}
 
 	/// A Device Info message with only a timestamp.
 	public static func deviceInfo(timestamp: Date) -> AGFitMessage {
-		AGFitMessage(DeviceInfoMessage(timeStamp: FitTime(date: timestamp)))
+		AGFitDeviceInfo(timestamp: timestamp).message
 	}
 
 	/// A Lap message with its times.
@@ -55,10 +59,12 @@ extension AGFitMessage {
 		totalElapsedTime: TimeInterval,
 		totalTimerTime: TimeInterval
 	) -> AGFitMessage {
-		AGFitMessage(LapMessage(timeStamp: FitTime(date: timestamp),
-								startTime: FitTime(date: startTime),
-								totalElapsedTime: Measurement(value: totalElapsedTime, unit: UnitDuration.seconds),
-								totalTimerTime: Measurement(value: totalTimerTime, unit: UnitDuration.seconds)))
+		let lap = AGFitGarminMessage.new(.lap)
+		lap.setDate(LapMesg.timestampFieldNum, timestamp)
+		lap.setDate(LapMesg.startTimeFieldNum, startTime)
+		lap.setValue(LapMesg.totalElapsedTimeFieldNum, totalElapsedTime)
+		lap.setValue(LapMesg.totalTimerTimeFieldNum, totalTimerTime)
+		return AGFitMessage(lap)
 	}
 
 	/// A Session message with its times.
@@ -68,9 +74,11 @@ extension AGFitMessage {
 		totalElapsedTime: TimeInterval,
 		totalTimerTime: TimeInterval
 	) -> AGFitMessage {
-		AGFitMessage(SessionMessage(timeStamp: FitTime(date: timestamp),
-									startTime: FitTime(date: startTime),
-									totalElapsedTime: Measurement(value: totalElapsedTime, unit: UnitDuration.seconds),
-									totalTimerTime: Measurement(value: totalTimerTime, unit: UnitDuration.seconds)))
+		let session = AGFitGarminMessage.new(.session)
+		session.setDate(SessionMesg.timestampFieldNum, timestamp)
+		session.setDate(SessionMesg.startTimeFieldNum, startTime)
+		session.setValue(SessionMesg.totalElapsedTimeFieldNum, totalElapsedTime)
+		session.setValue(SessionMesg.totalTimerTimeFieldNum, totalTimerTime)
+		return AGFitMessage(session)
 	}
 }
