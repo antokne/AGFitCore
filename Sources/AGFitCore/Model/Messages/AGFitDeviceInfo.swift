@@ -19,12 +19,16 @@ public struct AGFitDeviceInfo: AGFitTypedMessage {
 	}
 
 	/// Makes a new Device Info message.
+	///
+	/// - Parameter batteryCharge: The battery percent. The message gets the developer field "charge"
+	///   (see `chargeFieldDescription()`). `AGFitDeviceViewModel` uses it for the battery usage and estimate.
 	public init(
 		timestamp: Date? = nil,
 		productName: String? = nil,
 		manufacturer: AGFitManufacturer? = nil,
 		batteryStatus: AGFitBatteryStatus? = nil,
-		deviceIndex: UInt8? = nil
+		deviceIndex: UInt8? = nil,
+		batteryCharge: UInt8? = nil
 	) {
 		let deviceInfo = AGFitGarminMessage.new(.deviceInfo)
 		deviceInfo.setDate(DeviceInfoMesg.timestampFieldNum, timestamp)
@@ -33,6 +37,17 @@ public struct AGFitDeviceInfo: AGFitTypedMessage {
 		deviceInfo.setValue(DeviceInfoMesg.batteryStatusFieldNum, batteryStatus?.rawValue)
 		deviceInfo.setValue(DeviceInfoMesg.deviceIndexFieldNum, deviceIndex)
 		self.message = AGFitMessage(deviceInfo)
+		if let batteryCharge {
+			message.addDeveloperData(batteryCharge, field: Self.chargeFieldDescription())
+		}
 	}
 
+	/// The developer field "charge" (the battery percent), as Wahoo devices write it:
+	/// developer data index 1, field number 0, `uint8`, units "%".
+	///
+	/// A file that has a Device Info message with this field must also have this field description,
+	/// and a Developer Data ID message with the developer data index 1.
+	static func chargeFieldDescription() -> AGFitFieldDescription {
+		AGFitFieldDescription(name: "charge", developerDataIndex: 1, fieldDefinitionNumber: 0, units: "%", baseType: .uint8)
+	}
 }
