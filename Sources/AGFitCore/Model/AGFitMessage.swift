@@ -120,13 +120,6 @@ public final class AGFitMessage {
 			.joined(separator: " ")
 	}()
 
-	/// True when the message type has a field list (`nameValues`).
-	///
-	/// A message always has a field list. A message type without typed message text uses the profile fields.
-	public var hasNameValues: Bool {
-		true
-	}
-
 	/// The name, value and unit of each field, in display order.
 	public var nameValues: [NameValueUnitType] {
 		if let display {
