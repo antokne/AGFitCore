@@ -15,11 +15,15 @@ extension AGFitMessage {
 	/// A Record, or a Paused Record (65280) when `paused` is true.
 	///
 	/// - Parameters:
+	///   - latitude: In degrees. The record has a position only when it has a latitude and a longitude.
+	///   - longitude: In degrees.
 	///   - power: The power in watts.
 	///   - heartRate: The heart rate in beats per minute.
 	///   - cadence: The cadence in revolutions per minute.
 	public static func record(
 		timestamp: Date,
+		latitude: Double? = nil,
+		longitude: Double? = nil,
 		distance: Measurement<UnitLength>? = nil,
 		altitude: Measurement<UnitLength>? = nil,
 		speed: Measurement<UnitSpeed>? = nil,
@@ -30,6 +34,10 @@ extension AGFitMessage {
 	) -> AGFitMessage {
 		let record = AGFitGarminMessage.new(.record)
 		record.setDate(RecordMesg.timestampFieldNum, timestamp)
+		if let latitude, let longitude {
+			record.setValue(RecordMesg.positionLatFieldNum, (latitude / AGFitGarminUnits.degreesPerSemicircle).rounded())
+			record.setValue(RecordMesg.positionLongFieldNum, (longitude / AGFitGarminUnits.degreesPerSemicircle).rounded())
+		}
 		record.setValue(RecordMesg.distanceFieldNum, distance?.converted(to: .meters).value)
 		record.setValue(RecordMesg.altitudeFieldNum, altitude?.converted(to: .meters).value)
 		record.setValue(RecordMesg.speedFieldNum, speed?.converted(to: .metersPerSecond).value)
@@ -40,6 +48,14 @@ extension AGFitMessage {
 			return AGFitMessage(record)
 		}
 		return AGFitMessage(record.copy(messageNumber: AGFitGarminMessage.pausedRecordNumber))
+	}
+
+	/// A File ID message for an activity file.
+	public static func fileId(timeCreated: Date) -> AGFitMessage {
+		let fileId = AGFitGarminMessage.new(.fileId)
+		fileId.setValue(FileIdMesg.typeFieldNum, File.activity.rawValue)
+		fileId.setDate(FileIdMesg.timeCreatedFieldNum, timeCreated)
+		return AGFitMessage(fileId)
 	}
 
 	/// A timer event.

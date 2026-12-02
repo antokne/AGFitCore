@@ -33,6 +33,7 @@ public struct AGFitRebuiltMessageReport {
 	///
 	/// The device can calculate a maximum from data that is not in the records (for example max power).
 	/// A conversion only adds records, so a maximum cannot go down.
+	/// It is always empty for `AGFitMaximumRule.recalculate`.
 	public let keptOriginalMaximumFields: [UInt8]
 }
 
@@ -55,8 +56,7 @@ public struct AGFitSummaryRebuildResult {
 /// Each new message has the same fields as the original:
 /// - The rebuilder removes fields that the original does not have.
 /// - It copies each original field that it did not calculate. The report lists these fields as copied.
-/// - For max speed, heart rate, cadence and power, it keeps the original value when that value is higher.
-///   The rebuilder assumes that the change only adds records (a Paused Record conversion does this).
+/// - For max speed, heart rate, cadence and power, `maximumRule` sets the value (see `AGFitMaximumRule`).
 public struct AGFitSummaryRebuilder {
 
 	/// Age, weight and sex for the calorie calculation.
@@ -70,14 +70,21 @@ public struct AGFitSummaryRebuilder {
 	/// See `AGFitPowerMetricsCalculator.ascentAndDescent(records:threshold:)`.
 	public var altitudeThreshold: Double
 
+	/// How the rebuilder sets the maximum fields. See `AGFitMaximumRule`.
+	public var maximumRule: AGFitMaximumRule
+
 	private let metrics = AGFitPowerMetricsCalculator()
 
-	public init(profile: AGFitProfile? = nil,
-				ftp: Double? = nil,
-				altitudeThreshold: Double = AGFitPowerMetricsCalculator.defaultAltitudeThreshold) {
+	public init(
+		profile: AGFitProfile? = nil,
+		ftp: Double? = nil,
+		altitudeThreshold: Double = AGFitPowerMetricsCalculator.defaultAltitudeThreshold,
+		maximumRule: AGFitMaximumRule = .keepHigherOriginal
+	) {
 		self.profile = profile
 		self.ftp = ftp
 		self.altitudeThreshold = altitudeThreshold
+		self.maximumRule = maximumRule
 	}
 
 	/// Rebuilds the summary messages.
@@ -108,12 +115,12 @@ public struct AGFitSummaryRebuilder {
 				guard let lap = AGFitLap(message) else { break }
 				let rebuilt = rebuildLap(lap, state: &state, profile: profile).message
 				output[index] = rebuilt
-				reports.append(Self.finalize(rebuilt, original: message, index: index))
+				reports.append(finalize(rebuilt, original: message, index: index))
 			case .session:
 				guard let session = AGFitSession(message) else { break }
 				let rebuilt = rebuildSession(session, state: &state, profile: profile).message
 				output[index] = rebuilt
-				reports.append(Self.finalize(rebuilt, original: message, index: index))
+				reports.append(finalize(rebuilt, original: message, index: index))
 			case .activity:
 				guard let activity = AGFitActivity(message) else { break }
 				let factory = AGFitSummaryMessageFactory(sport: .generic, subSport: .generic)
@@ -122,7 +129,7 @@ public struct AGFitSummaryRebuilder {
 											   totalTimerTime: Self.activityTimerTime(original: activity, state: state),
 											   numberOfSessions: UInt16(clamping: state.sessionCount)).message
 				output[index] = rebuilt
-				reports.append(Self.finalize(rebuilt, original: message, index: index))
+				reports.append(finalize(rebuilt, original: message, index: index))
 			default:
 				break
 			}
@@ -236,16 +243,16 @@ public struct AGFitSummaryRebuilder {
 
 	/// Gives the rebuilt message the same fields as the original, and makes the report.
 	///
-	/// For a maximum field, the rebuilder keeps the original value when it is higher than the recalculated value.
-	/// This assumes that the change only adds records, which is true for a Paused Record conversion.
-	private static func finalize(_ rebuilt: AGFitMessage, original: AGFitMessage, index: Int) -> AGFitRebuiltMessageReport {
+	/// `maximumRule` sets the maximum fields. See `AGFitMaximumRule`.
+	private func finalize(_ rebuilt: AGFitMessage, original: AGFitMessage, index: Int) -> AGFitRebuiltMessageReport {
 		let extraFields = Set(rebuilt.fieldNumbers).subtracting(original.fieldNumbers)
 		rebuilt.removeFields(extraFields)
 		let recalculated = rebuilt.fieldNumbers
 
 		// Keep a higher original maximum.
 		var keptMaximums: [UInt8] = []
-		for field in (maximumFields[original.globalNumber] ?? []).sorted() {
+		let maximums = maximumRule == .keepHigherOriginal ? (Self.maximumFields[original.globalNumber] ?? []) : []
+		for field in maximums.sorted() {
 			guard let originalValue = original.rawNumericValue(for: field),
 				  let rebuiltValue = rebuilt.rawNumericValue(for: field),
 				  originalValue > rebuiltValue else {
