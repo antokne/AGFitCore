@@ -17,6 +17,8 @@ public struct AGFitSummaryValues {
 	public var totalTimerTime: TimeInterval?
 	public var totalDistance: Double?
 	public var averageSpeed: Double?
+	/// The average cadence in rpm, without zero cadence. The factory truncates it to a whole number.
+	public var averageCadence: Double?
 	public var normalizedPower: Double?
 	public var totalWork: Double?
 	public var totalCalories: Double?
@@ -30,6 +32,7 @@ public struct AGFitSummaryValues {
 				totalTimerTime: TimeInterval? = nil,
 				totalDistance: Double? = nil,
 				averageSpeed: Double? = nil,
+				averageCadence: Double? = nil,
 				normalizedPower: Double? = nil,
 				totalWork: Double? = nil,
 				totalCalories: Double? = nil,
@@ -42,6 +45,7 @@ public struct AGFitSummaryValues {
 		self.totalTimerTime = totalTimerTime
 		self.totalDistance = totalDistance
 		self.averageSpeed = averageSpeed
+		self.averageCadence = averageCadence
 		self.normalizedPower = normalizedPower
 		self.totalWork = totalWork
 		self.totalCalories = totalCalories
@@ -115,9 +119,16 @@ public struct AGFitSummaryMessageFactory {
 	///   - date: The activity end time (the message timestamp).
 	///   - totalTimerTime: The timer time of all sessions.
 	///   - numberOfSessions: The number of sessions.
+	///   - localTimeOffset: local_timestamp − timestamp, in seconds. Nil uses the time zone of this computer.
 	/// - Returns: The Activity message.
-	public func activity(date: Date, totalTimerTime: TimeInterval, numberOfSessions: UInt16 = 1) -> AGFitActivity {
-		let startDateLocal = Calendar.gmt.dateBySettingTimeFrom(timeZone: TimeZone.current, of: date) ?? date
+	public func activity(
+		date: Date,
+		totalTimerTime: TimeInterval,
+		numberOfSessions: UInt16 = 1,
+		localTimeOffset: TimeInterval? = nil
+	) -> AGFitActivity {
+		let startDateLocal = localTimeOffset.map { date.addingTimeInterval($0) }
+			?? Calendar.gmt.dateBySettingTimeFrom(timeZone: TimeZone.current, of: date) ?? date
 		return garminActivity(date: date, localDate: startDateLocal, totalTimerTime: totalTimerTime, numberOfSessions: numberOfSessions)
 	}
 
@@ -168,7 +179,8 @@ public struct AGFitSummaryMessageFactory {
 			maximumSpeed = data.value(for: .speed, avgType: .max).map { Measurement(value: $0, unit: .metersPerSecond) }
 			averageHeartRate = data.value(for: .hr, avgType: .average).map { UInt8(clamping: Int($0.rounded())) }
 			maximumHeartRate = data.value(for: .hr, avgType: .max).map { UInt8(clamping: Int($0.rounded())) }
-			averageCadence = data.value(for: .cadence, avgType: .average).map { UInt8(clamping: Int($0.rounded())) }
+			averageCadence = values.averageCadence.map { UInt8(clamping: Int($0.rounded(.down))) }
+				?? data.value(for: .cadence, avgType: .average).map { UInt8(clamping: Int($0.rounded())) }
 			maximumCadence = data.value(for: .cadence, avgType: .max).map { UInt8(clamping: Int($0.rounded())) }
 			averagePower = data.value(for: .power, avgType: .average).map { Measurement(value: $0.rounded(), unit: .watts) }
 			maximumPower = data.value(for: .power, avgType: .max).map { Measurement(value: $0, unit: .watts) }

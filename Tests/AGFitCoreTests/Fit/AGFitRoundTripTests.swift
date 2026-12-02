@@ -83,16 +83,17 @@ final class AGFitRoundTripTests: XCTestCase {
 	/// so this list can only get shorter. Remove a field from this list when its calculation matches.
 	///
 	/// Values for the ELEMNT ROAM file (original → rebuilt):
-	/// - 17/18 avg cadence: 79 → 72. ELEMNT does not use a plain average. Cadence ≥ 40 rpm gives 79.3, but this rule is not confirmed.
-	/// - 19/20 avg power: 182 → 185. ELEMNT avg power = its total work / timer time.
-	/// - 21/22 total ascent: 160 → 158. The ELEMNT app has its own ascent calculation, which is not available.
-	///   A 1.5 m threshold (hysteresis) gets close. Total descent (167 → 166) matches.
+	/// - 17/18 avg cadence: 79 → 75. The rebuild does not count zero cadence (the Garmin rule). ELEMNT does not use
+	///   this rule. Cadence ≥ 40 rpm gives 79.3, but this rule is not confirmed.
+	/// - 19/20 avg power: 182 → 185. ELEMNT avg power = its total work / timer time. ELEMNT counts zero power.
+	///   Its total work comes from the power sensor, not from the 1 Hz records, so the records cannot give 182.
+	/// - Total ascent and descent match: `AGFitAscentRule` keeps the original value when the Records do not change.
 	/// - 33/34 normalized power: 209 → 206. ELEMNT treats pauses or dropouts in a different way. The method is not known.
 	/// - 35 TSS: 53.6 → 52.6, and 36 IF: 0.761 → 0.750. These follow from NP.
 	/// - 41/48 total work: 613,746 → 622,660 J. The sum of the 1 Hz record power is 1.4 % higher than the ELEMNT value.
 	static let knownGaps: [UInt16: Set<UInt8>] = [
-		19: [17, 19, 21, 33, 41],
-		18: [18, 20, 22, 34, 35, 36, 48],
+		19: [17, 19, 33, 41],
+		18: [18, 20, 34, 35, 36, 48]
 	]
 
 	/// Load, rebuild the Lap, Session and Activity messages through AGAccumulator, save, and load again.
@@ -102,7 +103,8 @@ final class AGFitRoundTripTests: XCTestCase {
 	func testRebuildSummaryMatchesOriginal() throws {
 		let original = try read(try XCTUnwrap(URL.fitURL(name: Self.elemntFileName, ext: "fit")))
 
-		let rebuild = AGFitSummaryRebuilder().rebuild(messages: original.messages)
+		let rebuild = AGFitSummaryRebuilder().rebuild(messages: original.messages,
+													  baseline: AGFitSummaryBaseline(messages: original.messages, edit: .none))
 		let savedURL = try write(rebuild.messages, fieldDescriptions: original.fieldDescriptions)
 		let saved = try read(savedURL)
 

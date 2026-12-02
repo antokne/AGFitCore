@@ -51,6 +51,18 @@ public class AGRawFitViewModel: NSObject {
 		allFitMessages.lazy.compactMap(AGFitUserProfile.init).compactMap { AGFitProfile(userProfile: $0) }.first
 	}
 
+	/// The FTP in watts from the file: the Session threshold power, else the Wahoo settings (65284, group 0, key 0).
+	public var fileFtp: Double? {
+		sessionThresholdPower ?? AGFitWahooSettings.ftp(messages: allFitMessages)
+	}
+
+	/// The body weight in kilograms from the file: the User Profile weight, else the Wahoo settings
+	/// (65284, group 0, key 1). See `AGFitWahooSettings`.
+	public var fileWeightKg: Double? {
+		allFitMessages.lazy.compactMap(AGFitUserProfile.init).compactMap(\.weightKg).first
+			?? AGFitWahooSettings.weightKg(messages: allFitMessages)
+	}
+
 	/// Checks that the selected rows of the unfiltered table are one block of Paused Records.
 	///
 	/// - Parameter rows: The selected rows. They must be rows of `allFitMessages` (no filter).
@@ -70,9 +82,12 @@ public class AGRawFitViewModel: NSObject {
 	///   - ftp: FTP in watts for IF and TSS. Nil uses the Session threshold power, if any.
 	/// - Returns: The conversion, or the reason why the selection is not valid.
 	public func convertPausedRecords(rows: IndexSet, profile: AGFitProfile?, ftp: Double?) -> Result<AGFitPausedRecordConversion, AGFitPausedRecordSelectionError> {
+		// Make the baseline before the conversion. See `AGFitSummaryBaseline`.
+		let baseline = AGFitSummaryBaseline(messages: allFitMessages, edit: .conversion)
 		let result = AGFitPausedRecordConverter().convert(messages: allFitMessages, selection: rows)
 		if case .success(let conversion) = result {
-			let rebuild = AGFitSummaryRebuilder(profile: profile, ftp: ftp).rebuild(messages: conversion.messages)
+			let rebuilder = AGFitSummaryRebuilder(profile: profile, ftp: ftp)
+			let rebuild = rebuilder.rebuild(messages: conversion.messages, baseline: baseline)
 			allFitMessages = rebuild.messages
 			hasEditedChanges = true
 			editCount += 1
@@ -147,10 +162,12 @@ public class AGRawFitViewModel: NSObject {
 		profile: AGFitProfile?,
 		ftp: Double?
 	) -> Result<AGFitTrim, AGFitTrimSelectionError> {
+		// Make the baseline before the trim: the trim changes the Lap and Session times in place.
+		let baseline = AGFitSummaryBaseline(messages: allFitMessages, edit: .trim)
 		let result = AGFitTrimmer().trim(messages: allFitMessages, keepStart: keepStart, keepEnd: keepEnd)
 		if case .success(let trim) = result {
 			let rebuilder = AGFitSummaryRebuilder(profile: profile, ftp: ftp, maximumRule: .recalculate)
-			let rebuild = rebuilder.rebuild(messages: trim.messages)
+			let rebuild = rebuilder.rebuild(messages: trim.messages, baseline: baseline)
 			allFitMessages = rebuild.messages
 			hasEditedChanges = true
 			editCount += 1

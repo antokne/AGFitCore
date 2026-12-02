@@ -156,9 +156,10 @@ final class AGFitPausedRecordConverterTests: XCTestCase {
 		let originalDistance = try XCTUnwrap(originalLap.totalDistance?.value)
 		let pausedBefore = messages.filter { $0.kind == .pausedRecord }.count
 
+		let baseline = AGFitSummaryBaseline(messages: messages, edit: .conversion)
 		let conversion = try converter.convert(messages: messages,
 											   selection: IndexSet(integersIn: bigRun.start...bigRun.end)).get()
-		let rebuild = AGFitSummaryRebuilder().rebuild(messages: conversion.messages)
+		let rebuild = AGFitSummaryRebuilder().rebuild(messages: conversion.messages, baseline: baseline)
 
 		let url = try XCTUnwrap(URL.tempFitFile())
 		defer { try? FileManager.default.removeItem(at: url) }
