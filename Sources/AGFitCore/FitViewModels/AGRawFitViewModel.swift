@@ -20,6 +20,10 @@ public class AGRawFitViewModel: NSObject {
 	/// True after a conversion or a trim changed the messages. The original file does not change.
 	private(set) public var hasEditedChanges = false
 
+	/// The number of conversions and trims. A view that keeps rows from `allFitMessages`
+	/// compares it with the value at its last load, and loads the rows again when it changed.
+	private(set) public var editCount = 0
+
 	/// The old name of `hasEditedChanges`.
 	@available(*, deprecated, renamed: "hasEditedChanges")
 	public var hasConvertedChanges: Bool {
@@ -71,6 +75,7 @@ public class AGRawFitViewModel: NSObject {
 			let rebuild = AGFitSummaryRebuilder(profile: profile, ftp: ftp).rebuild(messages: conversion.messages)
 			allFitMessages = rebuild.messages
 			hasEditedChanges = true
+			editCount += 1
 		}
 		return result
 	}
@@ -84,6 +89,11 @@ public class AGRawFitViewModel: NSObject {
 	///   - keepEnd: The index in `allFitMessages` of the last Record to keep. Nil keeps to the last Record.
 	public func validateTrim(keepStart: Int?, keepEnd: Int?) -> Result<ClosedRange<Int>, AGFitTrimSelectionError> {
 		AGFitTrimmer().validate(messages: allFitMessages, keepStart: keepStart, keepEnd: keepEnd)
+	}
+
+	/// One trim point for each Record, in file order. See `AGFitTrimmer.trimPoints(in:)`.
+	public var trimPoints: [AGFitTrimPoint] {
+		AGFitTrimmer().trimPoints(in: allFitMessages)
 	}
 
 	/// What a trim with these trim points deletes and adds. The messages do not change.
@@ -119,6 +129,7 @@ public class AGRawFitViewModel: NSObject {
 			let rebuild = rebuilder.rebuild(messages: trim.messages)
 			allFitMessages = rebuild.messages
 			hasEditedChanges = true
+			editCount += 1
 		}
 		return result
 	}
