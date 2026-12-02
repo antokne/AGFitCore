@@ -35,6 +35,13 @@ final class AGFitTrimPointsTests: XCTestCase {
 		XCTAssertTrue(points.contains(where: \.hasPosition))
 	}
 
+	func testRecordFactorySetsPosition() throws {
+		let message = AGFitMessage.record(timestamp: Date(), latitude: -41.29, longitude: 174.78)
+		let point = try XCTUnwrap(AGFitTrimmer().trimPoints(in: [message]).first)
+		XCTAssertEqual(try XCTUnwrap(point.latitude), -41.29, accuracy: 0.000_01)
+		XCTAssertEqual(try XCTUnwrap(point.longitude), 174.78, accuracy: 0.000_01)
+	}
+
 	func testViewModelCountsEdits() throws {
 		let viewModel = AGRawFitViewModel()
 		messages.forEach { viewModel.handleFitMessage(message: $0) }
