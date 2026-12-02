@@ -91,12 +91,12 @@ final class AGFitTrimmerTests: XCTestCase {
 
 		let (trim, trimmed) = try trimAndRebuild(keepStart: keepStart, keepEnd: nil)
 
-		XCTAssertEqual(trim.removedRecordCount, records.firstIndex(of: keepStart))
-		XCTAssertEqual(trim.removedDistance, startDistance - firstDistance, accuracy: 0.01)
-		XCTAssertEqual(trim.removedDuration, startDate.timeIntervalSince(try date(records[0])), accuracy: 0.5)
+		XCTAssertEqual(trim.summary.removedRecordCount, records.firstIndex(of: keepStart))
+		XCTAssertEqual(trim.summary.removedDistance, startDistance - firstDistance, accuracy: 0.01)
+		XCTAssertEqual(trim.summary.removedDuration, startDate.timeIntervalSince(try date(records[0])), accuracy: 0.5)
 
 		let keptRecords = trimmed.compactMap { $0.kind == .record ? AGFitRecord($0) : nil }
-		XCTAssertEqual(keptRecords.count, records.count - trim.removedRecordCount)
+		XCTAssertEqual(keptRecords.count, records.count - trim.summary.removedRecordCount)
 		XCTAssertEqual(try XCTUnwrap(keptRecords.first?.distance?.value), 0, accuracy: 0.01)
 		XCTAssertEqual(try XCTUnwrap(keptRecords.last?.distance?.value), lastDistance - startDistance, accuracy: 0.01)
 		XCTAssertTrue(keptRecords.allSatisfy { ($0.timestamp ?? .distantPast) >= startDate })
@@ -138,6 +138,20 @@ final class AGFitTrimmerTests: XCTestCase {
 		XCTAssertTrue(old.isEmpty, "\(old.count) messages before the start: \(old.prefix(5).map(\.name))")
 	}
 
+	func testPreviewMatchesTrimAndChangesNothing() throws {
+		let keepStart = record(at: 0.3)
+		let keepEnd = record(at: 0.7)
+		let distanceBefore = try distance(keepStart)
+		let count = messages.count
+
+		let preview = try trimmer.preview(messages: messages, keepStart: keepStart, keepEnd: keepEnd).get()
+
+		XCTAssertEqual(messages.count, count)
+		XCTAssertEqual(try distance(keepStart), distanceBefore, "A preview does not rebase the distance")
+		let trim = try trimmer.trim(messages: messages, keepStart: keepStart, keepEnd: keepEnd).get()
+		XCTAssertEqual(preview, trim.summary)
+	}
+
 	// MARK: - Trim after
 
 	func testTrimAfterSetsEndTimesAndAddsStopEvent() throws {
@@ -150,8 +164,8 @@ final class AGFitTrimmerTests: XCTestCase {
 		let (trim, trimmed) = try trimAndRebuild(keepStart: nil, keepEnd: keepEnd)
 
 		let keepEndPosition = try XCTUnwrap(records.firstIndex(of: keepEnd))
-		XCTAssertEqual(trim.removedRecordCount, records.count - 1 - keepEndPosition)
-		XCTAssertEqual(trim.addedTimerEventCount, 1)
+		XCTAssertEqual(trim.summary.removedRecordCount, records.count - 1 - keepEndPosition)
+		XCTAssertEqual(trim.summary.addedTimerEventCount, 1)
 
 		let keptRecords = trimmed.compactMap { $0.kind == .record ? AGFitRecord($0) : nil }
 		XCTAssertEqual(keptRecords.last?.timestamp, endDate)
@@ -258,7 +272,7 @@ final class AGFitTrimmerTests: XCTestCase {
 		let startDate = try date(keepStart)
 		let (trim, trimmed) = try trimAndRebuild(keepStart: keepStart, keepEnd: nil)
 
-		XCTAssertEqual(trim.removedSessionCount, 1)
+		XCTAssertEqual(trim.summary.removedSessionCount, 1)
 		XCTAssertFalse(trimmed.contains { $0 === firstSession })
 		let sessions = trimmed.compactMap(AGFitSession.init)
 		XCTAssertEqual(sessions.count, 1)
@@ -277,7 +291,7 @@ final class AGFitTrimmerTests: XCTestCase {
 		let keepStart = record(at: 0.1)
 		let (trim, trimmed) = try trimAndRebuild(keepStart: keepStart, keepEnd: nil)
 
-		XCTAssertEqual(trim.removedSessionCount, 0)
+		XCTAssertEqual(trim.summary.removedSessionCount, 0)
 		let sessions = trimmed.compactMap(AGFitSession.init)
 		XCTAssertEqual(sessions.count, 2)
 		XCTAssertEqual(sessions.first?.startTime, try date(keepStart))

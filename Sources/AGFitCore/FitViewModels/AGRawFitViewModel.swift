@@ -86,6 +86,15 @@ public class AGRawFitViewModel: NSObject {
 		AGFitTrimmer().validate(messages: allFitMessages, keepStart: keepStart, keepEnd: keepEnd)
 	}
 
+	/// What a trim with these trim points deletes and adds. The messages do not change.
+	///
+	/// - Parameters:
+	///   - keepStart: The index in `allFitMessages` of the first Record to keep. Nil keeps from the first Record.
+	///   - keepEnd: The index in `allFitMessages` of the last Record to keep. Nil keeps to the last Record.
+	public func trimPreview(keepStart: Int?, keepEnd: Int?) -> Result<AGFitTrimSummary, AGFitTrimSelectionError> {
+		AGFitTrimmer().preview(messages: allFitMessages, keepStart: keepStart, keepEnd: keepEnd)
+	}
+
 	/// Deletes the start or the end of the activity, then rebuilds the Lap, Session and Activity messages.
 	///
 	/// The rebuild recalculates the maximum fields, so a maximum can go down.

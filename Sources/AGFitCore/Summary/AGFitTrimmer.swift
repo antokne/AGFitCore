@@ -98,6 +98,21 @@ public struct AGFitTrimmer {
 
 	// MARK: - Trim
 
+	/// What a trim with these trim points deletes and adds. The messages do not change.
+	///
+	/// - Parameters:
+	///   - messages: All messages of the file, in file order.
+	///   - keepStart: The index of the first Record to keep. Nil keeps from the first Record.
+	///   - keepEnd: The index of the last Record to keep. Nil keeps to the last Record.
+	/// - Returns: The summary, or the reason why the trim is not possible.
+	public func preview(
+		messages: [AGFitMessage],
+		keepStart: Int?,
+		keepEnd: Int?
+	) -> Result<AGFitTrimSummary, AGFitTrimSelectionError> {
+		plan(messages: messages, keepStart: keepStart, keepEnd: keepEnd).map(\.summary)
+	}
+
 	/// Deletes the messages before `keepStart` and after `keepEnd`. See the type description for the steps.
 	///
 	/// - Parameters:
@@ -110,40 +125,41 @@ public struct AGFitTrimmer {
 		keepStart: Int?,
 		keepEnd: Int?
 	) -> Result<AGFitTrim, AGFitTrimSelectionError> {
-		let range: ClosedRange<Int>
-		switch validate(messages: messages, keepStart: keepStart, keepEnd: keepEnd) {
-		case .success(let value):
-			range = value
-		case .failure(let error):
-			return .failure(error)
+		plan(messages: messages, keepStart: keepStart, keepEnd: keepEnd).map { plan in
+			// Change the kept messages in place.
+			plan.context.rebaseDistance()
+			plan.context.setSummaryTimes(keep: plan.keep)
+			return AGFitTrim(messages: plan.context.output(keep: plan.keep, events: plan.events), summary: plan.summary)
 		}
-		// `validate` makes sure that the context can be made.
-		guard let context = AGFitTrimContext(messages: messages, range: range) else {
-			return .failure(.tooFewRecords)
+	}
+
+	/// Decides which messages stay, and what the trim deletes and adds. It does not change messages.
+	private func plan(
+		messages: [AGFitMessage],
+		keepStart: Int?,
+		keepEnd: Int?
+	) -> Result<AGFitTrimPlan, AGFitTrimSelectionError> {
+		validate(messages: messages, keepStart: keepStart, keepEnd: keepEnd).flatMap { range in
+			// `validate` makes sure that the context can be made.
+			guard let context = AGFitTrimContext(messages: messages, range: range) else {
+				return .failure(.tooFewRecords)
+			}
+			let events = context.timerEvents()
+			let keep = context.keepingLapsAndSessionsWithRecords(
+				context.removingDeletedResume(of: events, from: context.initialKeepMask())
+			)
+			let counts = context.removedCounts(keep: keep)
+			let summary = AGFitTrimSummary(removedRecordCount: counts.records,
+										   removedPausedRecordCount: counts.pausedRecords,
+										   removedLapCount: counts.laps,
+										   removedSessionCount: counts.sessions,
+										   removedTimerEventCount: counts.timerEvents,
+										   removedOtherCount: counts.others,
+										   addedTimerEventCount: events.addedCount,
+										   removedDistance: context.removedDistance(),
+										   removedDuration: context.removedDuration())
+			return .success(AGFitTrimPlan(context: context, events: events, keep: keep, summary: summary))
 		}
-
-		// Decide which messages stay. These steps do not change messages.
-		let events = context.timerEvents()
-		let keep = context.keepingLapsAndSessionsWithRecords(
-			context.removingDeletedResume(of: events, from: context.initialKeepMask())
-		)
-		let counts = context.removedCounts(keep: keep)
-		let removedDistance = context.removedDistance()
-
-		// Change the kept messages in place.
-		context.rebaseDistance()
-		context.setSummaryTimes(keep: keep)
-
-		return .success(AGFitTrim(messages: context.output(keep: keep, events: events),
-								  removedRecordCount: counts.records,
-								  removedPausedRecordCount: counts.pausedRecords,
-								  removedLapCount: counts.laps,
-								  removedSessionCount: counts.sessions,
-								  removedTimerEventCount: counts.timerEvents,
-								  removedOtherCount: counts.others,
-								  addedTimerEventCount: events.addedCount,
-								  removedDistance: removedDistance,
-								  removedDuration: context.removedDuration()))
 	}
 
 	// MARK: - Helpers
