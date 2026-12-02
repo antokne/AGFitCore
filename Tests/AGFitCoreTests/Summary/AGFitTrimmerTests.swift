@@ -125,6 +125,11 @@ final class AGFitTrimmerTests: XCTestCase {
 						   "Message \(number)")
 		}
 		XCTAssertEqual(trimmed.filter { $0.kind == .deviceInfo }.count, messages.filter { $0.kind == .deviceInfo }.count)
+		// The zones have no timestamp and come after the first Record in this file.
+		for kind in [AGFitMessageKind.heartRateZone, .powerZone, .workout] {
+			XCTAssertEqual(trimmed.filter { $0.kind == kind }.count, messages.filter { $0.kind == kind }.count, "\(kind)")
+		}
+		XCTAssertGreaterThan(messages.filter { $0.kind == .powerZone }.count, 0)
 
 		let summaryKinds: Set<AGFitMessageKind> = [.lap, .session, .activity, .deviceInfo]
 		let old = trimmed.filter { message in

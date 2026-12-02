@@ -83,7 +83,11 @@ struct AGFitTrimContext {
 			return true
 		}
 		guard let date = message.garminMessage.date(AGFitTrimmer.timestampFieldNumber) else {
-			// No timestamp: use the position in the file.
+			// No timestamp. Zones, workouts and settings are setup data, so they stay.
+			// Unknown (manufacturer) messages and HRV can be samples, so between Records they stay only in the kept range.
+			guard message.kind == .unknown || message.globalNumber == MesgNum.hrv.rawValue else {
+				return true
+			}
 			return index < firstRecord || index > lastRecord || cut.contains(index)
 		}
 		if trimsEnd, date > endDate {

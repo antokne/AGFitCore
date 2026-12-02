@@ -20,8 +20,8 @@ import FITSwiftSDK
 /// 4. It deletes other messages with a timestamp outside the kept time range.
 ///    It keeps the setup messages: File ID, File Creator, User Profile, Sport, Developer Data ID, Field Description,
 ///    and Device Info up to the last kept Record.
-///    A message with no timestamp stays, if it is before the first Record or after the last Record of the file.
-///    Between Records, it stays only in the kept range.
+///    A message with no timestamp (for example a zone or a workout) stays. An unknown (manufacturer) message
+///    or an HRV message with no timestamp can be a sample: between Records, it stays only in the kept range.
 /// 5. It deletes each Lap and Session that has no kept Record. A Lap or a Session has the Records between
 ///    the message before it of the same type and itself, in file order. `AGFitSummaryRebuilder` uses the same rule.
 /// 6. It sets the start time of the first kept Lap and Session, and the timestamp and end position
