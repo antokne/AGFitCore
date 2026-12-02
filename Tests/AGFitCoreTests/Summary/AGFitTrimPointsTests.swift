@@ -58,6 +58,12 @@ final class AGFitTrimPointsTests: XCTestCase {
 					   "The distance is not rebased any more")
 	}
 
+		func testFileIdFactoryMakesAnActivityFileId() {
+		let message = AGFitMessage.fileId(timeCreated: Date(timeIntervalSince1970: 1_764_000_000))
+		XCTAssertEqual(message.kind, .fileId)
+		XCTAssertEqual(message.rawNumericValue(for: 0), 4, "Type 4 is activity")
+	}
+
 		func testViewModelCountsEdits() throws {
 		let viewModel = AGRawFitViewModel()
 		messages.forEach { viewModel.handleFitMessage(message: $0) }

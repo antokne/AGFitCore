@@ -50,6 +50,14 @@ extension AGFitMessage {
 		return AGFitMessage(record.copy(messageNumber: AGFitGarminMessage.pausedRecordNumber))
 	}
 
+	/// A File ID message for an activity file.
+	public static func fileId(timeCreated: Date) -> AGFitMessage {
+		let fileId = AGFitGarminMessage.new(.fileId)
+		fileId.setValue(FileIdMesg.typeFieldNum, File.activity.rawValue)
+		fileId.setDate(FileIdMesg.timeCreatedFieldNum, timeCreated)
+		return AGFitMessage(fileId)
+	}
+
 	/// A timer event.
 	public static func timerEvent(timestamp: Date, type: AGFitTimerEventType) -> AGFitMessage {
 		AGFitEvent.timer(type: type, date: timestamp, template: nil).message
