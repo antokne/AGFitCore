@@ -117,33 +117,33 @@ public struct AGFitTrimmer {
 		case .failure(let error):
 			return .failure(error)
 		}
-		// `validate` makes sure that the operation can be made.
-		guard var operation = AGFitTrimOperation(messages: messages, range: range) else {
+		// `validate` makes sure that the context can be made.
+		guard let context = AGFitTrimContext(messages: messages, range: range) else {
 			return .failure(.tooFewRecords)
 		}
 
-		operation.markRecordsEventsAndOtherMessages()
-		let events = operation.timerEvents()
-		operation.markEmptyLapsAndSessions()
-		let removedDistance = operation.removedDistance()
-		operation.rebaseDistance()
-		operation.setSummaryTimes()
+		// Decide which messages stay. These steps do not change messages.
+		let events = context.timerEvents()
+		let keep = context.keepingLapsAndSessionsWithRecords(
+			context.removingDeletedResume(of: events, from: context.initialKeepMask())
+		)
+		let counts = context.removedCounts(keep: keep)
+		let removedDistance = context.removedDistance()
 
-		var counts = AGFitTrimCounts()
-		for (index, message) in messages.enumerated() where operation.keep[index] == false {
-			counts.add(message)
-		}
+		// Change the kept messages in place.
+		context.rebaseDistance()
+		context.setSummaryTimes(keep: keep)
 
-		return .success(AGFitTrim(messages: operation.output(startEvent: events.start, stopEvent: events.stop),
+		return .success(AGFitTrim(messages: context.output(keep: keep, events: events),
 								  removedRecordCount: counts.records,
 								  removedPausedRecordCount: counts.pausedRecords,
 								  removedLapCount: counts.laps,
 								  removedSessionCount: counts.sessions,
 								  removedTimerEventCount: counts.timerEvents,
 								  removedOtherCount: counts.others,
-								  addedTimerEventCount: [events.start, events.stop].compactMap { $0 }.count,
-								  removedDistance: max(0, removedDistance),
-								  removedDuration: max(0, operation.removedDuration())))
+								  addedTimerEventCount: events.addedCount,
+								  removedDistance: removedDistance,
+								  removedDuration: context.removedDuration()))
 	}
 
 	// MARK: - Helpers
