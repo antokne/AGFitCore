@@ -80,6 +80,30 @@ public class AGRawFitViewModel: NSObject {
 		return result
 	}
 
+	// MARK: - Discard edits
+
+	/// Discards all conversions and trims: it reads the messages of the file again.
+	///
+	/// A conversion and a trim change some messages in place, so a copy of the old message list
+	/// is not enough to undo them. After this, `hasEditedChanges` is false and `editCount` goes up,
+	/// so a view that keeps rows loads them again.
+	///
+	/// - Parameter url: The original file. Use the URL of the open document.
+	/// - Returns: False when the file has no messages. The messages do not change then.
+	@discardableResult
+	public func discardEdits(reloadingFrom url: URL) -> Bool {
+		let reader = AGFitReader(fileUrl: url, keepsUnknownMessages: true)
+		reader.read()
+		guard reader.messages.isEmpty == false else {
+			return false
+		}
+		allFitMessages = reader.messages
+		keepFieldDescriptions(of: reader)
+		hasEditedChanges = false
+		editCount += 1
+		return true
+	}
+
 	// MARK: - Trim
 
 	/// Checks the trim points. See `AGFitTrimmer.validate(messages:keepStart:keepEnd:)`.

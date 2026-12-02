@@ -42,7 +42,23 @@ final class AGFitTrimPointsTests: XCTestCase {
 		XCTAssertEqual(try XCTUnwrap(point.longitude), 174.78, accuracy: 0.000_01)
 	}
 
-	func testViewModelCountsEdits() throws {
+	func testDiscardEditsReadsTheFileAgain() throws {
+		let url = try XCTUnwrap(URL.fitURL(name: AGFitRoundTripTests.elemntFileName, ext: "fit"))
+		let viewModel = AGRawFitViewModel()
+		messages.forEach { viewModel.handleFitMessage(message: $0) }
+		let firstDistance = AGFitTrimmer().trimPoints(in: messages)[records.count / 2].distance
+		_ = try viewModel.trim(keepStart: records[records.count / 2], keepEnd: nil, profile: nil, ftp: nil).get()
+
+		XCTAssertTrue(viewModel.discardEdits(reloadingFrom: url))
+
+		XCTAssertFalse(viewModel.hasEditedChanges)
+		XCTAssertEqual(viewModel.editCount, 2)
+		XCTAssertEqual(viewModel.allFitMessages.count, messages.count)
+		XCTAssertEqual(viewModel.trimPoints[records.count / 2].distance, firstDistance,
+					   "The distance is not rebased any more")
+	}
+
+		func testViewModelCountsEdits() throws {
 		let viewModel = AGRawFitViewModel()
 		messages.forEach { viewModel.handleFitMessage(message: $0) }
 		XCTAssertEqual(viewModel.editCount, 0)
