@@ -22,7 +22,7 @@ final class AGFitDeviceViewModelTests: XCTestCase {
 		XCTAssertNil(AGFitDeviceInfo(timestamp: start, deviceIndex: 0).batteryPercent)
 	}
 
-	/// 90 % to 80 % in one hour: 10 %/hr, and an estimate of 10 hours.
+	/// 90 % to 80 % in one hour: 10 %/hr, and 80 % left is an estimate of 8 hours.
 	func testBatteryUsageAndEstimate() throws {
 		let config = AGFitConfigViewModel()
 		config.addDeviceInfo(AGFitDeviceInfo(timestamp: start, deviceIndex: 0, batteryCharge: 90))
@@ -31,7 +31,7 @@ final class AGFitDeviceViewModelTests: XCTestCase {
 		let device = try XCTUnwrap(config.devices[0])
 		XCTAssertEqual(device.batteryState, "80%")
 		XCTAssertEqual(device.batteryUsage, "10.00%/hr")
-		XCTAssertEqual(device.batteryEstimate, "10.00hrs")
+		XCTAssertEqual(device.batteryEstimate, "8.00hrs")
 	}
 
 	/// A file with the charge field and its description saves and reads back with the battery percent.

@@ -54,7 +54,7 @@ public class AGFitDeviceViewModel: NSObject {
 		/*
 		 *  Calc is:
 		 * 	percent used per hour = Percent change (first - last) / duration (last - first)
-		 *  Estimated battery life = 100 / percent used per hour
+		 *  Estimated battery life left = last percent / percent used per hour
 		 */
 		
 		let totalTimeS = Int(last?.timestamp?.timeIntervalSince1970 ?? 0) - Int(first?.timestamp?.timeIntervalSince1970 ?? 0)
@@ -63,10 +63,10 @@ public class AGFitDeviceViewModel: NSObject {
 		let percentChange = Int(first?.batteryPercent ?? 0) - Int(last?.batteryPercent ?? 0)
 		
 		
-		if percentChange > 0 && timeHours > 0 {
+		if percentChange > 0 && timeHours > 0, let lastPercent = last?.batteryPercent {
 			let percentPerHour = Double(percentChange) / Double(timeHours)
 			batteryUsage = String(format: "%.2f", percentPerHour) + "%/hr"
-			batteryEstimate = String(format: "%.2f", 100.0 / percentPerHour) + "hrs"
+			batteryEstimate = String(format: "%.2f", Double(lastPercent) / percentPerHour) + "hrs"
 		}
 	}
 }
