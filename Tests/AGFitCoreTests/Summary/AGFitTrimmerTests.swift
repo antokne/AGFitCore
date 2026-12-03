@@ -48,8 +48,9 @@ final class AGFitTrimmerTests: XCTestCase {
 	}
 
 	private func trimAndRebuild(keepStart: Int?, keepEnd: Int?) throws -> (trim: AGFitTrim, messages: [AGFitMessage]) {
+		let baseline = AGFitSummaryBaseline(messages: messages, edit: .trim)
 		let trim = try trimmer.trim(messages: messages, keepStart: keepStart, keepEnd: keepEnd).get()
-		let rebuild = AGFitSummaryRebuilder(maximumRule: .recalculate).rebuild(messages: trim.messages)
+		let rebuild = AGFitSummaryRebuilder(maximumRule: .recalculate).rebuild(messages: trim.messages, baseline: baseline)
 		return (trim, rebuild.messages)
 	}
 
@@ -229,8 +230,9 @@ final class AGFitTrimmerTests: XCTestCase {
 		let keepEnd = record(at: 0.9)
 		let keptPower = messages[...keepEnd].compactMap { $0.kind == .record ? AGFitRecord($0)?.power?.value : nil }.max()
 
+		let baseline = AGFitSummaryBaseline(messages: messages, edit: .trim)
 		let trim = try trimmer.trim(messages: messages, keepStart: nil, keepEnd: keepEnd).get()
-		let rebuild = AGFitSummaryRebuilder(maximumRule: .recalculate).rebuild(messages: trim.messages)
+		let rebuild = AGFitSummaryRebuilder(maximumRule: .recalculate).rebuild(messages: trim.messages, baseline: baseline)
 
 		let session = try XCTUnwrap(rebuild.messages.lazy.compactMap(AGFitSession.init).first)
 		XCTAssertEqual(session.maximumPower?.value, keptPower)

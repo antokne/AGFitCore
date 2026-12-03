@@ -104,6 +104,21 @@ extension AGFitRecord {
 	var zone: UInt8? {
 		garmin.integer(RecordMesg.zoneFieldNum, as: UInt8.self)
 	}
+
+	/// The calories from the start of the activity (field 33), in kcal.
+	var accumulatedCalories: Double? {
+		garmin.double(RecordMesg.caloriesFieldNum)
+	}
+
+	/// The numeric value of the developer field with this name, for example "ascent".
+	///
+	/// Nil when the Record has no developer field with this name, or the value is not a number.
+	func developerNumber(named name: String) -> Double? {
+		message.developerValues.lazy
+			.filter { $0.fieldName == name }
+			.compactMap { $0.value.flatMap(AGFitGarminValue.double) }
+			.first
+	}
 }
 
 // MARK: - Changes
